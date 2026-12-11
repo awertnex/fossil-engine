@@ -1,11 +1,10 @@
 EXAMPLES = game_hhc \
 		   text_rendering \
-		   composable_ui \
-		   sdf_font
+		   composable_ui
 
-.PHONY: all build-game-hhc build-text-rendering build-composable-ui build-sdf-font clean
+.PHONY: all build-game-hhc build-text-rendering build-composable-ui clean
 
-all: build-game-hhc build-text-rendering build-composable-ui build-sdf-font
+all: build-game-hhc build-text-rendering build-composable-ui
 
 build-game-hhc:
 	$(MAKE) -C game_hhc
@@ -15,9 +14,6 @@ build-text-rendering:
 
 build-composable-ui:
 	$(MAKE) -C composable_ui
-
-build-sdf-font:
-	$(MAKE) -C sdf_font
 
 clean:
 	for dir in */; do \
