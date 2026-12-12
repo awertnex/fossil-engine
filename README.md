@@ -2,7 +2,7 @@
 
 **a headless game engine written in C89, with minimal dependencies.**
 
-engine repository: [Fossil Engine](https://github.com/awertnex/fossil_engine)
+engine repository: [Fossil Engine](https://github.com/awertnex/fossil-engine)
 
 see engine development on my youtube: [Lily Awertnex](https://youtube.com/@LilyAwertnex)
 
@@ -14,7 +14,7 @@ see engine development on my youtube: [Lily Awertnex](https://youtube.com/@LilyA
 - to compile using only a C compiler
 
 >**NOTE ABOUT VERSIONING:** all tags before `v0.3.4-beta` belong to the repo
- [heaven-hell_continuum](https://github.com/awertnex/heaven-hell_continuum)
+ [Heaven-Hell Continuum](https://github.com/awertnex/heaven-hell-continuum)
  since this engine used to be one directory in that repo.
 
 ## Engine Start
@@ -167,8 +167,8 @@ but make is more efficient.
 clone and build:
 
 ```bash
-git clone --depth=1 https://github.com/awertnex/fossil_engine.git
-cd fossil_engine/
+git clone --depth=1 https://github.com/awertnex/fossil-engine.git
+cd fossil-engine/
 ./build
 ```
 
@@ -194,8 +194,8 @@ additional build arguments:
 clone and build:
 
 ```command
-git.exe clone --depth=1 https://github.com/awertnex/fossil_engine.git
-cd.exe fossil_engine
+git.exe clone --depth=1 https://github.com/awertnex/fossil-engine.git
+cd.exe fossil-engine
 ./build.exe
 ```
 
@@ -217,5 +217,5 @@ additional build arguments:
 ## Contributing:
 contributions will open by project version `1.0.0`, if you'd like to contribute,
 read the contributing rules and guidelines at
-[CONTRIBUTING.md](https://github.com/awertnex/fossil_engine/blob/main/CONTRIBUTING.md),
+[CONTRIBUTING.md](https://github.com/awertnex/fossil-engine/blob/main/CONTRIBUTING.md),
 have fun programming.

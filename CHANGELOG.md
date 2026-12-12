@@ -3,19 +3,28 @@
 All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
-and this project adheres to
-[Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 >**NOTES:**
->- the changelog format is based on
-   [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) since engine version
-   `v0.16.0-beta`, with some modification: changelogs start as lower-case,
-   change headers are level 4 instead of level 3.
->- history is mixed with the repo
-   [heaven-hell_continuum](https://github.com/awertnex/heaven-hell_continuum)
+>- the changelog format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
+   since engine version `v0.16.0-beta`, with some modification: changelogs start
+   as lower-case, change headers are level 4 instead of level 3.
+>- history is mixed with the repo [Heaven-Hell Continuum](https://github.com/awertnex/heaven-hell-continuum)
    since this engine originated from the making of that game and later was moved
    here at engine version `v0.3.3-beta` (2026-01-24), which makes `v0.3.4-beta`
    the first version of the engine as standalone in this repo.
+
+## unreleased
+
+#### added
+- add mouse double-click detection.
+
+#### changed
+- change repository name 'fossil_engine' -> 'fossil-engine'.
+
+#### fixed
+- fix mouse double-click not registering as single click in function
+  `fsl_is_mouse_press()`.
 
 ## [0.24.0-beta] - 2026-12-10
 
@@ -866,7 +875,7 @@ and this project adheres to
     all: Build build tool and engine
     noproject: don't execute the build function passed to `engine_build()`
 
-# previous history, from repo: [heaven-hell_continuum](https:/github.com/awertnex/heaven-hell_continuum)
+# previous history, from repo: [Heaven-Hell Continuum](https:/github.com/awertnex/heaven-hell-continuum)
 
 ## Heaven-Hell Continuum - v0.4.0-dev
 
