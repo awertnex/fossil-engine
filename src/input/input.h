@@ -28,15 +28,6 @@
 
 #include "input_key_codes.h"
 
-#define FSL_KEYBOARD_KEYS_MAX 120
-
-/**
- *  the last 3 are definitions for 'left', 'middle' and 'right'.
- */
-#define FSL_MOUSE_BUTTONS_MAX 11
-
-#define FSL_KEY_CODES_MAX (FSL_KEYBOARD_KEYS_MAX + FSL_MOUSE_BUTTONS_MAX)
-
 #define FSL_DOUBLE_PRESS_TIME_INTERVAL 0.25
 
 typedef struct fsl_key_bind fsl_key_bind;
@@ -56,7 +47,7 @@ typedef enum fsl_mod_key
 struct fsl_key_bind
 {
     u32 code;
-    u32 mod; /* enum @ref fsl_mod_key_flag (internal enum) */
+    u32 mod; /* enum @ref mod_key_flag (internal enum) */
 }; /* fsl_key_bind */
 
 /**

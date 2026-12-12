@@ -390,21 +390,15 @@ void input_events_update_internal(void)
     b8 key_is_press = FALSE;
     b8 key_is_release = FALSE;
     fsl_key_code code = 0;
-    u32 end_keyboard_key = FSL_KEYBOARD_KEYS_MAX;
-    u32 end_mouse_button = FSL_KEYBOARD_KEYS_MAX + FSL_MOUSE_BUTTONS_MAX;
 
-    /* ---- listen keyboard input ------------------------------------------- */
-
-    for (; code < end_keyboard_key; ++code)
+    for (; code <= FSL_KEYBOARD_KEY_LAST; ++code)
     {
         key_is_press = glfwGetKey(render_internal.window, key_code_tab_internal[code]) == GLFW_PRESS;
         key_is_release = glfwGetKey(render_internal.window, key_code_tab_internal[code]) == GLFW_RELEASE;
         input_state_update_internal(code, key_is_press, key_is_release);
     }
 
-    /* ---- listen mouse input ---------------------------------------------- */
-
-    for (; code < end_mouse_button; ++code)
+    for (; code <= FSL_MOUSE_BUTTON_LAST; ++code)
     {
         key_is_press = glfwGetMouseButton(render_internal.window, key_code_tab_internal[code]) == GLFW_PRESS;
         key_is_release = glfwGetMouseButton(render_internal.window, key_code_tab_internal[code]) == GLFW_RELEASE;
