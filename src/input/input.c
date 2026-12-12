@@ -369,9 +369,7 @@ b8 fsl_is_key_release(fsl_key_bind key)
     if (result)
         LOGTRACE(FSL_FLAG_LOG_NO_VERBOSE,
                 fsl_logger_stringf("Keyboard Key [%s][code: %u] Released\n", key_code_name_internal[key.code], key_code_tab_internal[key.code]));
-    return
-        input_state_internal[key.code].state == STATE_INPUT_RELEASE ||
-        input_state_internal[key.code].state == STATE_INPUT_RELEASE_DOUBLE;
+    return result;
 }
 
 void input_mouse_movement_update_internal(void)
@@ -413,13 +411,15 @@ static void input_state_update_internal(fsl_key_code code,
 
     if (key_is_press)
     {
-        if (state->state == STATE_INPUT_IDLE)
+        if (state->state == STATE_INPUT_IDLE ||
+                state->state == STATE_INPUT_RELEASE_DOUBLE)
         {
             state->state = STATE_INPUT_PRESS;
             state->press_time_start = render_internal.time;
             return;
         }
-        else if (state->state == STATE_INPUT_LISTEN_DOUBLE)
+        else if (state->state == STATE_INPUT_LISTEN_DOUBLE ||
+                state->state == STATE_INPUT_RELEASE)
         {
             if (render_internal.time - state->press_time_start <= DOUBLE_PRESS_TIME_INTERVAL_INTERNAL)
                 state->state = STATE_INPUT_PRESS_DOUBLE;
@@ -433,8 +433,7 @@ static void input_state_update_internal(fsl_key_code code,
     }
     else if (key_is_release)
     {
-        if (state->state == STATE_INPUT_PRESS ||
-                state->state == STATE_INPUT_HOLD)
+        if (state->state == STATE_INPUT_PRESS || state->state == STATE_INPUT_HOLD)
         {
             state->state = STATE_INPUT_RELEASE;
             return;
