@@ -23,6 +23,14 @@ STATUS  DONE DATE       TASK
 - [ ]   (          ):   upgrade the engine's renderer
 - [ ]   (          ):   make the UI library a plug-in
 - [ ]   (          ):   make the engine's renderer a plug-in
+- [ ]   (          ):   figure out sun and moon rendering
+- [ ]   (          ):   make Solids renderer: default viewport renderer
+- [ ]   (          ):   make `fsl_ui_element_graph`: graph rendering
+- [ ]   (          ):   do input grabbing (input contexts)
+- [ ]   (          ):   make input context attachments (attaching a key bind to
+                        an input context)
+- [ ]   (          ):   do input context callbacks (attach function to context
+                        that listens for all that context's key binds)
 
 quirks:
 - [x]   (2025 09 19):   fix weird framebuffer scaling on window scaling

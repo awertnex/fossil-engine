@@ -418,7 +418,7 @@ static void input_state_update_internal(fsl_key_code code,
             state->press_time_start = render_internal.time;
             return;
         }
-        else if (state->state == STATE_INPUT_LISTEN_DOUBLE ||
+        else if (state->state == STATE_INPUT_IDLE_DOUBLE ||
                 state->state == STATE_INPUT_RELEASE)
         {
             if (render_internal.time - state->press_time_start <= DOUBLE_PRESS_TIME_INTERVAL_INTERNAL)
@@ -449,16 +449,14 @@ static void input_state_update_internal(fsl_key_code code,
     if (state->state == STATE_INPUT_PRESS)
         state->state = STATE_INPUT_HOLD;
     else if (state->state == STATE_INPUT_RELEASE)
-        state->state = STATE_INPUT_LISTEN_DOUBLE;
+        state->state = STATE_INPUT_IDLE_DOUBLE;
 
     if (state->state == STATE_INPUT_PRESS_DOUBLE)
         state->state = STATE_INPUT_HOLD_DOUBLE;
     else if (state->state == STATE_INPUT_RELEASE_DOUBLE)
         state->state = STATE_INPUT_IDLE;
 
-    if (state->state == STATE_INPUT_LISTEN_DOUBLE &&
+    if (state->state == STATE_INPUT_IDLE_DOUBLE &&
             render_internal.time - state->press_time_start > DOUBLE_PRESS_TIME_INTERVAL_INTERNAL)
-    {
         state->state = STATE_INPUT_IDLE;
-    }
 }
