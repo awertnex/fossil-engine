@@ -679,6 +679,10 @@ static void draw_menus(void)
     fsl_ui_start(FALSE);
     gui_menus_draw();
 
+    fsl_ui_start(FALSE);
+    fsl_ui_element_draw(&graph_fps_panel);
+    fsl_ui_element_draw(&graph_fps);
+
     /* ---- draw debug info ------------------------------------------------- */
 
     if (core.debug.chunk_gizmo)

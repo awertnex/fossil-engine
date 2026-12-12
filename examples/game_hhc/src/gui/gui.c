@@ -34,6 +34,8 @@ struct /* ui_item_data_internal */
 } ui_item_data_internal = {0};
 
 fsl_ui_element ui_element_sprite[UI_ELEMENT_COUNT] = {0};
+fsl_ui_element graph_fps_panel = {0};
+fsl_ui_element graph_fps = {0};
 
 u32 gui_init(v2i32 render_size)
 {
@@ -71,6 +73,17 @@ u32 gui_init(v2i32 render_size)
     ui_item_data_internal.camera_distance = 3.0;
 
     /* ---- GUI elements ---------------------------------------------------- */
+
+    /* element: test graph panel */
+    fsl_ui_element_init(&graph_fps_panel, FSL_UI_ELEMENT_TYPE_PANEL);
+    fsl_ui_element_size_set(&graph_fps_panel, 0, 0, 200, 100);
+
+    /* element: test graph */
+    fsl_ui_element_init(&graph_fps, FSL_UI_ELEMENT_TYPE_GRAPH);
+    fsl_ui_element_graph_init(&graph_fps, 128, 30);
+    fsl_ui_element_flags_add(&graph_fps, FSL_FLAG_UI_EXPAND_X | FSL_FLAG_UI_EXPAND_Y |
+            FSL_FLAG_UI_GRAPH_NORMALIZE);
+    fsl_ui_element_attach(&graph_fps_panel, &graph_fps);
 
     /* element: crosshair */
     fsl_ui_element_init(&ui_element_sprite[UI_ELEMENT_CROSSHAIR],
@@ -127,6 +140,8 @@ cleanup:
 
 void gui_update(v2i32 render_size)
 {
+    fsl_ui_element_graph_push(&graph_fps, 1.0f / render->time_delta_f);
+
     /* element: crosshair */
     fsl_ui_element_position_set(&ui_element_sprite[UI_ELEMENT_CROSSHAIR],
             render_size.x / 2, render_size.y / 2, 0, 0, 0, 0);
@@ -158,6 +173,8 @@ void gui_bake(void)
         fsl_ui_element_scale_set(&ui_element_sprite[i],
                 settings.gui_scale, settings.gui_scale);
     }
+
+    fsl_ui_element_scale_set(&graph_fps_panel, settings.gui_scale, settings.gui_scale);
 
     gui_menus_bake();
 }

@@ -102,6 +102,18 @@
 #define fsl_ui_element_text_string_set(element, string) \
     fsl_ui_element_text_string_set_func((element), (string))
 
+#define fsl_ui_element_graph_init(element, buf_len, refresh_rate) \
+    fsl_ui_element_graph_init_func((element), (buf_len), (refresh_rate))
+
+#define fsl_ui_element_graph_refresh_rate_set(element, refresh_rate) \
+    fsl_ui_element_graph_refresh_rate_set_func((element), (refresh_rate))
+
+#define fsl_ui_element_graph_push(element, value) \
+    fsl_ui_element_graph_push_func((element), (value))
+
+#define fsl_ui_element_graph_reset(element) \
+    fsl_ui_element_graph_reset_func((element))
+
 #define fsl_ui_element_event_callback_set(element, event_type, func, data) \
     fsl_ui_element_event_callback_set_func((element), (event_type), func, (void*)(data))
 
@@ -126,8 +138,9 @@ typedef struct fsl_ui_element_container         fsl_ui_element_container;
 typedef struct fsl_ui_element_rectangle         fsl_ui_element_rectangle;
 typedef struct fsl_ui_element_sprite            fsl_ui_element_sprite;
 typedef struct fsl_ui_element_panel             fsl_ui_element_panel;
-typedef struct fsl_ui_element_label             fsl_ui_element_label;
 typedef struct fsl_ui_element_button            fsl_ui_element_button;
+typedef struct fsl_ui_element_label             fsl_ui_element_label;
+typedef struct fsl_ui_element_graph             fsl_ui_element_graph;
 typedef struct fsl_ui_element_custom            fsl_ui_element_custom;
 
 typedef void (*fsl_ui_draw_func)(fsl_ui_element *element, void *data);
@@ -135,11 +148,12 @@ typedef void (*fsl_ui_draw_func)(fsl_ui_element *element, void *data);
 typedef u32 fsl_ui_element_flags;
 enum fsl_ui_element_flag
 {
-    FSL_FLAG_UI_INACTIVE = 1 << 0,
-    FSL_FLAG_UI_CENTER_X = 1 << 1,
-    FSL_FLAG_UI_CENTER_Y = 1 << 2,
-    FSL_FLAG_UI_EXPAND_X = 1 << 3,
-    FSL_FLAG_UI_EXPAND_Y = 1 << 4
+    FSL_FLAG_UI_INACTIVE =          1 << 0,
+    FSL_FLAG_UI_CENTER_X =          1 << 1,
+    FSL_FLAG_UI_CENTER_Y =          1 << 2,
+    FSL_FLAG_UI_EXPAND_X =          1 << 3,
+    FSL_FLAG_UI_EXPAND_Y =          1 << 4,
+    FSL_FLAG_UI_GRAPH_NORMALIZE =   1 << 5
 }; /* fsl_ui_element_flag */
 
 /**
@@ -148,10 +162,13 @@ enum fsl_ui_element_flag
  *  requirements for adding element types:
  *      - element type enum entry.
  *      - element struct definition.
+ *      - element struct typedef.
  *      - ui.c: add bake function entry in bake callback table.
  *      - ui.c: add draw function entry in draw callback table.
+ *      - ui_element.c: write struct size in internal array.
  *      - ui_element.c: write debug name in internal array.
  *      - ui_element.c: add capabilities in internal array.
+ *      - ui_element.c: add special handling to setter functions that need it.
  */
 typedef enum fsl_ui_element_type
 {
@@ -162,6 +179,7 @@ typedef enum fsl_ui_element_type
     FSL_UI_ELEMENT_TYPE_PANEL,
     FSL_UI_ELEMENT_TYPE_BUTTON,
     FSL_UI_ELEMENT_TYPE_LABEL,
+    FSL_UI_ELEMENT_TYPE_GRAPH,
     FSL_UI_ELEMENT_TYPE_CUSTOM, /* custom drawables (e.g., debug visuals) */
     FSL_UI_ELEMENT_TYPE_COUNT
 } fsl_ui_element_type;
@@ -308,6 +326,34 @@ struct fsl_ui_element_label
     } shadow;
 
 }; /* fsl_ui_element_label */
+
+struct fsl_ui_element_graph
+{
+    fsl_ui_quad_1_slice quad;
+    v4f32 tint;
+
+    /**
+     *  @remark size allocated internally is double `len` so it's easier to
+     *  upload a contiguous block to the GPU.
+     */
+    struct /* buf */
+    {
+        fsl_mem_handle data; /* allocated internally */
+        fsl_mem_handle data_baked; /* allocated internally */
+        fsl_len len;
+        u64 window; /* how many members are pushed, capped by `len` */
+        u64 cursor; /* current read position */
+    } buf;
+
+    u64 refresh_interval; /* in nanoseconds */
+    u64 refresh_last;
+    f32 min; /* baked lowest value recorded in current graph window */
+    f32 max; /* baked highest value recorded in current graph window */
+
+    GLuint vao;
+    GLuint vbo;
+    b8 vao_initialized;
+}; /* fsl_ui_element_graph */
 
 struct fsl_ui_element_custom
 {
@@ -483,6 +529,42 @@ FSLAPI void fsl_ui_element_text_shadow_tint_set_func(fsl_ui_element* element,
  *  @return length written.
  */
 FSLAPI i32 fsl_ui_element_text_string_set_func(fsl_ui_element* element, const str *string);
+
+/**
+ *  @brief initialize a 32-bit float graph buffer for a graph-based element.
+ *
+ *  @note called indirectly via a macro-wrapper.
+ *
+ *  @param buf_len number of members in allocated buffer.
+ *  @param type type of data stored in buffer.
+ *  @param refresh_rate bake rate of buffer, in FPS format.
+ */
+FSLAPI void fsl_ui_element_graph_init_func(fsl_ui_element *element,
+        fsl_len buf_len, f64 refresh_rate);
+
+/**
+ *  @brief set bake rate for a graph-based element.
+ *
+ *  @note called indirectly via a macro-wrapper.
+ *
+ *  @param refresh_rate bake rate of buffer, in FPS format.
+ */
+FSLAPI void fsl_ui_element_graph_refresh_rate_set_func(fsl_ui_element *element,
+        f64 refresh_rate);
+
+/**
+ *  @brief push a value onto a graph buffer for a graph-based element.
+ *
+ *  @note called indirectly via a macro-wrapper.
+ */
+FSLAPI void fsl_ui_element_graph_push_func(fsl_ui_element *element, f32 value);
+
+/**
+ *  @brief reset a graph's window and cursor for a graph-based element.
+ *
+ *  @note called indirectly via a macro-wrapper.
+ */
+FSLAPI void fsl_ui_element_graph_reset_func(fsl_ui_element *element);
 
 /**
  *  @brief set an event action callback for `element`. (e.g., button press,
