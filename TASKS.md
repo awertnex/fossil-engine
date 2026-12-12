@@ -21,10 +21,6 @@ STATUS  DONE DATE       TASK
 - [ ]   (          ):   add smart mesh subdivision (vertex order sometimes
                         stretches across concave faces)
 - [ ]   (          ):   upgrade the engine's renderer
-- [ ]   (          ):   make the UI library a plug-in
-- [ ]   (          ):   make the engine's renderer a plug-in
-- [ ]   (          ):   figure out sun and moon rendering
-- [ ]   (          ):   make Solids renderer: default viewport renderer
 - [ ]   (          ):   make `fsl_ui_element_graph`: graph rendering
 - [ ]   (          ):   do input grabbing (input contexts)
 - [ ]   (          ):   make input context attachments (attaching a key bind to
