@@ -29,7 +29,9 @@
 
 #include "input.h"
 
-typedef enum fsl_input_state
+typedef struct input_state input_state;
+
+typedef enum input_state_index
 {
     STATE_INPUT_IDLE,
     STATE_INPUT_PRESS,
@@ -39,7 +41,7 @@ typedef enum fsl_input_state
     STATE_INPUT_PRESS_DOUBLE,
     STATE_INPUT_HOLD_DOUBLE,
     STATE_INPUT_RELEASE_DOUBLE
-} fsl_input_state;
+} input_state_index;
 
 enum mod_key_flag
 {
@@ -52,6 +54,12 @@ enum mod_key_flag
     FLAG_MOD_KEY_RIGHT_ALT = 0x40,
     FLAG_MOD_KEY_RIGHT_SUPER = 0x80
 }; /* mod_key_flag */
+
+struct input_state
+{
+    input_state_index state;
+    u64 press_time_start;
+}; /* input_state */
 
 extern u32 key_code_tab_internal[FSL_KEY_CODES_MAX];
 extern str *key_code_name_internal[FSL_KEY_CODES_MAX];

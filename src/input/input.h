@@ -74,6 +74,7 @@ FSLAPI fsl_key_bind fsl_key_bind_init(fsl_key_code code,
         fsl_mod_key shift, fsl_mod_key ctrl, fsl_mod_key alt, fsl_mod_key super);
 
 FSLAPI b8 fsl_is_mouse_press(fsl_key_bind button);
+FSLAPI b8 fsl_is_mouse_press_double(fsl_key_bind button);
 FSLAPI b8 fsl_is_mouse_hold(fsl_key_bind button);
 FSLAPI b8 fsl_is_mouse_release(fsl_key_bind button);
 FSLAPI b8 fsl_is_key_press(fsl_key_bind key);
