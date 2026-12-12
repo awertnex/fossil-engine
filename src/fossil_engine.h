@@ -17,7 +17,8 @@
 /**
  *  @file fossil_engine.h
  *
- *  @brief engine's API main header; include everything.
+ *  @brief engine's API main header; include everything except plugins at
+ *  'plugins/' and dependencies at 'external/'.
  *
  *  any new headers created that belong to the engine's API should be included
  *  here.
@@ -41,6 +42,7 @@
 #include "memory/memory.h"
 #include "physics/collision.h"
 #include "physics/physics_types.h"
+#include "physics/transform.h"
 #include "process/process.h"
 #include "shaders/shaders.h"
 #include "string/string.h"
