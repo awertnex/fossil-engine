@@ -14,7 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
    here at engine version `v0.3.3-beta` (2026-01-24), which makes `v0.3.4-beta`
    the first version of the engine as standalone in this repo.
 
-## unreleased
+## [0.25.0-beta] - 2026-12-13
 
 #### added
 - add mouse double-click detection.
@@ -41,6 +41,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - fix mouse double-click not registering as single click in function
   `fsl_is_mouse_press()`.
 - fix function `fsl_is_in_time_window()` returning the opposite result.
+
+#### security
+- the function `fsl_projection_perspective_update()` has gimbal lock.
+- UI elements bake every time you call a modification function on it. (e.g.,
+  calling `fsl_ui_element_position_set()`.)
+- the 'obj' loader possibly has a bug due to hash-table collisions:
+    - sometimes faces disappear when ordered in specific ways in the obj file.
+- the 'obj' loader does not handle concave faces smartly, just loads them as
+  they are.
+- function `fsl_mem_arena_pop()` does not use arena's freelist yet.
+- graph UI elements don't have zoom yet.
+- text labels lag behind by 1 frame, making them bake slightly out of place.
+  (possibly an implementation bug, not an engine bug.)
 
 ## [0.24.0-beta] - 2026-12-10
 
