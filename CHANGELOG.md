@@ -3,19 +3,57 @@
 All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
-and this project adheres to
-[Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 >**NOTES:**
->- the changelog format is based on
-   [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) since engine version
-   `v0.16.0-beta`, with some modification: changelogs start as lower-case,
-   change headers are level 4 instead of level 3.
->- history is mixed with the repo
-   [heaven-hell_continuum](https://github.com/awertnex/heaven-hell_continuum)
+>- the changelog format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
+   since engine version `v0.16.0-beta`, with some modification: changelogs start
+   as lower-case, change headers are level 4 instead of level 3.
+>- history is mixed with the repo [Heaven-Hell Continuum](https://github.com/awertnex/heaven-hell-continuum)
    since this engine originated from the making of that game and later was moved
    here at engine version `v0.3.3-beta` (2026-01-24), which makes `v0.3.4-beta`
    the first version of the engine as standalone in this repo.
+
+## [0.25.0-beta] - 2026-12-13
+
+#### added
+- add mouse double-click detection.
+- add UI graph rendering: `fsl_ui_element_graph`.
+- add functions:
+    - `fsl_ui_element_graph_init()`: specify buffer size and allocate
+      internally.
+    - `fsl_ui_element_graph_thickness_set()`: set graph line thickness.
+    - `fsl_ui_element_graph_refresh_rate_set()`: set bake rate of graph data,
+      in FPS format.
+    - `fsl_ui_element_graph_range_set()`: set vertical range of values to map
+      onto graph area.
+    - `fsl_ui_element_graph_push()`: push a value to the graph buffer.
+    - `fsl_ui_element_graph_reset()`: reset graph window and cursor to 0 without
+      clearing data.
+- add flags `FSL_FLAG_UI_ELEMENT_GRAPH_NORMALIZE` and
+  `FSL_FLAG_UI_ELEMENT_GRAPH_CLIP`: normalizing will override clipping and
+  ignore range set by the user to fit entire graph in graph area.
+
+#### changed
+- change repository name 'fossil_engine' -> 'fossil-engine'.
+
+#### fixed
+- fix mouse double-click not registering as single click in function
+  `fsl_is_mouse_press()`.
+- fix function `fsl_is_in_time_window()` returning the opposite result.
+
+#### security
+- the function `fsl_projection_perspective_update()` has gimbal lock.
+- UI elements bake every time you call a modification function on it. (e.g.,
+  calling `fsl_ui_element_position_set()`.)
+- the 'obj' loader possibly has a bug due to hash-table collisions:
+    - sometimes faces disappear when ordered in specific ways in the obj file.
+- the 'obj' loader does not handle concave faces smartly, just loads them as
+  they are.
+- function `fsl_mem_arena_pop()` does not use arena's freelist yet.
+- graph UI elements don't have zoom yet.
+- text labels lag behind by 1 frame, making them bake slightly out of place.
+  (possibly an implementation bug, not an engine bug.)
 
 ## [0.24.0-beta] - 2026-12-10
 
@@ -866,7 +904,7 @@ and this project adheres to
     all: Build build tool and engine
     noproject: don't execute the build function passed to `engine_build()`
 
-# previous history, from repo: [heaven-hell_continuum](https:/github.com/awertnex/heaven-hell_continuum)
+# previous history, from repo: [Heaven-Hell Continuum](https:/github.com/awertnex/heaven-hell-continuum)
 
 ## Heaven-Hell Continuum - v0.4.0-dev
 

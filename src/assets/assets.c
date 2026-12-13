@@ -583,7 +583,7 @@ u32 fsl_font_init(fsl_font *font, u32 resolution,
     {
         LOGERROR(FSL_ERR_IMAGE_SIZE_TOO_SMALL,
                 FSL_FLAG_LOG_NO_VERBOSE,
-                MSG_ACTION_SUBJECT_REASON_ERROR("Initialize Font", metadata.name_id, "Size Too Small"));
+                MSG_ACTION_SUBJECT_REASON_ERROR("Initialize Font", metadata.name_id, "Resolution Too Small"));
         return fsl_err;
     }
 
@@ -615,7 +615,7 @@ u32 fsl_font_init(fsl_font *font, u32 resolution,
     stbtt_GetFontVMetrics(info, &font->ascent, &font->descent, &font->line_gap);
     font->fheight = font->ascent - font->descent;
     font->resolution = resolution;
-    font->line_height = font->ascent - font->descent + font->line_gap;
+    font->line_height = font->fheight + font->line_gap;
     font->size = resolution;
     scale = (f32)resolution / font->fheight;
 

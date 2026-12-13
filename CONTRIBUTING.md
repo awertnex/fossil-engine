@@ -91,7 +91,8 @@ union good_union_name {};
 enum good_enum_name {};
 ```
 
-leading/trailing underscores are not allowed as they are reserved by the C standard:
+leading/trailing underscores are not allowed as they are reserved by the C
+standard:
 ```c
 i32 good_variable_name;
 i32 _bad_variable_name;

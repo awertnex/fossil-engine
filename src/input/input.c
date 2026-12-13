@@ -38,7 +38,19 @@
 /**
  *  @internal
  */
-static fsl_input_state input_state_internal[FSL_KEY_CODES_MAX] = {0};
+static input_state input_state_internal[FSL_KEY_CODES_MAX] = {0};
+
+/**
+ *  @internal
+ */
+static const u64 DOUBLE_PRESS_TIME_INTERVAL_INTERNAL =
+    (u64)(FSL_DOUBLE_PRESS_TIME_INTERVAL * FSL_SEC2NSEC);
+
+/**
+ *  @internal
+ */
+static void input_state_update_internal(fsl_key_code code,
+        b8 key_is_press, b8 key_is_release);
 
 fsl_key_bind fsl_key_bind_init(fsl_key_code code,
         fsl_mod_key shift, fsl_mod_key ctrl, fsl_mod_key alt, fsl_mod_key super)
@@ -174,16 +186,29 @@ fsl_key_bind key_bind_init_internal(fsl_key_code code,
 
 b8 fsl_is_mouse_press(fsl_key_bind button)
 {
-    b8 result = input_state_internal[button.code] == STATE_INPUT_PRESS;
+    b8 result =
+        input_state_internal[button.code].state == STATE_INPUT_PRESS ||
+        input_state_internal[button.code].state == STATE_INPUT_PRESS_DOUBLE;
     if (result)
         LOGTRACE(FSL_FLAG_LOG_NO_VERBOSE,
                 fsl_logger_stringf("Mouse Button [%s][code: %u] Pressed\n", key_code_name_internal[button.code], key_code_tab_internal[button.code]));
     return result;
 }
 
+b8 fsl_is_mouse_press_double(fsl_key_bind button)
+{
+    b8 result = input_state_internal[button.code].state == STATE_INPUT_PRESS_DOUBLE;
+    if (result)
+        LOGTRACE(FSL_FLAG_LOG_NO_VERBOSE,
+                fsl_logger_stringf("Mouse Button [%s][code: %u] Double-Pressed\n", key_code_name_internal[button.code], key_code_tab_internal[button.code]));
+    return result;
+}
+
 b8 fsl_is_mouse_hold(fsl_key_bind button)
 {
-    b8 result = input_state_internal[button.code] == STATE_INPUT_HOLD;
+    b8 result =
+        input_state_internal[button.code].state == STATE_INPUT_HOLD ||
+        input_state_internal[button.code].state == STATE_INPUT_HOLD_DOUBLE;
     if (result)
         LOGTRACE(FSL_FLAG_LOG_NO_VERBOSE,
                 fsl_logger_stringf("Mouse Button [%s][code: %u] Held\n", key_code_name_internal[button.code], key_code_tab_internal[button.code]));
@@ -192,7 +217,9 @@ b8 fsl_is_mouse_hold(fsl_key_bind button)
 
 b8 fsl_is_mouse_release(fsl_key_bind button)
 {
-    b8 result = input_state_internal[button.code] == STATE_INPUT_RELEASE;
+    b8 result =
+        input_state_internal[button.code].state == STATE_INPUT_RELEASE ||
+        input_state_internal[button.code].state == STATE_INPUT_RELEASE_DOUBLE;
     if (result)
         LOGTRACE(FSL_FLAG_LOG_NO_VERBOSE,
                 fsl_logger_stringf("Mouse Button [%s][code: %u] Released\n", key_code_name_internal[button.code], key_code_tab_internal[button.code]));
@@ -204,56 +231,56 @@ b8 fsl_is_key_press(fsl_key_bind key)
     b8 result = TRUE;
 
     if (
-            input_state_internal[key.code] != STATE_INPUT_PRESS &&
-            input_state_internal[key.code] != STATE_INPUT_PRESS_DOUBLE)
+            input_state_internal[key.code].state != STATE_INPUT_PRESS &&
+            input_state_internal[key.code].state != STATE_INPUT_PRESS_DOUBLE)
         result = FALSE;
 
     if (
             (key.mod & FLAG_MOD_KEY_LEFT_SHIFT) &&
-            input_state_internal[FSL_KEY_LEFT_SHIFT] != STATE_INPUT_HOLD &&
-            input_state_internal[FSL_KEY_LEFT_SHIFT] != STATE_INPUT_HOLD_DOUBLE)
+            input_state_internal[FSL_KEY_LEFT_SHIFT].state != STATE_INPUT_HOLD &&
+            input_state_internal[FSL_KEY_LEFT_SHIFT].state != STATE_INPUT_HOLD_DOUBLE)
         result = FALSE;
 
     if (
             (key.mod & FLAG_MOD_KEY_LEFT_CONTROL) &&
-            input_state_internal[FSL_KEY_LEFT_CONTROL] != STATE_INPUT_HOLD &&
-            input_state_internal[FSL_KEY_LEFT_CONTROL] != STATE_INPUT_HOLD_DOUBLE)
+            input_state_internal[FSL_KEY_LEFT_CONTROL].state != STATE_INPUT_HOLD &&
+            input_state_internal[FSL_KEY_LEFT_CONTROL].state != STATE_INPUT_HOLD_DOUBLE)
         result = FALSE;
 
     if (
             (key.mod & FLAG_MOD_KEY_LEFT_ALT) &&
-            input_state_internal[FSL_KEY_LEFT_ALT] != STATE_INPUT_HOLD &&
-            input_state_internal[FSL_KEY_LEFT_ALT] != STATE_INPUT_HOLD_DOUBLE)
+            input_state_internal[FSL_KEY_LEFT_ALT].state != STATE_INPUT_HOLD &&
+            input_state_internal[FSL_KEY_LEFT_ALT].state != STATE_INPUT_HOLD_DOUBLE)
         result = FALSE;
 
     if (
             (key.mod & FLAG_MOD_KEY_LEFT_SUPER) &&
-            input_state_internal[FSL_KEY_LEFT_SUPER] != STATE_INPUT_HOLD &&
-            input_state_internal[FSL_KEY_LEFT_SUPER] != STATE_INPUT_HOLD_DOUBLE)
+            input_state_internal[FSL_KEY_LEFT_SUPER].state != STATE_INPUT_HOLD &&
+            input_state_internal[FSL_KEY_LEFT_SUPER].state != STATE_INPUT_HOLD_DOUBLE)
         result = FALSE;
 
     if (
             (key.mod & FLAG_MOD_KEY_RIGHT_SHIFT) &&
-            input_state_internal[FSL_KEY_RIGHT_SHIFT] != STATE_INPUT_HOLD &&
-            input_state_internal[FSL_KEY_RIGHT_SHIFT] != STATE_INPUT_HOLD_DOUBLE)
+            input_state_internal[FSL_KEY_RIGHT_SHIFT].state != STATE_INPUT_HOLD &&
+            input_state_internal[FSL_KEY_RIGHT_SHIFT].state != STATE_INPUT_HOLD_DOUBLE)
         result = FALSE;
 
     if (
             (key.mod & FLAG_MOD_KEY_RIGHT_CONTROL) &&
-            input_state_internal[FSL_KEY_RIGHT_CONTROL] != STATE_INPUT_HOLD &&
-            input_state_internal[FSL_KEY_RIGHT_CONTROL] != STATE_INPUT_HOLD_DOUBLE)
+            input_state_internal[FSL_KEY_RIGHT_CONTROL].state != STATE_INPUT_HOLD &&
+            input_state_internal[FSL_KEY_RIGHT_CONTROL].state != STATE_INPUT_HOLD_DOUBLE)
         result = FALSE;
 
     if (
             (key.mod & FLAG_MOD_KEY_RIGHT_ALT) &&
-            input_state_internal[FSL_KEY_RIGHT_ALT] != STATE_INPUT_HOLD &&
-            input_state_internal[FSL_KEY_RIGHT_ALT] != STATE_INPUT_HOLD_DOUBLE)
+            input_state_internal[FSL_KEY_RIGHT_ALT].state != STATE_INPUT_HOLD &&
+            input_state_internal[FSL_KEY_RIGHT_ALT].state != STATE_INPUT_HOLD_DOUBLE)
         result = FALSE;
 
     if (
             (key.mod & FLAG_MOD_KEY_RIGHT_SUPER) &&
-            input_state_internal[FSL_KEY_RIGHT_SUPER] != STATE_INPUT_HOLD &&
-            input_state_internal[FSL_KEY_RIGHT_SUPER] != STATE_INPUT_HOLD_DOUBLE)
+            input_state_internal[FSL_KEY_RIGHT_SUPER].state != STATE_INPUT_HOLD &&
+            input_state_internal[FSL_KEY_RIGHT_SUPER].state != STATE_INPUT_HOLD_DOUBLE)
         result = FALSE;
 
     if (result)
@@ -264,7 +291,7 @@ b8 fsl_is_key_press(fsl_key_bind key)
 
 b8 fsl_is_key_press_double(fsl_key_bind key)
 {
-    b8 result = input_state_internal[key.code] == STATE_INPUT_PRESS_DOUBLE;
+    b8 result = input_state_internal[key.code].state == STATE_INPUT_PRESS_DOUBLE;
     if (result)
         LOGTRACE(FSL_FLAG_LOG_NO_VERBOSE,
                 fsl_logger_stringf("Keyboard Key [%s][code: %u] Double-Pressed\n", key_code_name_internal[key.code], key_code_tab_internal[key.code]));
@@ -276,56 +303,56 @@ b8 fsl_is_key_hold(fsl_key_bind key)
     b8 result = TRUE;
 
     if (
-            input_state_internal[key.code] != STATE_INPUT_HOLD &&
-            input_state_internal[key.code] != STATE_INPUT_HOLD_DOUBLE)
+            input_state_internal[key.code].state != STATE_INPUT_HOLD &&
+            input_state_internal[key.code].state != STATE_INPUT_HOLD_DOUBLE)
         result = FALSE;
 
     if (
             (key.mod & FLAG_MOD_KEY_LEFT_SHIFT) &&
-            input_state_internal[FSL_KEY_LEFT_SHIFT] != STATE_INPUT_HOLD &&
-            input_state_internal[FSL_KEY_LEFT_SHIFT] != STATE_INPUT_HOLD_DOUBLE)
+            input_state_internal[FSL_KEY_LEFT_SHIFT].state != STATE_INPUT_HOLD &&
+            input_state_internal[FSL_KEY_LEFT_SHIFT].state != STATE_INPUT_HOLD_DOUBLE)
         result = FALSE;
 
     if (
             (key.mod & FLAG_MOD_KEY_LEFT_CONTROL) &&
-            input_state_internal[FSL_KEY_LEFT_CONTROL] != STATE_INPUT_HOLD &&
-            input_state_internal[FSL_KEY_LEFT_CONTROL] != STATE_INPUT_HOLD_DOUBLE)
+            input_state_internal[FSL_KEY_LEFT_CONTROL].state != STATE_INPUT_HOLD &&
+            input_state_internal[FSL_KEY_LEFT_CONTROL].state != STATE_INPUT_HOLD_DOUBLE)
         result = FALSE;
 
     if (
             (key.mod & FLAG_MOD_KEY_LEFT_ALT) &&
-            input_state_internal[FSL_KEY_LEFT_ALT] != STATE_INPUT_HOLD &&
-            input_state_internal[FSL_KEY_LEFT_ALT] != STATE_INPUT_HOLD_DOUBLE)
+            input_state_internal[FSL_KEY_LEFT_ALT].state != STATE_INPUT_HOLD &&
+            input_state_internal[FSL_KEY_LEFT_ALT].state != STATE_INPUT_HOLD_DOUBLE)
         result = FALSE;
 
     if (
             (key.mod & FLAG_MOD_KEY_LEFT_SUPER) &&
-            input_state_internal[FSL_KEY_LEFT_SUPER] != STATE_INPUT_HOLD &&
-            input_state_internal[FSL_KEY_LEFT_SUPER] != STATE_INPUT_HOLD_DOUBLE)
+            input_state_internal[FSL_KEY_LEFT_SUPER].state != STATE_INPUT_HOLD &&
+            input_state_internal[FSL_KEY_LEFT_SUPER].state != STATE_INPUT_HOLD_DOUBLE)
         result = FALSE;
 
     if (
             (key.mod & FLAG_MOD_KEY_RIGHT_SHIFT) &&
-            input_state_internal[FSL_KEY_RIGHT_SHIFT] != STATE_INPUT_HOLD &&
-            input_state_internal[FSL_KEY_RIGHT_SHIFT] != STATE_INPUT_HOLD_DOUBLE)
+            input_state_internal[FSL_KEY_RIGHT_SHIFT].state != STATE_INPUT_HOLD &&
+            input_state_internal[FSL_KEY_RIGHT_SHIFT].state != STATE_INPUT_HOLD_DOUBLE)
         result = FALSE;
 
     if (
             (key.mod & FLAG_MOD_KEY_RIGHT_CONTROL) &&
-            input_state_internal[FSL_KEY_RIGHT_CONTROL] != STATE_INPUT_HOLD &&
-            input_state_internal[FSL_KEY_RIGHT_CONTROL] != STATE_INPUT_HOLD_DOUBLE)
+            input_state_internal[FSL_KEY_RIGHT_CONTROL].state != STATE_INPUT_HOLD &&
+            input_state_internal[FSL_KEY_RIGHT_CONTROL].state != STATE_INPUT_HOLD_DOUBLE)
         result = FALSE;
 
     if (
             (key.mod & FLAG_MOD_KEY_RIGHT_ALT) &&
-            input_state_internal[FSL_KEY_RIGHT_ALT] != STATE_INPUT_HOLD &&
-            input_state_internal[FSL_KEY_RIGHT_ALT] != STATE_INPUT_HOLD_DOUBLE)
+            input_state_internal[FSL_KEY_RIGHT_ALT].state != STATE_INPUT_HOLD &&
+            input_state_internal[FSL_KEY_RIGHT_ALT].state != STATE_INPUT_HOLD_DOUBLE)
         result = FALSE;
 
     if (
             (key.mod & FLAG_MOD_KEY_RIGHT_SUPER) &&
-            input_state_internal[FSL_KEY_RIGHT_SUPER] != STATE_INPUT_HOLD &&
-            input_state_internal[FSL_KEY_RIGHT_SUPER] != STATE_INPUT_HOLD_DOUBLE)
+            input_state_internal[FSL_KEY_RIGHT_SUPER].state != STATE_INPUT_HOLD &&
+            input_state_internal[FSL_KEY_RIGHT_SUPER].state != STATE_INPUT_HOLD_DOUBLE)
         result = FALSE;
 
     if (result)
@@ -337,14 +364,12 @@ b8 fsl_is_key_hold(fsl_key_bind key)
 b8 fsl_is_key_release(fsl_key_bind key)
 {
     b8 result =
-        input_state_internal[key.code] == STATE_INPUT_RELEASE ||
-        input_state_internal[key.code] == STATE_INPUT_RELEASE_DOUBLE;
+        input_state_internal[key.code].state == STATE_INPUT_RELEASE ||
+        input_state_internal[key.code].state == STATE_INPUT_RELEASE_DOUBLE;
     if (result)
         LOGTRACE(FSL_FLAG_LOG_NO_VERBOSE,
                 fsl_logger_stringf("Keyboard Key [%s][code: %u] Released\n", key_code_name_internal[key.code], key_code_tab_internal[key.code]));
-    return
-        input_state_internal[key.code] == STATE_INPUT_RELEASE ||
-        input_state_internal[key.code] == STATE_INPUT_RELEASE_DOUBLE;
+    return result;
 }
 
 void input_mouse_movement_update_internal(void)
@@ -360,121 +385,78 @@ void input_mouse_movement_update_internal(void)
 
 void input_events_update_internal(void)
 {
-    u64 time_start = render_internal.time;
-    static u64 double_press_time_interval = (u64)(FSL_DOUBLE_PRESS_TIME_INTERVAL * FSL_SEC2NSEC);
-    static u64 input_code_time_start[FSL_KEY_CODES_MAX] = {0};
-    b8 key_press = FALSE;
-    b8 key_release = FALSE;
-    b8 mouse_press = FALSE;
-    b8 mouse_release = FALSE;
-    u32 i = 0;
-    u32 end_keyboard_key = FSL_KEYBOARD_KEYS_MAX;
-    u32 end_mouse_button = FSL_KEYBOARD_KEYS_MAX + FSL_MOUSE_BUTTONS_MAX;
+    b8 key_is_press = FALSE;
+    b8 key_is_release = FALSE;
+    fsl_key_code code = 0;
 
-    /* ---- listen keyboard input ------------------------------------------- */
-
-    for (; i < end_keyboard_key; ++i)
+    for (; code <= FSL_KEYBOARD_KEY_LAST; ++code)
     {
-        key_press = glfwGetKey(render_internal.window, key_code_tab_internal[i]) == GLFW_PRESS;
-        key_release = glfwGetKey(render_internal.window, key_code_tab_internal[i]) == GLFW_RELEASE;
-
-        if (key_press)
-        {
-            if (input_state_internal[i] == STATE_INPUT_IDLE)
-            {
-                input_state_internal[i] = STATE_INPUT_PRESS;
-                input_code_time_start[i] = time_start;
-                continue;
-            }
-            else if (input_state_internal[i] == STATE_INPUT_LISTEN_DOUBLE)
-            {
-                if (time_start - input_code_time_start[i] <= double_press_time_interval)
-                    input_state_internal[i] = STATE_INPUT_PRESS_DOUBLE;
-                else
-                {
-                    input_state_internal[i] = STATE_INPUT_PRESS;
-                    input_code_time_start[i] = time_start;
-                }
-                continue;
-            }
-        }
-        else if (key_release)
-        {
-            if (input_state_internal[i] == STATE_INPUT_PRESS ||
-                    input_state_internal[i] == STATE_INPUT_HOLD)
-            {
-                input_state_internal[i] = STATE_INPUT_RELEASE;
-                continue;
-            }
-            else if (input_state_internal[i] == STATE_INPUT_PRESS_DOUBLE ||
-                    input_state_internal[i] == STATE_INPUT_HOLD_DOUBLE)
-            {
-                input_state_internal[i] = STATE_INPUT_RELEASE_DOUBLE;
-                continue;
-            }
-        }
-
-        if (input_state_internal[i] == STATE_INPUT_PRESS)
-            input_state_internal[i] = STATE_INPUT_HOLD;
-        else if (input_state_internal[i] == STATE_INPUT_RELEASE)
-            input_state_internal[i] = STATE_INPUT_LISTEN_DOUBLE;
-
-        if (input_state_internal[i] == STATE_INPUT_PRESS_DOUBLE)
-            input_state_internal[i] = STATE_INPUT_HOLD_DOUBLE;
-        else if (input_state_internal[i] == STATE_INPUT_RELEASE_DOUBLE)
-            input_state_internal[i] = STATE_INPUT_IDLE;
+        key_is_press = glfwGetKey(render_internal.window, key_code_tab_internal[code]) == GLFW_PRESS;
+        key_is_release = glfwGetKey(render_internal.window, key_code_tab_internal[code]) == GLFW_RELEASE;
+        input_state_update_internal(code, key_is_press, key_is_release);
     }
 
-    /* ---- listen mouse input ---------------------------------------------- */
-
-    for (; i < end_mouse_button; ++i)
+    for (; code <= FSL_MOUSE_BUTTON_LAST; ++code)
     {
-        mouse_press = glfwGetMouseButton(render_internal.window, key_code_tab_internal[i]) == GLFW_PRESS;
-        mouse_release = glfwGetMouseButton(render_internal.window, key_code_tab_internal[i]) == GLFW_RELEASE;
-        if (mouse_press)
-        {
-            if (input_state_internal[i] == STATE_INPUT_IDLE)
-            {
-                input_state_internal[i] = STATE_INPUT_PRESS;
-                input_code_time_start[i] = time_start;
-                continue;
-            }
-            else if (input_state_internal[i] == STATE_INPUT_LISTEN_DOUBLE)
-            {
-                if (time_start - input_code_time_start[i] <= double_press_time_interval)
-                    input_state_internal[i] = STATE_INPUT_PRESS_DOUBLE;
-                else
-                {
-                    input_state_internal[i] = STATE_INPUT_PRESS;
-                    input_code_time_start[i] = time_start;
-                }
-                continue;
-            }
-        }
-        else if (mouse_release)
-        {
-            if (input_state_internal[i] == STATE_INPUT_PRESS ||
-                    input_state_internal[i] == STATE_INPUT_HOLD)
-            {
-                input_state_internal[i] = STATE_INPUT_RELEASE;
-                continue;
-            }
-            else if (input_state_internal[i] == STATE_INPUT_PRESS_DOUBLE ||
-                    input_state_internal[i] == STATE_INPUT_HOLD_DOUBLE)
-            {
-                input_state_internal[i] = STATE_INPUT_RELEASE_DOUBLE;
-                continue;
-            }
-        }
-
-        if (input_state_internal[i] == STATE_INPUT_PRESS)
-            input_state_internal[i] = STATE_INPUT_HOLD;
-        else if (input_state_internal[i] == STATE_INPUT_RELEASE)
-            input_state_internal[i] = STATE_INPUT_LISTEN_DOUBLE;
-
-        if (input_state_internal[i] == STATE_INPUT_PRESS_DOUBLE)
-            input_state_internal[i] = STATE_INPUT_HOLD_DOUBLE;
-        else if (input_state_internal[i] == STATE_INPUT_RELEASE_DOUBLE)
-            input_state_internal[i] = STATE_INPUT_IDLE;
+        key_is_press = glfwGetMouseButton(render_internal.window, key_code_tab_internal[code]) == GLFW_PRESS;
+        key_is_release = glfwGetMouseButton(render_internal.window, key_code_tab_internal[code]) == GLFW_RELEASE;
+        input_state_update_internal(code, key_is_press, key_is_release);
     }
+}
+
+static void input_state_update_internal(fsl_key_code code,
+        b8 key_is_press, b8 key_is_release)
+{
+    input_state *state = &input_state_internal[code];
+
+    if (key_is_press)
+    {
+        if (state->state == STATE_INPUT_IDLE ||
+                state->state == STATE_INPUT_RELEASE_DOUBLE)
+        {
+            state->state = STATE_INPUT_PRESS;
+            state->press_time_start = render_internal.time;
+            return;
+        }
+        else if (state->state == STATE_INPUT_IDLE_DOUBLE ||
+                state->state == STATE_INPUT_RELEASE)
+        {
+            if (render_internal.time - state->press_time_start <= DOUBLE_PRESS_TIME_INTERVAL_INTERNAL)
+                state->state = STATE_INPUT_PRESS_DOUBLE;
+            else
+            {
+                state->state = STATE_INPUT_PRESS;
+                state->press_time_start = render_internal.time;
+            }
+            return;
+        }
+    }
+    else if (key_is_release)
+    {
+        if (state->state == STATE_INPUT_PRESS || state->state == STATE_INPUT_HOLD)
+        {
+            state->state = STATE_INPUT_RELEASE;
+            return;
+        }
+        else if (state->state == STATE_INPUT_PRESS_DOUBLE ||
+                state->state == STATE_INPUT_HOLD_DOUBLE)
+        {
+            state->state = STATE_INPUT_RELEASE_DOUBLE;
+            return;
+        }
+    }
+
+    if (state->state == STATE_INPUT_PRESS)
+        state->state = STATE_INPUT_HOLD;
+    else if (state->state == STATE_INPUT_RELEASE)
+        state->state = STATE_INPUT_IDLE_DOUBLE;
+
+    if (state->state == STATE_INPUT_PRESS_DOUBLE)
+        state->state = STATE_INPUT_HOLD_DOUBLE;
+    else if (state->state == STATE_INPUT_RELEASE_DOUBLE)
+        state->state = STATE_INPUT_IDLE;
+
+    if (state->state == STATE_INPUT_IDLE_DOUBLE &&
+            render_internal.time - state->press_time_start > DOUBLE_PRESS_TIME_INTERVAL_INTERNAL)
+        state->state = STATE_INPUT_IDLE;
 }

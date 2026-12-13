@@ -23,15 +23,19 @@
 
 #include "../common/config.h"
 
+#include "../engine/engine.h"
 #include "../engine/engine_assets.h"
 #include "../logger/logger.h"
 #include "../logger/logger_messages_internal.h"
 #include "../memory/memory.h"
+#include "../time/time.h"
 
 #include "ui_config.h"
 #include "ui_element.h"
 #include "ui_internal.h"
 #include "ui_types.h"
+
+#include <string.h>
 
 str str_element_type_name_internal[FSL_UI_ELEMENT_TYPE_COUNT][FSL_ID_CAP] =
 {
@@ -42,6 +46,7 @@ str str_element_type_name_internal[FSL_UI_ELEMENT_TYPE_COUNT][FSL_ID_CAP] =
     "panel",
     "button",
     "label",
+    "graph",
     "custom"
 };
 
@@ -54,6 +59,7 @@ u64 ui_element_memory_size_internal[FSL_UI_ELEMENT_TYPE_COUNT] =
     sizeof(fsl_ui_element_panel),
     sizeof(fsl_ui_element_button),
     sizeof(fsl_ui_element_label),
+    sizeof(fsl_ui_element_graph),
     sizeof(fsl_ui_element_custom)
 };
 
@@ -96,6 +102,12 @@ u64 ui_element_capability_def_internal[FSL_UI_ELEMENT_TYPE_COUNT] =
     FSL_FLAG_UI_CAN_TINT |
         FSL_FLAG_UI_CAN_TEXT,
 
+    /* graph */
+    FSL_FLAG_UI_CAN_EXPAND_X |
+        FSL_FLAG_UI_CAN_EXPAND_Y |
+        FSL_FLAG_UI_CAN_TINT |
+        FSL_FLAG_UI_CAN_GRAPH,
+
     /* custom */
     FSL_FLAG_UI_CAN_EXPAND_X |
         FSL_FLAG_UI_CAN_EXPAND_Y |
@@ -129,6 +141,11 @@ static void ui_element_transform_defaults_set_internal(fsl_ui_transform *transfo
  *  @internal
  */
 static void ui_element_label_init_internal(fsl_ui_element *element);
+
+/**
+ *  @internal
+ */
+static void ui_element_graph_init_internal(fsl_ui_element *element);
 
 /* ---- section: implementation --------------------------------------------- */
 
@@ -254,6 +271,32 @@ static void ui_element_label_init_internal(fsl_ui_element *element)
     fsl_ui_element_text_shadow_tint_hex_set(element, FSL_TEXT_COLOR_SHADOW);
 }
 
+static void ui_element_graph_init_internal(fsl_ui_element *element)
+{
+    fsl_ui_element_graph *graph = (fsl_ui_element_graph*)element->body.p;
+
+    if (!graph->vao_initialized)
+    {
+        graph->vao_initialized = TRUE;
+
+        glGenVertexArrays(1, &graph->vao);
+        glBindVertexArray(graph->vao);
+
+        glGenBuffers(1, &graph->vbo);
+        glBindBuffer(GL_ARRAY_BUFFER, graph->vbo);
+
+        glEnableVertexAttribArray(0);
+        glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, sizeof(v2f32), (void*)0);
+
+        glBindVertexArray(0);
+        glBindBuffer(GL_ARRAY_BUFFER, 0);
+    }
+
+    element->head.flag |= FSL_FLAG_UI_GRAPH_CLIP;
+    graph->min_preferred = 0.0f;
+    graph->max_preferred = 500.0f;
+}
+
 void fsl_ui_element_init_func(fsl_ui_element *element, fsl_ui_element_type type)
 {
     u64 id_cache = 0;
@@ -325,6 +368,13 @@ void fsl_ui_element_init_func(fsl_ui_element *element, fsl_ui_element_type type)
             ui_element_transform_defaults_set_internal(&element->transform);
             ui_element_label_init_internal(element);
             fsl_ui_element_tint_hex_set(element, 0xffffffff);
+            break;
+
+        case FSL_UI_ELEMENT_TYPE_GRAPH:
+            ui_element_transform_defaults_set_internal(&element->transform);
+            ui_element_graph_init_internal(element);
+            fsl_ui_element_tint_hex_set(element, 0x6fff6fff);
+            fsl_ui_element_graph_thickness_set(element, 2.0f);
             break;
 
         case FSL_UI_ELEMENT_TYPE_CUSTOM:
@@ -628,6 +678,10 @@ void fsl_ui_element_tint_set_func(fsl_ui_element *element,
             ((fsl_ui_element_label*)element->body.p)->tint = tint;
             break;
 
+        case FSL_UI_ELEMENT_TYPE_GRAPH:
+            ((fsl_ui_element_graph*)element->body.p)->tint = tint;
+            break;
+
         default:
             break;
     }
@@ -816,6 +870,231 @@ i32 fsl_ui_element_text_string_set_func(fsl_ui_element* element, const str *stri
     }
 
     return len;
+}
+
+void fsl_ui_element_graph_init_func(fsl_ui_element *element,
+        fsl_len buf_len, f64 refresh_rate)
+{
+    fsl_ui_element_graph *graph = NULL;
+
+    if (!ui_element_is_valid_internal(element))
+    {
+        LOGERROR(fsl_err,
+                FSL_FLAG_LOG_NO_VERBOSE,
+                MSG_ACTION_ERROR("Initialize UI Element Graph"));
+        return;
+    }
+
+    if (!(ui_element_capability_def_internal[element->head.type] & FSL_FLAG_UI_CAN_GRAPH))
+    {
+        LOGERROR(FSL_ERR_TYPE_MISMATCH,
+                FSL_FLAG_LOG_NO_VERBOSE,
+                MSG_UI_ELEMENT_GRAPH_ERROR("Initialize", str_element_type_name_internal[element->head.type], element->head.id, element->head.gid, "Graph"));
+        return;
+    }
+
+    fsl_mem_handle_cache(&element->body);
+    graph = (fsl_ui_element_graph*)element->body.p;
+
+    switch (element->head.type)
+    {
+        case FSL_UI_ELEMENT_TYPE_GRAPH:
+            if (ui_element_push_graph_internal(element, &graph->buf.data,
+                        &graph->buf.data_baked, buf_len) != FSL_ERR_SUCCESS)
+                return;
+            graph->buf.len = buf_len;
+            graph->refresh_interval = FSL_SEC2NSEC / refresh_rate;
+            break;
+
+        default:
+            break;
+    }
+
+    ++element->head.gen.transform;
+}
+
+void fsl_ui_element_graph_refresh_rate_set_func(fsl_ui_element *element,
+        f64 refresh_rate)
+{
+    if (!ui_element_is_valid_internal(element))
+    {
+        LOGERROR(fsl_err,
+                FSL_FLAG_LOG_NO_VERBOSE,
+                MSG_ACTION_ERROR("Initialize UI Element Graph"));
+        return;
+    }
+
+    if (!(ui_element_capability_def_internal[element->head.type] & FSL_FLAG_UI_CAN_GRAPH))
+    {
+        LOGERROR(FSL_ERR_TYPE_MISMATCH,
+                FSL_FLAG_LOG_NO_VERBOSE,
+                MSG_UI_ELEMENT_GRAPH_ERROR("Set Refresh Rate", str_element_type_name_internal[element->head.type], element->head.id, element->head.gid, "Graph"));
+        return;
+    }
+
+    ++element->head.gen.transform;
+
+    fsl_mem_handle_cache(&element->body);
+
+    switch (element->head.type)
+    {
+        case FSL_UI_ELEMENT_TYPE_GRAPH:
+            ((fsl_ui_element_graph*)element->body.p)->refresh_interval =
+                FSL_SEC2NSEC / refresh_rate;
+            break;
+
+        default:
+            break;
+    }
+}
+
+void fsl_ui_element_graph_range_set_func(fsl_ui_element *element,
+        f32 min, f32 max)
+{
+    if (!ui_element_is_valid_internal(element))
+    {
+        LOGERROR(fsl_err,
+                FSL_FLAG_LOG_NO_VERBOSE,
+                MSG_ACTION_ERROR("Set Range UI Element Graph"));
+        return;
+    }
+
+    if (!(ui_element_capability_def_internal[element->head.type] & FSL_FLAG_UI_CAN_GRAPH))
+    {
+        LOGERROR(FSL_ERR_TYPE_MISMATCH,
+                FSL_FLAG_LOG_NO_VERBOSE,
+                MSG_UI_ELEMENT_GRAPH_ERROR("Set Range", str_element_type_name_internal[element->head.type], element->head.id, element->head.gid, "Graph"));
+        return;
+    }
+
+    ++element->head.gen.transform;
+
+    fsl_mem_handle_cache(&element->body);
+
+    switch (element->head.type)
+    {
+        case FSL_UI_ELEMENT_TYPE_GRAPH:
+            ((fsl_ui_element_graph*)element->body.p)->min_preferred = min;
+            ((fsl_ui_element_graph*)element->body.p)->max_preferred = max;
+            break;
+
+        default:
+            break;
+    }
+}
+
+void fsl_ui_element_graph_thickness_set_func(fsl_ui_element *element, f32 thickness)
+{
+    if (!ui_element_is_valid_internal(element))
+    {
+        LOGERROR(fsl_err,
+                FSL_FLAG_LOG_NO_VERBOSE,
+                MSG_ACTION_ERROR("Set UI Element Graph Line Thickness"));
+        return;
+    }
+
+    if (!(ui_element_capability_def_internal[element->head.type] & FSL_FLAG_UI_CAN_GRAPH))
+    {
+        LOGERROR(FSL_ERR_TYPE_MISMATCH,
+                FSL_FLAG_LOG_NO_VERBOSE,
+                MSG_UI_ELEMENT_GRAPH_ERROR("Set Line Thickness", str_element_type_name_internal[element->head.type], element->head.id, element->head.gid, "Graph"));
+        return;
+    }
+
+    fsl_mem_handle_cache(&element->body);
+
+    switch (element->head.type)
+    {
+        case FSL_UI_ELEMENT_TYPE_GRAPH:
+            ((fsl_ui_element_graph*)element->body.p)->thickness = thickness;
+            break;
+
+        default:
+            break;
+    }
+}
+
+void fsl_ui_element_graph_push_func(fsl_ui_element *element, f32 value)
+{
+    fsl_ui_element_graph *graph = NULL;
+    f32 *buf = NULL;
+
+    if (!ui_element_is_valid_internal(element))
+    {
+        LOGERROR(fsl_err,
+                FSL_FLAG_LOG_NO_VERBOSE,
+                MSG_ACTION_ERROR("Push UI Element Graph"));
+        return;
+    }
+
+    if (!(ui_element_capability_def_internal[element->head.type] & FSL_FLAG_UI_CAN_GRAPH))
+    {
+        LOGERROR(FSL_ERR_TYPE_MISMATCH,
+                FSL_FLAG_LOG_NO_VERBOSE,
+                MSG_UI_ELEMENT_GRAPH_ERROR("Push", str_element_type_name_internal[element->head.type], element->head.id, element->head.gid, "Graph"));
+        return;
+    }
+
+    fsl_mem_handle_cache(&element->body);
+    graph = (fsl_ui_element_graph*)element->body.p;
+    fsl_mem_handle_cache(&graph->buf.data);
+    buf = (f32*)graph->buf.data.p;
+
+    if (!fsl_on_time_interval(&graph->refresh_last,
+                graph->refresh_interval, render_internal.time))
+        return;
+
+    ++element->head.gen.transform;
+
+    switch (element->head.type)
+    {
+        case FSL_UI_ELEMENT_TYPE_GRAPH:
+            buf[graph->buf.cursor] = value;
+            graph->buf.window = fsl_clamp_u64(graph->buf.window + 1, 0, graph->buf.len);
+            graph->buf.cursor = (graph->buf.cursor + 1) % graph->buf.len;
+            break;
+
+        default:
+            break;
+    }
+}
+
+void fsl_ui_element_graph_reset_func(fsl_ui_element *element)
+{
+    fsl_ui_element_graph *graph = NULL;
+
+    if (!ui_element_is_valid_internal(element))
+    {
+        LOGERROR(fsl_err,
+                FSL_FLAG_LOG_NO_VERBOSE,
+                MSG_ACTION_ERROR("Clear UI Element Graph"));
+        return;
+    }
+
+    if (!(ui_element_capability_def_internal[element->head.type] & FSL_FLAG_UI_CAN_GRAPH))
+    {
+        LOGERROR(FSL_ERR_TYPE_MISMATCH,
+                FSL_FLAG_LOG_NO_VERBOSE,
+                MSG_UI_ELEMENT_GRAPH_ERROR("Clear", str_element_type_name_internal[element->head.type], element->head.id, element->head.gid, "Graph"));
+        return;
+    }
+
+    ++element->head.gen.transform;
+
+    fsl_mem_handle_cache(&element->body);
+    graph = (fsl_ui_element_graph*)element->body.p;
+    fsl_mem_handle_cache(&graph->buf.data);
+
+    switch (element->head.type)
+    {
+        case FSL_UI_ELEMENT_TYPE_GRAPH:
+            graph->buf.window = 0;
+            graph->buf.cursor = 0;
+            break;
+
+        default:
+            break;
+    }
 }
 
 void fsl_ui_element_event_callback_set_func(fsl_ui_element *element,

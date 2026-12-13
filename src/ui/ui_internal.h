@@ -58,7 +58,8 @@ enum ui_element_capability_internal
     FSL_FLAG_UI_CAN_EXPAND_Y =      (1 << 3),
     FSL_FLAG_UI_CAN_TINT =          (1 << 4),
     FSL_FLAG_UI_CAN_TEXT =          (1 << 5),
-    FSL_FLAG_UI_CAN_CUSTOM_DRAW =   (1 << 6)
+    FSL_FLAG_UI_CAN_GRAPH =         (1 << 6),
+    FSL_FLAG_UI_CAN_CUSTOM_DRAW =   (1 << 7)
 }; /* ui_element_capability_internal */
 
 /**
@@ -129,6 +130,21 @@ b8 ui_element_init_is_valid_internal(fsl_ui_element *element, fsl_ui_element_typ
 u32 ui_element_push_internal(fsl_ui_element *element, fsl_ui_element_type type);
 
 /**
+ *  @brief push a graph UI element's buffers onto an internal memory arena.
+ *
+ *  @internal
+ *
+ *  gives memory handle to `element->body.p.buf.data` and
+ *  `element->body.p.buf.data_baked` if UI element is a graph type.
+ *
+ *  @param len number of members in buffer.
+ *
+ *  @return non-zero on failure and @ref fsl_err is set accordingly.
+ */
+u32 ui_element_push_graph_internal(fsl_ui_element *element, fsl_mem_handle *buf,
+        fsl_mem_handle *buf_baked, fsl_len len);
+
+/**
  *  @brief check whether an element needs baking and notify its children if so.
  *
  *  @internal
@@ -136,6 +152,16 @@ u32 ui_element_push_internal(fsl_ui_element *element, fsl_ui_element_type type);
  *  @return FALSE on failure.
  */
 b8 ui_element_should_bake_internal(fsl_ui_element *element);
+
+/**
+ *  @brief check whether a graph element needs baking and notify its children if
+ *  so.
+ *
+ *  @internal
+ *
+ *  @return FALSE on failure.
+ */
+b8 ui_element_should_bake_graph_internal(fsl_ui_element *element);
 
 /**
  *  @brief poll event data and parse element's callbacks (e.g., button pressed).
@@ -236,6 +262,13 @@ void ui_element_button_bake_func(fsl_ui_element *element);
 void ui_element_label_bake_func(fsl_ui_element *element);
 
 /**
+ *  @brief bake a graph.
+ *
+ *  @internal
+ */
+void ui_element_graph_bake_func(fsl_ui_element *element);
+
+/**
  *  @brief bake a custom drawable.
  *
  *  @internal
@@ -327,6 +360,15 @@ void ui_element_button_draw_func(fsl_ui_element *element);
  *  @note called indirectly via a function pointer array.
  */
 void ui_element_label_draw_func(fsl_ui_element *element);
+
+/**
+ *  @brief draw a graph.
+ *
+ *  @internal
+ *
+ *  @note called indirectly via a function pointer array.
+ */
+void ui_element_graph_draw_func(fsl_ui_element *element);
 
 /**
  *  @brief draw a custom UI element.

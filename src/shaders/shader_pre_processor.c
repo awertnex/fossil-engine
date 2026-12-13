@@ -33,6 +33,7 @@
 
 #include <stdio.h>
 #include <string.h>
+#include <ctype.h>
 
 /* ---- section: signatures ------------------------------------------------- */
 
@@ -45,16 +46,19 @@
  *
  *  @return `NULL` on failure and @ref fsl_err is set accordingly.
  */
-static str *shader_pre_process_includes_internal(const str *path, u64 *file_len, u64 recursion_limit);
+static str *shader_pre_process_includes_internal(const str *path, u64 *file_len,
+        u64 recursion_limit);
 
 /* ---- section: implementation --------------------------------------------- */
 
 str *shader_pre_process_internal(const str *path, u64 *file_len)
 {
-    return shader_pre_process_includes_internal(path, file_len, FSL_SHADER_PRE_PROCESSOR_INCLUDE_RECURSION_MAX);
+    return shader_pre_process_includes_internal(path, file_len,
+            FSL_SHADER_PRE_PROCESSOR_INCLUDE_RECURSION_MAX);
 }
 
-static str *shader_pre_process_includes_internal(const str *path, u64 *file_len, u64 recursion_limit)
+static str *shader_pre_process_includes_internal(const str *path, u64 *file_len,
+        u64 recursion_limit)
 {
     static str token[2][256] =
     {
@@ -119,7 +123,8 @@ static str *shader_pre_process_includes_internal(const str *path, u64 *file_len,
                 goto cleanup;
             }
 
-            buf_include = shader_pre_process_includes_internal(temp, &buf_include_len, recursion_limit - 1);
+            buf_include = shader_pre_process_includes_internal(temp, &buf_include_len,
+                    recursion_limit - 1);
             if (fsl_err != FSL_ERR_SUCCESS ||
                     fsl_mem_realloc((void*)&buf_resolved, buf_resolved_len + buf_include_len + 1,
                         "shader_pre_process_includes_internal().buf_resolved") != FSL_ERR_SUCCESS)
@@ -133,7 +138,8 @@ static str *shader_pre_process_includes_internal(const str *path, u64 *file_len,
                     buf_resolved_len - cursor, "%s", buf_include);
 
             k = i + j;
-            fsl_mem_free((void*)&buf_include, buf_include_len, "shader_pre_process_includes_internal().buf_include");
+            fsl_mem_free((void*)&buf_include, buf_include_len,
+                    "shader_pre_process_includes_internal().buf_include");
         }
     }
 
@@ -149,14 +155,18 @@ static str *shader_pre_process_includes_internal(const str *path, u64 *file_len,
 
 cleanup:
 
-    fsl_mem_free((void*)&buf_include, buf_include_len, "shader_pre_process_includes_internal().buf_include");
-    fsl_mem_free((void*)&buf_resolved, buf_resolved_len, "shader_pre_process_includes_internal().buf_resolved");
-    fsl_mem_free((void*)&buf, buf_len, "shader_pre_process_includes_internal().buf");
+    fsl_mem_free((void*)&buf_include, buf_include_len,
+            "shader_pre_process_includes_internal().buf_include");
+    fsl_mem_free((void*)&buf_resolved, buf_resolved_len,
+            "shader_pre_process_includes_internal().buf_resolved");
+    fsl_mem_free((void*)&buf, buf_len,
+            "shader_pre_process_includes_internal().buf");
     return NULL;
 }
 
 u32 fsl_shader_type_get_internal(const str *file, GLenum *type)
 {
+    u32 i = 0;
     str base_name[FSL_ID_CAP] = {0};
     str *extension = {0};
 
@@ -168,6 +178,11 @@ u32 fsl_shader_type_get_internal(const str *file, GLenum *type)
     }
 
     snprintf(base_name, FSL_ID_CAP, "%s", file);
+
+    for (; i < strlen(base_name); ++i)
+        if (isupper(base_name[i]))
+            base_name[i] = tolower(base_name[i]);
+
     extension = strrchr(base_name, '.');
     if (extension)
     {
@@ -178,19 +193,27 @@ u32 fsl_shader_type_get_internal(const str *file, GLenum *type)
     }
     else extension = base_name;
 
-    if (!strncmp(extension, "vertex.", 7) || !strncmp(extension, "vert\0", 5))
+    if (!strncmp(extension, "vertex.", 7) ||
+            !strncmp(extension, "vert\0", 5) ||
+            !strncmp(extension, "vs\0", 3))
     {
         *type = GL_VERTEX_SHADER;
         fsl_err = FSL_ERR_SUCCESS;
         return fsl_err;
     }
-    if (!strncmp(extension, "geometry.", 9) || !strncmp(extension, "geom\0", 5))
+
+    if (!strncmp(extension, "geometry.", 9) ||
+            !strncmp(extension, "geom\0", 5) ||
+            !strncmp(extension, "gs\0", 3))
     {
         *type = GL_GEOMETRY_SHADER;
         fsl_err = FSL_ERR_SUCCESS;
         return fsl_err;
     }
-    if (!strncmp(extension, "fragment.", 9) || !strncmp(extension, "frag\0", 5))
+
+    if (!strncmp(extension, "fragment.", 9) ||
+            !strncmp(extension, "frag\0", 5) ||
+            !strncmp(extension, "fs\0", 3))
     {
         *type = GL_FRAGMENT_SHADER;
         fsl_err = FSL_ERR_SUCCESS;
@@ -198,6 +221,6 @@ u32 fsl_shader_type_get_internal(const str *file, GLenum *type)
     }
 
     LOGERROR(FSL_ERR_SHADER_TYPE_NULL, FSL_FLAG_LOG_NO_VERBOSE,
-            MSG_ACTION_SUBJECT_REASON_ERROR("Get Shader Type", base_name, "Type Detection Failed"));
+            MSG_ACTION_SUBJECT_REASON_ERROR("Get Shader Type", file, "Type Detection Failed"));
     return fsl_err;
 }

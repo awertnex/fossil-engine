@@ -21,8 +21,12 @@ STATUS  DONE DATE       TASK
 - [ ]   (          ):   add smart mesh subdivision (vertex order sometimes
                         stretches across concave faces)
 - [ ]   (          ):   upgrade the engine's renderer
-- [ ]   (          ):   make the UI library a plug-in
-- [ ]   (          ):   make the engine's renderer a plug-in
+- [ ]   (          ):   make `fsl_ui_element_graph`: graph rendering
+- [ ]   (          ):   do input grabbing (input contexts)
+- [ ]   (          ):   make input context attachments (attaching a key bind to
+                        an input context)
+- [ ]   (          ):   do input context callbacks (attach function to context
+                        that listens for all that context's key binds)
 
 quirks:
 - [x]   (2025 09 19):   fix weird framebuffer scaling on window scaling

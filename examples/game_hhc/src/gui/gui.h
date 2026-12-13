@@ -39,6 +39,8 @@ enum menu_index
 }; /* menu_index */
 
 extern fsl_ui_element ui_element_sprite[UI_ELEMENT_COUNT];
+extern fsl_ui_element graph_fps_panel;
+extern fsl_ui_element graph_fps;
 
 /**
  *  @return non-zero on failure and @ref *GAME_ERR is set accordingly.
