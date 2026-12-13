@@ -17,6 +17,10 @@ see engine development on my youtube: [Lily Awertnex](https://youtube.com/@LilyA
  [Heaven-Hell Continuum](https://github.com/awertnex/heaven-hell-continuum)
  since this engine used to be one directory in that repo.
 
+## Projects Using This Engine
+- [Heaven-Hell Continuum](https://github.com/awertnex/heaven-hell-continuum):
+  single-threaded voxel engine/game.
+
 ## Engine Start
 - engine uses OpenGL as its primary graphics API
 - all source code for the engine is in the directory `src/`
