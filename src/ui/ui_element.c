@@ -370,6 +370,7 @@ void fsl_ui_element_init_func(fsl_ui_element *element, fsl_ui_element_type type)
             ui_element_transform_defaults_set_internal(&element->transform);
             ui_element_graph_init_internal(element);
             fsl_ui_element_tint_hex_set(element, 0x6fff6fff);
+            fsl_ui_element_graph_thickness_set(element, 2.0f);
             break;
 
         case FSL_UI_ELEMENT_TYPE_CUSTOM:
@@ -876,7 +877,7 @@ void fsl_ui_element_graph_init_func(fsl_ui_element *element,
     {
         LOGERROR(fsl_err,
                 FSL_FLAG_LOG_NO_VERBOSE,
-                MSG_ACTION_ERROR("Initialize Graph UI Element"));
+                MSG_ACTION_ERROR("Initialize UI Element Graph"));
         return;
     }
 
@@ -884,7 +885,7 @@ void fsl_ui_element_graph_init_func(fsl_ui_element *element,
     {
         LOGERROR(FSL_ERR_TYPE_MISMATCH,
                 FSL_FLAG_LOG_NO_VERBOSE,
-                MSG_UI_ELEMENT_GRAPH_ERROR("Initialize Graph", str_element_type_name_internal[element->head.type], element->head.id, element->head.gid, "Graph"));
+                MSG_UI_ELEMENT_GRAPH_ERROR("Initialize", str_element_type_name_internal[element->head.type], element->head.id, element->head.gid, "Graph"));
         return;
     }
 
@@ -915,7 +916,7 @@ void fsl_ui_element_graph_refresh_rate_set_func(fsl_ui_element *element,
     {
         LOGERROR(fsl_err,
                 FSL_FLAG_LOG_NO_VERBOSE,
-                MSG_ACTION_ERROR("Initialize Graph UI Element"));
+                MSG_ACTION_ERROR("Initialize UI Element Graph"));
         return;
     }
 
@@ -923,7 +924,7 @@ void fsl_ui_element_graph_refresh_rate_set_func(fsl_ui_element *element,
     {
         LOGERROR(FSL_ERR_TYPE_MISMATCH,
                 FSL_FLAG_LOG_NO_VERBOSE,
-                MSG_UI_ELEMENT_GRAPH_ERROR("Set Graph Refresh Rate", str_element_type_name_internal[element->head.type], element->head.id, element->head.gid, "Graph"));
+                MSG_UI_ELEMENT_GRAPH_ERROR("Set Refresh Rate", str_element_type_name_internal[element->head.type], element->head.id, element->head.gid, "Graph"));
         return;
     }
 
@@ -943,6 +944,37 @@ void fsl_ui_element_graph_refresh_rate_set_func(fsl_ui_element *element,
     }
 }
 
+void fsl_ui_element_graph_thickness_set_func(fsl_ui_element *element, f32 thickness)
+{
+    if (!ui_element_is_valid_internal(element))
+    {
+        LOGERROR(fsl_err,
+                FSL_FLAG_LOG_NO_VERBOSE,
+                MSG_ACTION_ERROR("Set UI Element Graph Line Thickness"));
+        return;
+    }
+
+    if (!(ui_element_capability_def_internal[element->head.type] & FSL_FLAG_UI_CAN_GRAPH))
+    {
+        LOGERROR(FSL_ERR_TYPE_MISMATCH,
+                FSL_FLAG_LOG_NO_VERBOSE,
+                MSG_UI_ELEMENT_GRAPH_ERROR("Set Line Thickness", str_element_type_name_internal[element->head.type], element->head.id, element->head.gid, "Graph"));
+        return;
+    }
+
+    fsl_mem_handle_cache(&element->body);
+
+    switch (element->head.type)
+    {
+        case FSL_UI_ELEMENT_TYPE_GRAPH:
+            ((fsl_ui_element_graph*)element->body.p)->thickness = thickness;
+            break;
+
+        default:
+            break;
+    }
+}
+
 void fsl_ui_element_graph_push_func(fsl_ui_element *element, f32 value)
 {
     fsl_ui_element_graph *graph = NULL;
@@ -952,7 +984,7 @@ void fsl_ui_element_graph_push_func(fsl_ui_element *element, f32 value)
     {
         LOGERROR(fsl_err,
                 FSL_FLAG_LOG_NO_VERBOSE,
-                MSG_ACTION_ERROR("Push Graph UI Element"));
+                MSG_ACTION_ERROR("Push UI Element Graph"));
         return;
     }
 
@@ -960,7 +992,7 @@ void fsl_ui_element_graph_push_func(fsl_ui_element *element, f32 value)
     {
         LOGERROR(FSL_ERR_TYPE_MISMATCH,
                 FSL_FLAG_LOG_NO_VERBOSE,
-                MSG_UI_ELEMENT_GRAPH_ERROR("Push Graph", str_element_type_name_internal[element->head.type], element->head.id, element->head.gid, "Graph"));
+                MSG_UI_ELEMENT_GRAPH_ERROR("Push", str_element_type_name_internal[element->head.type], element->head.id, element->head.gid, "Graph"));
         return;
     }
 
@@ -996,7 +1028,7 @@ void fsl_ui_element_graph_reset_func(fsl_ui_element *element)
     {
         LOGERROR(fsl_err,
                 FSL_FLAG_LOG_NO_VERBOSE,
-                MSG_ACTION_ERROR("Clear Graph UI Element"));
+                MSG_ACTION_ERROR("Clear UI Element Graph"));
         return;
     }
 

@@ -108,6 +108,9 @@
 #define fsl_ui_element_graph_refresh_rate_set(element, refresh_rate) \
     fsl_ui_element_graph_refresh_rate_set_func((element), (refresh_rate))
 
+#define fsl_ui_element_graph_thickness_set(element, thickness) \
+    fsl_ui_element_graph_thickness_set_func((element), (thickness))
+
 #define fsl_ui_element_graph_push(element, value) \
     fsl_ui_element_graph_push_func((element), (value))
 
@@ -331,6 +334,7 @@ struct fsl_ui_element_graph
 {
     fsl_ui_quad_1_slice quad;
     v4f32 tint;
+    f32 thickness;
 
     /**
      *  @remark size allocated internally is double `len` so it's easier to
@@ -551,6 +555,13 @@ FSLAPI void fsl_ui_element_graph_init_func(fsl_ui_element *element,
  */
 FSLAPI void fsl_ui_element_graph_refresh_rate_set_func(fsl_ui_element *element,
         f64 refresh_rate);
+
+/**
+ *  @brief set line thickness for a graph-based element.
+ *
+ *  @note called indirectly via a macro-wrapper.
+ */
+FSLAPI void fsl_ui_element_graph_thickness_set_func(fsl_ui_element *element, f32 thickness);
 
 /**
  *  @brief push a value onto a graph buffer for a graph-based element.

@@ -22,6 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - add functions:
     - `fsl_ui_element_graph_init()`: specify buffer size and allocate
       internally.
+    - `fsl_ui_element_graph_thickness_set()`: set graph line thickness.
     - `fsl_ui_element_graph_refresh_rate_set()`: set bake rate of graph data,
       in FPS format.
     - `fsl_ui_element_graph_push()`: push a value to the graph buffer.

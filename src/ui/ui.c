@@ -1131,8 +1131,7 @@ void ui_element_graph_bake_func(fsl_ui_element *element)
     buf_baked = graph->buf.data_baked.p;
     line_stretch = graph->quad.quad.size.x / (graph->buf.len - 1);
 
-    if (graph->buf.window >= graph->buf.len)
-        cursor = fsl_clamp_u64(graph->buf.cursor - 1, 0, graph->buf.len);
+    cursor = fsl_mod_i64(graph->buf.cursor - graph->buf.window, graph->buf.len);
 
     for (i = 0; i < graph->buf.window; ++i)
     {
@@ -1501,7 +1500,7 @@ void ui_element_graph_draw_func(fsl_ui_element *element)
     fsl_ui_element_graph *graph = (fsl_ui_element_graph*)element->body.p;
     f32 line_width_cache = 0.0f;
     glGetFloatv(GL_LINE_WIDTH, &line_width_cache);
-    glLineWidth(2.0f);
+    glLineWidth(graph->thickness);
     glUseProgram(fsl_shader_buf[FSL_SHADER_INDEX_GRAPH].asset.id);
     glUniform4fv(ui_core.uniform.graph.tint, 1, (GLfloat*)&graph->tint);
     glBindVertexArray(graph->vao);

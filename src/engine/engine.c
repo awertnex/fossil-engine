@@ -299,6 +299,8 @@ static void engine_session_close_internal(fsl_engine_session *session)
 b8 fsl_engine_is_running(void (*callback_framebuffer_size)(i32 size_x, i32 size_y))
 {
     static u64 time_last = 0;
+    static b8 garbage_delta_skipped = FALSE;
+
     if (fsl_core.flag.active == FALSE ||
             fsl_core.request.engine_close == TRUE ||
             glfwWindowShouldClose(render_internal.window))
@@ -314,6 +316,11 @@ b8 fsl_engine_is_running(void (*callback_framebuffer_size)(i32 size_x, i32 size_
     if (!time_last)
         time_last = render_internal.time;
     render_internal.time_delta = render_internal.time - time_last;
+    if (!garbage_delta_skipped)
+    {
+        render_internal.time_delta = FSL_SEC2NSEC / 60;
+        garbage_delta_skipped = TRUE;
+    }
     render_internal.time_delta_f = (f64)render_internal.time_delta * FSL_NSEC2SEC;
     time_last = render_internal.time;
 
