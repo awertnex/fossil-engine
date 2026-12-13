@@ -182,6 +182,11 @@ u32 engine_assets_init_internal(void)
                 FSL_DIR_NAME_SHADERS) != FSL_ERR_SUCCESS)
         goto cleanup;
 
+    if (fsl_shader_program_init_ex(&fsl_shader_buf[FSL_SHADER_INDEX_GRAPH],
+                "Graph", "graph", "graph.vert", NULL, "graph.frag",
+                FSL_DIR_NAME_SHADERS) != FSL_ERR_SUCCESS)
+        goto cleanup;
+
     if (fsl_shader_program_init_ex(&fsl_shader_buf[FSL_SHADER_INDEX_OBJECT],
                 "Object", "object", "object.vert", NULL, "object.frag",
                 FSL_DIR_NAME_SHADERS) != FSL_ERR_SUCCESS)

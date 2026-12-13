@@ -18,6 +18,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 #### added
 - add mouse double-click detection.
+- add UI graph rendering: `fsl_ui_element_graph`.
+- add functions:
+    - `fsl_ui_element_graph_init()`: specify buffer size and allocate
+      internally.
+    - `fsl_ui_element_graph_thickness_set()`: set graph line thickness.
+    - `fsl_ui_element_graph_refresh_rate_set()`: set bake rate of graph data,
+      in FPS format.
+    - `fsl_ui_element_graph_range_set()`: set vertical range of values to map
+      onto graph area.
+    - `fsl_ui_element_graph_push()`: push a value to the graph buffer.
+    - `fsl_ui_element_graph_reset()`: reset graph window and cursor to 0 without
+      clearing data.
+- add flags `FSL_FLAG_UI_ELEMENT_GRAPH_NORMALIZE` and
+  `FSL_FLAG_UI_ELEMENT_GRAPH_CLIP`: normalizing will override clipping and
+  ignore range set by the user to fit entire graph in graph area.
 
 #### changed
 - change repository name 'fossil_engine' -> 'fossil-engine'.
@@ -25,6 +40,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 #### fixed
 - fix mouse double-click not registering as single click in function
   `fsl_is_mouse_press()`.
+- fix function `fsl_is_in_time_window()` returning the opposite result.
 
 ## [0.24.0-beta] - 2026-12-10
 

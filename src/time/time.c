@@ -31,9 +31,9 @@ b8 fsl_is_in_time_window(u64 *t, u64 interval, u64 curr)
     if (!*t || curr - *t >= interval)
     {
         *t = curr;
-        return TRUE;
+        return FALSE;
     }
-    return FALSE;
+    return TRUE;
 }
 
 b8 fsl_on_time_interval(u64 *t, u64 interval, u64 curr)

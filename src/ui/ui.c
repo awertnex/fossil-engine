@@ -34,14 +34,17 @@
 #include "../logger/logger.h"
 #include "../logger/logger_messages_internal.h"
 #include "../memory/memory.h"
+#include "../math/math.h"
 #include "../math/vector.h"
 #include "../shaders/shader_types.h"
+#include "../time/time.h"
 
 #include "ui.h"
 #include "ui_internal.h"
 #include "ui_types.h"
 
 #include <string.h>
+#include <math.h>
 
 /* ---- section: declarations ----------------------------------------------- */
 
@@ -86,6 +89,11 @@ static struct ui_core
      */
     fsl_mem_arena element_buf[FSL_UI_ELEMENT_TYPE_COUNT];
 
+    /**
+     *  @brief graph buffers for any graph UI elements initialized.
+     */
+    fsl_mem_arena graph_buf;
+
     struct /* uniform */
     {
         struct /* text */
@@ -100,6 +108,12 @@ static struct ui_core
         {
             GLint tint;
         } ui;
+
+        struct /* graph */
+        {
+            GLint zoom_window;
+            GLint tint;
+        } graph;
 
     } uniform;
 
@@ -120,6 +134,7 @@ static void (*ui_element_bake_func_internal[FSL_UI_ELEMENT_TYPE_COUNT])(
     ui_element_panel_bake_func,
     ui_element_button_bake_func,
     ui_element_label_bake_func,
+    ui_element_graph_bake_func,
     ui_element_custom_bake_func
 };
 
@@ -136,6 +151,7 @@ static void (*ui_element_draw_func_internal[FSL_UI_ELEMENT_TYPE_COUNT])(
     ui_element_panel_draw_func,
     ui_element_button_draw_func,
     ui_element_label_draw_func,
+    ui_element_graph_draw_func,
     ui_element_custom_draw_func
 };
 
@@ -590,8 +606,16 @@ u32 fsl_ui_init(void)
             return fsl_err;
     }
 
+    if (fsl_mem_arena_init(&ui_core.graph_buf,
+                "fsl_ui_init().ui_core.graph_buf") != FSL_ERR_SUCCESS)
+        return fsl_err;
+
     ui_core.uniform.ui.tint =
         glGetUniformLocation(fsl_shader_buf[FSL_SHADER_INDEX_UI].asset.id, "tint");
+    ui_core.uniform.graph.zoom_window =
+        glGetUniformLocation(fsl_shader_buf[FSL_SHADER_INDEX_GRAPH].asset.id, "zoom_window");
+    ui_core.uniform.graph.tint =
+        glGetUniformLocation(fsl_shader_buf[FSL_SHADER_INDEX_GRAPH].asset.id, "tint");
 
     if (texture_init_internal(&ui_texture_blank_internal, ui_texture_blank_buf,
                 FSL_TEXTURE_WIDTH_MIN, FSL_TEXTURE_HEIGHT_MIN,
@@ -626,9 +650,13 @@ void fsl_ui_stop(void)
 void fsl_ui_free(void)
 {
     fsl_mem_arena *label_buf = &ui_core.element_buf[FSL_UI_ELEMENT_TYPE_LABEL];
+    fsl_mem_arena *graph_buf = &ui_core.element_buf[FSL_UI_ELEMENT_TYPE_GRAPH];
     u64 label_buf_entry_count = label_buf->entry_count;
+    u64 graph_buf_entry_count = graph_buf->entry_count;
     fsl_ui_element_label *label = label_buf->buf;
+    fsl_ui_element_graph *graph = graph_buf->buf;
     fsl_ui_element_label nolabel = {0};
+    fsl_ui_element_graph nograph = {0};
     u64 i = 0;
 
     if (text_core.vao_initialized)
@@ -657,9 +685,24 @@ void fsl_ui_free(void)
         }
     }
 
+    if (graph_buf->entry_count)
+    {
+        for (i = 0; i < graph_buf->entry_count && graph_buf_entry_count; ++i, ++graph) /* TODO: deal with memory arena fragmentation */
+        {
+            if (graph->vao_initialized)
+            {
+                glDeleteVertexArrays(1, &graph->vao);
+                glDeleteBuffers(1, &graph->vbo);
+                *graph = nograph;
+                --graph_buf_entry_count;
+            }
+        }
+    }
+
     for (i = 0; i < FSL_UI_ELEMENT_TYPE_COUNT; ++i)
         fsl_mem_arena_free(&ui_core.element_buf[i],
                 fsl_logger_stringf("fsl_ui_free().ui_core.element_buf[%u]", i));
+    fsl_mem_arena_free(&ui_core.graph_buf, "fsl_ui_init().ui_core.graph_buf");
 
     if (ui_core.vao_initialized)
     {
@@ -691,6 +734,47 @@ u32 ui_element_push_internal(fsl_ui_element *element, fsl_ui_element_type type)
     }
 
     fsl_err = FSL_ERR_SUCCESS;
+    return fsl_err;
+}
+
+u32 ui_element_push_graph_internal(fsl_ui_element *element, fsl_mem_handle *buf,
+        fsl_mem_handle *buf_baked, fsl_len len)
+{
+    u32 fsl_err_cache = 0;
+
+    if (!ui_core.graph_buf.buf)
+    {
+        LOGERROR(FSL_ERR_POINTER_NULL,
+                FSL_FLAG_LOG_NO_VERBOSE,
+                MSG_UI_ELEMENT_PUSH_ERROR(str_element_type_name_internal[element->head.type], element->head.id, element->head.gid));
+        return fsl_err;
+    }
+
+    if (
+            fsl_mem_arena_push(&ui_core.graph_buf,
+                buf, len * sizeof(f32),
+                "ui_element_push_graph_internal().buf") != FSL_ERR_SUCCESS ||
+            fsl_mem_arena_push(&ui_core.graph_buf,
+                buf_baked, len * sizeof(v2f32),
+                "ui_element_push_graph_internal().buf_baked") != FSL_ERR_SUCCESS)
+    {
+        LOGERROR(fsl_err,
+                FSL_FLAG_LOG_NO_VERBOSE,
+                MSG_UI_ELEMENT_PUSH_ERROR(str_element_type_name_internal[element->head.type], element->head.id, element->head.gid));
+        fsl_err_cache = fsl_err;
+        goto cleanup;
+    }
+
+    ((fsl_ui_element_graph*)element->body.p)->buf.len = len;
+
+    fsl_err = FSL_ERR_SUCCESS;
+    return fsl_err;
+
+cleanup:
+
+    fsl_mem_arena_pop(buf, "ui_element_push_graph_internal().buf");
+    fsl_mem_arena_pop(buf_baked, "ui_element_push_graph_internal().buf_baked");
+    fsl_err = fsl_err_cache;
     return fsl_err;
 }
 
@@ -748,8 +832,8 @@ void ui_element_transform_apply_internal(fsl_ui_element *element)
 
     if (element->head.flag & FSL_FLAG_UI_CENTER_X)
         t->baked.pos.x = pos_delta.x + size_delta.x / 2 - alignment.x;
-    else if ((ui_element_capability_def_internal[element->head.type] & FSL_FLAG_UI_CAN_EXPAND_X) &&
-            (element->head.flag & FSL_FLAG_UI_EXPAND_X))
+    else if ((element->head.flag & FSL_FLAG_UI_EXPAND_X) &&
+            (ui_element_capability_def_internal[element->head.type] & FSL_FLAG_UI_CAN_EXPAND_X))
     {
         t->baked.pos.x = pos_delta.x;
         t->baked.size.x = size_delta.x;
@@ -759,8 +843,8 @@ void ui_element_transform_apply_internal(fsl_ui_element *element)
 
     if (element->head.flag & FSL_FLAG_UI_CENTER_Y)
         t->baked.pos.y = pos_delta.y + size_delta.y / 2 - alignment.y;
-    else if ((ui_element_capability_def_internal[element->head.type] & FSL_FLAG_UI_CAN_EXPAND_Y) &&
-            (element->head.flag & FSL_FLAG_UI_EXPAND_Y))
+    else if ((element->head.flag & FSL_FLAG_UI_EXPAND_Y) &&
+            (ui_element_capability_def_internal[element->head.type] & FSL_FLAG_UI_CAN_EXPAND_Y))
     {
         t->baked.pos.y = pos_delta.y;
         t->baked.size.y = size_delta.y;
@@ -804,8 +888,8 @@ void ui_element_transform_apply_text_internal(fsl_ui_element *element,
 
     if (element->head.flag & FSL_FLAG_UI_CENTER_X)
         t->baked.pos.x = pos_delta.x + size_delta.x / 2;
-    else if ((ui_element_capability_def_internal[element->head.type] & FSL_FLAG_UI_CAN_EXPAND_X) &&
-            (element->head.flag & FSL_FLAG_UI_EXPAND_X))
+    else if ((element->head.flag & FSL_FLAG_UI_EXPAND_X) &&
+            (ui_element_capability_def_internal[element->head.type] & FSL_FLAG_UI_CAN_EXPAND_X))
     {
         t->baked.pos.x = pos_delta.x;
         t->baked.size.x = size_delta.x;
@@ -815,8 +899,8 @@ void ui_element_transform_apply_text_internal(fsl_ui_element *element,
 
     if (element->head.flag & FSL_FLAG_UI_CENTER_Y)
         t->baked.pos.y = pos_delta.y + size_delta.y / 2;
-    else if ((ui_element_capability_def_internal[element->head.type] & FSL_FLAG_UI_CAN_EXPAND_Y) &&
-            (element->head.flag & FSL_FLAG_UI_EXPAND_Y))
+    else if ((element->head.flag & FSL_FLAG_UI_EXPAND_Y) &&
+            (ui_element_capability_def_internal[element->head.type] & FSL_FLAG_UI_CAN_EXPAND_Y))
     {
         t->baked.pos.y = pos_delta.y;
         t->baked.size.y = size_delta.y;
@@ -1020,6 +1104,100 @@ void ui_element_label_bake_func(fsl_ui_element *element)
     glBindBuffer(GL_ARRAY_BUFFER, label->vbo);
     glBufferData(GL_ARRAY_BUFFER, cursor * sizeof(fsl_glyph_render_data),
             label->buf, GL_DYNAMIC_DRAW);
+    glBindBuffer(GL_ARRAY_BUFFER, 0);
+}
+
+void ui_element_graph_bake_func(fsl_ui_element *element)
+{
+    fsl_ui_element_graph *graph = (fsl_ui_element_graph*)element->body.p;
+    v2i32 texture_size = {0};
+    u64 i = 0;
+    u64 cursor = 0;
+    f32 *buf = NULL;
+    v2f32 *buf_baked = NULL;
+    f32 min = INFINITY;
+    f32 min_baked = 0.0f;
+    f32 max = -INFINITY;
+    f32 max_baked = 0.0f;
+    f32 line_stretch = 0.0f;
+
+    ui_element_transform_apply_internal(element);
+    ui_element_quad_1_slice_make_internal(element, &graph->quad, texture_size);
+
+    fsl_mem_handle_cache(&graph->buf.data);
+    fsl_mem_handle_cache(&graph->buf.data_baked);
+
+    buf = graph->buf.data.p;
+    buf_baked = graph->buf.data_baked.p;
+    line_stretch = graph->quad.quad.size.x / (graph->buf.len - 1);
+    cursor = fsl_mod_i64(graph->buf.cursor - graph->buf.window, graph->buf.len);
+
+    if (element->head.flag & FSL_FLAG_UI_GRAPH_NORMALIZE)
+    {
+        for (i = 0; i < graph->buf.window; ++i)
+        {
+            buf_baked[i].x = graph->quad.quad.pos.x + (f32)i * line_stretch;
+            buf_baked[i].y = graph->quad.quad.pos.y - graph->quad.quad.size.y +
+                buf[cursor] * render_internal.ndc_scale.y;
+            if (buf[cursor] < min)
+            {
+                min = buf[cursor];
+                min_baked = buf_baked[i].y;
+            }
+            if (buf[cursor] > max)
+            {
+                max = buf[cursor];
+                max_baked = buf_baked[i].y;
+            }
+            cursor = (cursor + 1) % graph->buf.len;
+        }
+        for (i = 0; i < graph->buf.window; ++i)
+        {
+            buf_baked[i].y = fsl_map_range_f32(buf_baked[i].y,
+                    min_baked, max_baked,
+                    graph->quad.quad.pos.y - graph->quad.quad.size.y,
+                    graph->quad.quad.pos.y);
+        }
+    }
+    else if (element->head.flag & FSL_FLAG_UI_GRAPH_CLIP)
+    {
+        min = graph->min_preferred;
+        max = graph->max_preferred;
+        min_baked = graph->quad.quad.pos.y - graph->quad.quad.size.y +
+            min * render_internal.ndc_scale.y;
+        max_baked = graph->quad.quad.pos.y - graph->quad.quad.size.y +
+            max * render_internal.ndc_scale.y;
+
+        for (i = 0; i < graph->buf.window; ++i)
+        {
+            buf_baked[i].x = graph->quad.quad.pos.x + (f32)i * line_stretch;
+            buf_baked[i].y = graph->quad.quad.pos.y - graph->quad.quad.size.y +
+                buf[cursor] * render_internal.ndc_scale.y;
+
+            buf_baked[i].y = fsl_clamp_f32(buf_baked[i].y, min_baked, max_baked);
+            buf_baked[i].y = fsl_map_range_f32(buf_baked[i].y, min_baked, max_baked,
+                    graph->quad.quad.pos.y - graph->quad.quad.size.y,
+                    graph->quad.quad.pos.y);
+            cursor = (cursor + 1) % graph->buf.len;
+        }
+    }
+    else
+    {
+        for (i = 0; i < graph->buf.window; ++i)
+        {
+            buf_baked[i].x = graph->quad.quad.pos.x + (f32)i * line_stretch;
+            buf_baked[i].y = graph->quad.quad.pos.y - graph->quad.quad.size.y +
+                buf[cursor] * render_internal.ndc_scale.y;
+            cursor = (cursor + 1) % graph->buf.len;
+        }
+    }
+
+    graph->min = min;
+    graph->max = max;
+
+    glBindBuffer(GL_ARRAY_BUFFER, graph->vbo);
+    glBufferData(GL_ARRAY_BUFFER, graph->buf.window * sizeof(v2f32), buf_baked,
+            GL_DYNAMIC_DRAW);
     glBindBuffer(GL_ARRAY_BUFFER, 0);
 }
 
@@ -1344,6 +1522,19 @@ void ui_element_label_draw_func(fsl_ui_element *element)
     }
 
     glDrawArraysInstanced(GL_TRIANGLE_FAN, 0, 4, len);
+}
+
+void ui_element_graph_draw_func(fsl_ui_element *element)
+{
+    fsl_ui_element_graph *graph = (fsl_ui_element_graph*)element->body.p;
+    f32 line_width_cache = 0.0f;
+    glGetFloatv(GL_LINE_WIDTH, &line_width_cache);
+    glLineWidth(graph->thickness);
+    glUseProgram(fsl_shader_buf[FSL_SHADER_INDEX_GRAPH].asset.id);
+    glUniform4fv(ui_core.uniform.graph.tint, 1, (GLfloat*)&graph->tint);
+    glBindVertexArray(graph->vao);
+    glDrawArrays(GL_LINE_STRIP, 0, graph->buf.window);
+    glLineWidth(line_width_cache);
 }
 
 void ui_element_custom_draw_func(fsl_ui_element *element)
