@@ -21,7 +21,7 @@ STATUS  DONE DATE       TASK
 - [ ]   (          ):   add smart mesh subdivision (vertex order sometimes
                         stretches across concave faces)
 - [ ]   (          ):   upgrade the engine's renderer
-- [ ]   (          ):   make `fsl_ui_element_graph`: graph rendering
+- [x]   (2026 12 12):   make `fsl_ui_element_graph`: graph rendering
 - [ ]   (          ):   do input grabbing (input contexts)
 - [ ]   (          ):   make input context attachments (attaching a key bind to
                         an input context)
