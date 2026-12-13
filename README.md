@@ -87,6 +87,7 @@ a simple UI panel:
 #include "fossil/fossil_engine.h"
 
 fsl_key_bind bind_quit = {0};
+fsl_ui_element panel = {0};
 
 int main(int argc, char **argv)
 {
@@ -96,12 +97,12 @@ int main(int argc, char **argv)
     bind_quit = fsl_key_bind_init(FSL_KEY_Q, 0, 0, 0, 0);
 
     /* initialize, with engine defaults */
-    fsl_ui_element_init(&element_parent, FSL_UI_ELEMENT_TYPE_PANEL);
+    fsl_ui_element_init(&panel, FSL_UI_ELEMENT_TYPE_PANEL);
 
     while (fsl_engine_is_running(NULL))
     {
         fsl_ui_start(TRUE); /* TRUE for "clear framebuffer" */
-        fsl_ui_element_draw(&element_parent);
+        fsl_ui_element_draw(&panel);
         fsl_ui_stop();
         fsl_fbo_blit(0);
 
