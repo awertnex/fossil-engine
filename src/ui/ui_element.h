@@ -108,6 +108,9 @@
 #define fsl_ui_element_graph_refresh_rate_set(element, refresh_rate) \
     fsl_ui_element_graph_refresh_rate_set_func((element), (refresh_rate))
 
+#define fsl_ui_element_graph_range_set(element, min, max) \
+    fsl_ui_element_graph_range_set_func((element), (min), (max))
+
 #define fsl_ui_element_graph_thickness_set(element, thickness) \
     fsl_ui_element_graph_thickness_set_func((element), (thickness))
 
@@ -156,7 +159,8 @@ enum fsl_ui_element_flag
     FSL_FLAG_UI_CENTER_Y =          1 << 2,
     FSL_FLAG_UI_EXPAND_X =          1 << 3,
     FSL_FLAG_UI_EXPAND_Y =          1 << 4,
-    FSL_FLAG_UI_GRAPH_NORMALIZE =   1 << 5
+    FSL_FLAG_UI_GRAPH_NORMALIZE =   1 << 5,
+    FSL_FLAG_UI_GRAPH_CLIP =        1 << 6
 }; /* fsl_ui_element_flag */
 
 /**
@@ -351,8 +355,10 @@ struct fsl_ui_element_graph
 
     u64 refresh_interval; /* in nanoseconds */
     u64 refresh_last;
-    f32 min; /* baked lowest value recorded in current graph window */
-    f32 max; /* baked highest value recorded in current graph window */
+    f32 min; /* lowest value recorded in current graph window */
+    f32 max; /* highest value recorded in current graph window */
+    f32 min_preferred; /* lowest value set by user for graph window */
+    f32 max_preferred; /* highest value set by user for graph window */
 
     GLuint vao;
     GLuint vbo;
@@ -555,6 +561,18 @@ FSLAPI void fsl_ui_element_graph_init_func(fsl_ui_element *element,
  */
 FSLAPI void fsl_ui_element_graph_refresh_rate_set_func(fsl_ui_element *element,
         f64 refresh_rate);
+
+/**
+ *  @brief set preferred vertical range of values to map onto graph area for a
+ *  graph-based element.
+ *
+ *  @note called indirectly via a macro-wrapper.
+ *
+ *  @remark if flag @ref FSL_FLAG_UI_GRAPH_NORMALIZE is set, this range is
+ *  ignored and the entire graph will be mapped onto graph area, this flag also
+ *  overrides flag @ref FSL_FLAG_UI_GRAPH_CLIP (which clips data to this range).
+ */
+FSLAPI void fsl_ui_element_graph_range_set_func(fsl_ui_element *element, f32 min, f32 max);
 
 /**
  *  @brief set line thickness for a graph-based element.

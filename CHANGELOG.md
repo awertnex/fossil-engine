@@ -25,9 +25,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     - `fsl_ui_element_graph_thickness_set()`: set graph line thickness.
     - `fsl_ui_element_graph_refresh_rate_set()`: set bake rate of graph data,
       in FPS format.
+    - `fsl_ui_element_graph_range_set()`: set vertical range of values to map
+      onto graph area.
     - `fsl_ui_element_graph_push()`: push a value to the graph buffer.
     - `fsl_ui_element_graph_reset()`: reset graph window and cursor to 0 without
       clearing data.
+- add flags `FSL_FLAG_UI_ELEMENT_GRAPH_NORMALIZE` and
+  `FSL_FLAG_UI_ELEMENT_GRAPH_CLIP`: normalizing will override clipping and
+  ignore range set by the user to fit entire graph in graph area.
 
 #### changed
 - change repository name 'fossil_engine' -> 'fossil-engine'.

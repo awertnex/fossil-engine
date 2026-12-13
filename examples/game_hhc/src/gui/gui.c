@@ -76,13 +76,13 @@ u32 gui_init(v2i32 render_size)
 
     /* element: test graph panel */
     fsl_ui_element_init(&graph_fps_panel, FSL_UI_ELEMENT_TYPE_PANEL);
-    fsl_ui_element_size_set(&graph_fps_panel, 0, 0, 200, 100);
+    fsl_ui_element_size_set(&graph_fps_panel, 0, 0, 200, 50);
 
     /* element: test graph */
     fsl_ui_element_init(&graph_fps, FSL_UI_ELEMENT_TYPE_GRAPH);
-    fsl_ui_element_graph_init(&graph_fps, 128, 30);
-    fsl_ui_element_flags_add(&graph_fps, FSL_FLAG_UI_EXPAND_X | FSL_FLAG_UI_EXPAND_Y |
-            FSL_FLAG_UI_GRAPH_NORMALIZE);
+    fsl_ui_element_graph_init(&graph_fps, 256, 60);
+    fsl_ui_element_flags_add(&graph_fps, FSL_FLAG_UI_EXPAND_X | FSL_FLAG_UI_EXPAND_Y);
+    fsl_ui_element_graph_range_set(&graph_fps, 0.0f, 3000.0f);
     fsl_ui_element_attach(&graph_fps_panel, &graph_fps);
 
     /* element: crosshair */

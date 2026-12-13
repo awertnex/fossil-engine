@@ -291,6 +291,10 @@ static void ui_element_graph_init_internal(fsl_ui_element *element)
         glBindVertexArray(0);
         glBindBuffer(GL_ARRAY_BUFFER, 0);
     }
+
+    element->head.flag |= FSL_FLAG_UI_GRAPH_CLIP;
+    graph->min_preferred = 0.0f;
+    graph->max_preferred = 500.0f;
 }
 
 void fsl_ui_element_init_func(fsl_ui_element *element, fsl_ui_element_type type)
@@ -937,6 +941,41 @@ void fsl_ui_element_graph_refresh_rate_set_func(fsl_ui_element *element,
         case FSL_UI_ELEMENT_TYPE_GRAPH:
             ((fsl_ui_element_graph*)element->body.p)->refresh_interval =
                 FSL_SEC2NSEC / refresh_rate;
+            break;
+
+        default:
+            break;
+    }
+}
+
+void fsl_ui_element_graph_range_set_func(fsl_ui_element *element,
+        f32 min, f32 max)
+{
+    if (!ui_element_is_valid_internal(element))
+    {
+        LOGERROR(fsl_err,
+                FSL_FLAG_LOG_NO_VERBOSE,
+                MSG_ACTION_ERROR("Set Range UI Element Graph"));
+        return;
+    }
+
+    if (!(ui_element_capability_def_internal[element->head.type] & FSL_FLAG_UI_CAN_GRAPH))
+    {
+        LOGERROR(FSL_ERR_TYPE_MISMATCH,
+                FSL_FLAG_LOG_NO_VERBOSE,
+                MSG_UI_ELEMENT_GRAPH_ERROR("Set Range", str_element_type_name_internal[element->head.type], element->head.id, element->head.gid, "Graph"));
+        return;
+    }
+
+    ++element->head.gen.transform;
+
+    fsl_mem_handle_cache(&element->body);
+
+    switch (element->head.type)
+    {
+        case FSL_UI_ELEMENT_TYPE_GRAPH:
+            ((fsl_ui_element_graph*)element->body.p)->min_preferred = min;
+            ((fsl_ui_element_graph*)element->body.p)->max_preferred = max;
             break;
 
         default:

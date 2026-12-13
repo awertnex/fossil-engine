@@ -1130,36 +1130,65 @@ void ui_element_graph_bake_func(fsl_ui_element *element)
     buf = graph->buf.data.p;
     buf_baked = graph->buf.data_baked.p;
     line_stretch = graph->quad.quad.size.x / (graph->buf.len - 1);
-
     cursor = fsl_mod_i64(graph->buf.cursor - graph->buf.window, graph->buf.len);
 
-    for (i = 0; i < graph->buf.window; ++i)
+    if (element->head.flag & FSL_FLAG_UI_GRAPH_NORMALIZE)
     {
-        buf_baked[i].x = graph->quad.quad.pos.x + (f32)i * line_stretch;
-        buf_baked[i].y = graph->quad.quad.pos.y - graph->quad.quad.size.y +
-            buf[cursor] * render_internal.ndc_scale.y;
-        if (buf[cursor] < min)
+        for (i = 0; i < graph->buf.window; ++i)
         {
-            min = buf[cursor];
-            min_baked = buf_baked[i].y;
+            buf_baked[i].x = graph->quad.quad.pos.x + (f32)i * line_stretch;
+            buf_baked[i].y = graph->quad.quad.pos.y - graph->quad.quad.size.y +
+                buf[cursor] * render_internal.ndc_scale.y;
+            if (buf[cursor] < min)
+            {
+                min = buf[cursor];
+                min_baked = buf_baked[i].y;
+            }
+            if (buf[cursor] > max)
+            {
+                max = buf[cursor];
+                max_baked = buf_baked[i].y;
+            }
+            cursor = (cursor + 1) % graph->buf.len;
         }
-        if (buf[cursor] > max)
-        {
-            max = buf[cursor];
-            max_baked = buf_baked[i].y;
-        }
-        cursor = (cursor + 1) % graph->buf.len;
-    }
-
-    if (element->head.flag & FSL_FLAG_UI_GRAPH_NORMALIZE &&
-            (ui_element_capability_def_internal[element->head.type] & FSL_FLAG_UI_CAN_GRAPH))
-    {
         for (i = 0; i < graph->buf.window; ++i)
         {
             buf_baked[i].y = fsl_map_range_f32(buf_baked[i].y,
                     min_baked, max_baked,
                     graph->quad.quad.pos.y - graph->quad.quad.size.y,
                     graph->quad.quad.pos.y);
+        }
+    }
+    else if (element->head.flag & FSL_FLAG_UI_GRAPH_CLIP)
+    {
+        min = graph->min_preferred;
+        max = graph->max_preferred;
+        min_baked = graph->quad.quad.pos.y - graph->quad.quad.size.y +
+            min * render_internal.ndc_scale.y;
+        max_baked = graph->quad.quad.pos.y - graph->quad.quad.size.y +
+            max * render_internal.ndc_scale.y;
+
+        for (i = 0; i < graph->buf.window; ++i)
+        {
+            buf_baked[i].x = graph->quad.quad.pos.x + (f32)i * line_stretch;
+            buf_baked[i].y = graph->quad.quad.pos.y - graph->quad.quad.size.y +
+                buf[cursor] * render_internal.ndc_scale.y;
+
+            buf_baked[i].y = fsl_clamp_f32(buf_baked[i].y, min_baked, max_baked);
+            buf_baked[i].y = fsl_map_range_f32(buf_baked[i].y, min_baked, max_baked,
+                    graph->quad.quad.pos.y - graph->quad.quad.size.y,
+                    graph->quad.quad.pos.y);
+            cursor = (cursor + 1) % graph->buf.len;
+        }
+    }
+    else
+    {
+        for (i = 0; i < graph->buf.window; ++i)
+        {
+            buf_baked[i].x = graph->quad.quad.pos.x + (f32)i * line_stretch;
+            buf_baked[i].y = graph->quad.quad.pos.y - graph->quad.quad.size.y +
+                buf[cursor] * render_internal.ndc_scale.y;
+            cursor = (cursor + 1) % graph->buf.len;
         }
     }
 
