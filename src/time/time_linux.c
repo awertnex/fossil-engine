@@ -32,21 +32,21 @@ u64 fsl_time_raw_nsec_get(void)
 {
     struct timespec ts;
     clock_gettime(CLOCK_REALTIME, &ts);
-    return (u64)(ts.tv_sec * FSL_SEC2NSEC + ts.tv_nsec);
+    return (u64)ts.tv_sec * FSL_SEC2NSEC + (u64)ts.tv_nsec;
 }
 
 u64 fsl_time_raw_usec_get(void)
 {
     struct timespec ts;
     clock_gettime(CLOCK_REALTIME, &ts);
-    return (u64)(ts.tv_sec * FSL_SEC2USEC + ts.tv_nsec * FSL_MSEC2SEC);
+    return (u64)ts.tv_sec * FSL_SEC2USEC + (u64)ts.tv_nsec * FSL_MSEC2SEC;
 }
 
 u64 fsl_time_raw_msec_get(void)
 {
     struct timespec ts;
     clock_gettime(CLOCK_REALTIME, &ts);
-    return (u64)(ts.tv_sec * FSL_SEC2MSEC + ts.tv_nsec * FSL_USEC2SEC);
+    return (u64)ts.tv_sec * FSL_SEC2MSEC + (u64)ts.tv_nsec * FSL_USEC2SEC;
 }
 
 u64 fsl_time_nsec_get(void)
@@ -54,8 +54,8 @@ u64 fsl_time_nsec_get(void)
     static u64 t = 0;
     struct timespec ts;
     clock_gettime(CLOCK_MONOTONIC, &ts);
-    if (!t) t = (u64)(ts.tv_sec * FSL_SEC2NSEC + ts.tv_nsec);
-    return (u64)(ts.tv_sec * FSL_SEC2NSEC + ts.tv_nsec) - t;
+    if (!t) t = (u64)ts.tv_sec * FSL_SEC2NSEC + (u64)ts.tv_nsec;
+    return ((u64)ts.tv_sec * FSL_SEC2NSEC + (u64)ts.tv_nsec) - t;
 }
 
 f64 fsl_time_nsecf_get(void)
@@ -63,8 +63,8 @@ f64 fsl_time_nsecf_get(void)
     static u64 t = 0;
     struct timespec ts;
     clock_gettime(CLOCK_MONOTONIC, &ts);
-    if (!t) t = ts.tv_sec;
-    return (f64)(ts.tv_sec - t) + (f64)ts.tv_nsec * FSL_NSEC2SEC;
+    if (!t) t = (u64)ts.tv_sec;
+    return (f64)((u64)ts.tv_sec - t) + (f64)ts.tv_nsec * FSL_NSEC2SEC;
 }
 
 u64 fsl_time_delta_nsec_get(void)
@@ -74,7 +74,7 @@ u64 fsl_time_delta_nsec_get(void)
     static u64 delta = 0;
     struct timespec ts;
     clock_gettime(CLOCK_MONOTONIC, &ts);
-    curr = ts.tv_sec * FSL_SEC2NSEC + ts.tv_nsec;
+    curr = (u64)ts.tv_sec * FSL_SEC2NSEC + (u64)ts.tv_nsec;
     if (!last) last = curr;
     delta = curr - last;
     last = curr;
