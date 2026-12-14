@@ -22,7 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 #### fixed
 - fix function `fsl_time_raw_usec_get()` documentation: should return
-  microseconds, not microseconds.
+  microseconds, not milliseconds.
 
 ## [0.25.0-beta] - 2026-12-13
 
