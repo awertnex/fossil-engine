@@ -14,6 +14,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
    here at engine version `v0.3.3-beta` (2026-01-24), which makes `v0.3.4-beta`
    the first version of the engine as standalone in this repo.
 
+## unreleased
+
+#### added
+- add function `fsl_time_raw_msec_get()`: get elapsed milliseconds since the
+  unix epoch, 1970-01-01 00:00:00 UTC.
+
+#### fixed
+- fix function `fsl_time_raw_usec_get()` documentation: should return
+  microseconds, not microseconds.
+
 ## [0.25.0-beta] - 2026-12-13
 
 #### added
