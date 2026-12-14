@@ -42,6 +42,13 @@ u64 fsl_time_raw_usec_get(void)
     return (u64)(ts.tv_sec * FSL_SEC2USEC + ts.tv_nsec * FSL_MSEC2SEC);
 }
 
+u64 fsl_time_raw_msec_get(void)
+{
+    struct timespec ts;
+    clock_gettime(CLOCK_REALTIME, &ts);
+    return (u64)(ts.tv_sec * FSL_SEC2MSEC + ts.tv_nsec * FSL_USEC2SEC);
+}
+
 u64 fsl_time_nsec_get(void)
 {
     static u64 t = 0;

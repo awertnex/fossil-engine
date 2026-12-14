@@ -53,7 +53,6 @@ see engine development on my youtube: [Lily Awertnex](https://youtube.com/@LilyA
 - `fossil_engine.h`: include the entire engine.
 
 ## Quick Examples
-
 a simple window:
 ```c
 #include "fossil/fossil_engine.h" /* or wherever it's located */
