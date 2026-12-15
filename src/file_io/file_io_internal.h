@@ -40,4 +40,15 @@
  */
 u32 path_absolute_get_internal(const fsl_fs_path *path, str *dst);
 
+/**
+ *  @brief copy `src` into `dst`, preserve permissions and modification time.
+ *
+ *  @internal
+ *
+ *  @remark can overwrite files and symlinks.
+ *
+ *  @return non-zero on failure and @ref fsl_err is set accordingly.
+ */
+u32 file_copy_internal(const fsl_fs_path *src, const fsl_fs_path *dst);
+
 #endif /* FSL_FILE_IO_INTERNAL_H */

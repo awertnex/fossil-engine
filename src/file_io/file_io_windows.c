@@ -25,6 +25,8 @@
 #include "../common/diagnostics.h"
 #include "../common/limits.h"
 
+#include "../logger/logger.h"
+
 #include "file_io_internal.h"
 
 #include <stdlib.h>
@@ -42,5 +44,11 @@ u32 path_absolute_get_internal(const fsl_fs_path *fs_path, str *dst)
     fsl_slash_posix(dst);
 
     fsl_err = FSL_ERR_SUCCESS;
+    return fsl_err;
+}
+
+u32 file_copy_internal(const fsl_fs_path *src, const fsl_fs_path *dst)
+{
+    LOGWARNING(0, 0, "`file_copy_internal()` Not Implemented for Platform: Windows\n");
     return fsl_err;
 }
