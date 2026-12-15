@@ -29,8 +29,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 #### removed
 - remove flag `FSL_FLAG_MULTISAMPLE`, use function `fsl_request_multisample()`
   instead.
+- remove internal functions `ui_text_align_y_*_func()`, no longer needed.
 
 #### fixed
+- fix label rendering lagging behind by 1 frame, turned out to be an engine bug,
+  not an implementation bug: I was using 'position' with bake data before baking
+  the data, making it use the previous frame's baked transforms.
 - fix function `fsl_time_raw_usec_get()` documentation: should return
   microseconds, not milliseconds.
 - fix FBO reallocation not assigning `fbo->multisample` and `fbo->samples`.
@@ -45,8 +49,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   they are.
 - function `fsl_mem_arena_pop()` does not use arena's freelist yet.
 - graph UI elements don't have zoom yet.
-- text labels lag behind by 1 frame, making them bake slightly out of place.
-  (possibly an implementation bug, not an engine bug.)
 
 ## [0.25.0-beta] - 2026-12-13
 
