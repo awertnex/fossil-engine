@@ -158,7 +158,7 @@
 #define MSG_SHADER_PROGRAM_UNLOAD(name, id)                 fsl_logger_stringf("Shader Program %s[%u] Unloaded\n", name, id)
 #define MSG_FONT_LOAD(name)                                 fsl_logger_stringf("Font '%s' Loaded\n", name)
 #define MSG_FONT_UNLOAD(name)                               fsl_logger_stringf("Font '%s' Unloaded\n", name)
-#define MSG_UPDATE_RENDER_SETTINGS_FAIL                     "Something Went Wrong While Updating Render Settings\n"
+#define MSG_RENDER_SETTINGS_UPDATE_FAIL                     "Something Went Wrong While Updating Render Settings\n"
 
 /* ---- section: input ------------------------------------------------------ */
 

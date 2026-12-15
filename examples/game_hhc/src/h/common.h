@@ -91,7 +91,6 @@ enum fbo_index
     FBO_WORLD,
     FBO_WORLD_MSAA,
     FBO_HUD,
-    FBO_HUD_MSAA,
     FBO_POST_PROCESSING,
     FBO_COUNT
 }; /* fbo_index */

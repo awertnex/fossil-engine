@@ -39,6 +39,14 @@
 extern fsl_mem_arena mem_arena_assets_internal;
 
 /**
+ *  @internal
+ *
+ *  @return non-zero on failure and @ref fsl_err is set accordingly.
+ */
+u32 fbo_realloc_internal(fsl_fbo *fbo, i32 size_x, i32 size_y,
+        b8 multisample, u32 samples);
+
+/**
  *  @brief load image data from a raw buffer into a texture and set texture info.
  *
  *  @internal

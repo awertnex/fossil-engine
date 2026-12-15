@@ -59,6 +59,13 @@ struct /* fsl_core */
 {
     struct /* request */
     {
+        struct /* msaa */
+        {
+            b8 requested;
+            b8 value;
+            u32 samples;
+        } msaa;
+
         b8 mouse_delta_skip;
         b8 screenshot_take_internal;
         b8 engine_close;
@@ -68,6 +75,7 @@ struct /* fsl_core */
     {
         b8 active;
         b8 glfw_initialized;
+        b8 msaa;
     } flag;
 
     /**
@@ -306,10 +314,13 @@ b8 fsl_engine_is_running(void (*callback_framebuffer_size)(i32 size_x, i32 size_
             glfwWindowShouldClose(render_internal.window))
         return FALSE;
 
+    if (fsl_core.request.msaa.requested)
+        fsl_multisample_request_respond();
+
     if (fsl_render_settings_update(callback_framebuffer_size) != FSL_ERR_SUCCESS)
     {
         LOGWARNING(fsl_err, 0,
-                MSG_UPDATE_RENDER_SETTINGS_FAIL);
+                MSG_RENDER_SETTINGS_UPDATE_FAIL);
     }
 
     render_internal.time = fsl_time_nsec_get();
@@ -586,6 +597,50 @@ fsl_render *fsl_render_get(void)
     return &render_internal;
 }
 
+void fsl_request_multisample(b8 multisample, u32 samples)
+{
+    fsl_core.request.msaa.requested = TRUE;
+    fsl_core.request.msaa.value = multisample;
+    fsl_core.request.msaa.samples = samples;
+}
+
+void fsl_multisample_request_respond(void)
+{
+    fsl_core.request.msaa.requested = FALSE;
+
+    fsl_core.flag.msaa = fsl_core.request.msaa.value;
+
+    if (fsl_core.request.msaa.value)
+    {
+        fsl_core.fbo_bind = &fbo_bind_msaa_func;
+        fsl_core.fbo_blit = &fbo_blit_msaa_func;
+        if (!fsl_core.request.msaa.samples)
+            fsl_core.request.msaa.samples = 4;
+        if (fsl_core.fbo_msaa.samples != fsl_core.request.msaa.samples)
+        {
+            fbo_realloc_internal(&fsl_core.fbo_msaa,
+                    render_internal.size.x, render_internal.size.y,
+                    TRUE, fsl_core.request.msaa.samples);
+        }
+    }
+    else
+    {
+        fsl_core.fbo_bind = &fbo_bind_func;
+        fsl_core.fbo_blit = &fbo_blit_func;
+        fsl_core.request.msaa.samples = 0;
+    }
+
+    glfwWindowHint(GLFW_SAMPLES, fsl_core.request.msaa.samples);
+
+    if (fsl_core.request.msaa.value)
+        LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE, "Multi-Sample Anti-Aliasing Enabled\n");
+    else
+        LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE, "Multi-Sample Anti-Aliasing Disabled\n");
+
+    fsl_core.request.msaa.value = FALSE;
+    fsl_core.request.msaa.samples = 0;
+}
+
 void fsl_request_mouse_delta_skip(void)
 {
     fsl_core.request.mouse_delta_skip = TRUE;
@@ -696,7 +751,8 @@ static void fbo_blit_msaa_func(GLuint fbo)
     glBindFramebuffer(GL_READ_FRAMEBUFFER, fsl_core.fbo_msaa.fbo);
     glBindFramebuffer(GL_DRAW_FRAMEBUFFER, fsl_core.fbo.fbo);
     glBlitFramebuffer(0, 0, render_internal.size.x, render_internal.size.y, 0, 0,
-            render_internal.size.x, render_internal.size.y, GL_COLOR_BUFFER_BIT, GL_NEAREST);
+            render_internal.size.x, render_internal.size.y,
+            GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT, GL_NEAREST);
 
     glUseProgram(fsl_shader_buf[FSL_SHADER_INDEX_UNIT_QUAD].asset.id);
     glBindVertexArray(fsl_mesh_unit_quad.vao);

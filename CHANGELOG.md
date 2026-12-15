@@ -19,10 +19,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 #### added
 - add function `fsl_time_raw_msec_get()`: get elapsed milliseconds since the
   unix epoch, 1970-01-01 00:00:00 UTC.
+- add function `fsl_request_multisample()`: enable/disable MSAA and set number
+  of samples.
 
 #### fixed
 - fix function `fsl_time_raw_usec_get()` documentation: should return
   microseconds, not milliseconds.
+- fix FBO reallocation not assigning `fbo->multisample` and `fbo->samples`.
+
+#### security
+- the function `fsl_projection_perspective_update()` has gimbal lock.
+- UI elements bake every time you call a modification function on it. (e.g.,
+  calling `fsl_ui_element_position_set()`.)
+- the 'obj' loader possibly has a bug due to hash-table collisions:
+    - sometimes faces disappear when ordered in specific ways in the obj file.
+- the 'obj' loader does not handle concave faces smartly, just loads them as
+  they are.
+- function `fsl_mem_arena_pop()` does not use arena's freelist yet.
+- graph UI elements don't have zoom yet.
+- text labels lag behind by 1 frame, making them bake slightly out of place.
+  (possibly an implementation bug, not an engine bug.)
 
 ## [0.25.0-beta] - 2026-12-13
 
