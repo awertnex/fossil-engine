@@ -909,7 +909,7 @@ static void draw_everything(void)
 int main(int argc, char **argv)
 {
     if (fsl_engine_init(argc, argv, GAME_TITLE, 1620, 780,
-                GAME_RELEASE_BUILD | FSL_FLAG_MULTISAMPLE) != FSL_ERR_SUCCESS ||
+                GAME_RELEASE_BUILD) != FSL_ERR_SUCCESS ||
             game_init() != FSL_ERR_SUCCESS)
         goto cleanup;
 

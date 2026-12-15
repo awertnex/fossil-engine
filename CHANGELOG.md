@@ -22,6 +22,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - add function `fsl_request_multisample()`: enable/disable MSAA and set number
   of samples.
 
+#### deprecated
+- deprecate parameter `multisample` in function `fsl_glfw_init()`, use function
+  `fsl_request_multisample()` instead.
+
+#### removed
+- remove flag `FSL_FLAG_MULTISAMPLE`, use function `fsl_request_multisample()`
+  instead.
+
 #### fixed
 - fix function `fsl_time_raw_usec_get()` documentation: should return
   microseconds, not milliseconds.

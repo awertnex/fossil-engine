@@ -187,7 +187,7 @@ FSLAPI u32 fsl_engine_string_get(str *dst, enum fsl_engine_string_index type);
 /**
  *  @brief initialize 'GLFW'.
  *
- *  @param multisample turn on multisampling.
+ *  @param multisample enable/disable multisampling. -- DEPRECATED IN v0.25.0-dev --;
  *
  *  @remark called automatically from @ref fsl_engine_init().
  *
@@ -232,11 +232,6 @@ FSLAPI fsl_render *fsl_render_get(void);
  *  @param samples number of anti-aliasing samples, 0 for default samples.
  */
 FSLAPI void fsl_request_multisample(b8 multisample, u32 samples);
-
-/**
- *  @brief process MSAA request sent by @ref fsl_request_multisample().
- */
-void fsl_multisample_request_respond(void);
 
 /**
  *  @brief send skip-mouse-delta request so to not consume mouse delta for a
