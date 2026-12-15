@@ -646,25 +646,6 @@ static void draw_world(void)
         glBlitFramebuffer(0, 0, render->size.x, render->size.y, 0, 0,
                 render->size.x, render->size.y, GL_COLOR_BUFFER_BIT, GL_NEAREST);
     }
-
-    /* ---- draw hud gizmos ------------------------------------------------- */
-
-    if (settings.anti_aliasing)
-        glBindFramebuffer(GL_FRAMEBUFFER, hhc_fbo_buf[FBO_HUD_MSAA].fbo);
-    else
-        glBindFramebuffer(GL_FRAMEBUFFER, hhc_fbo_buf[FBO_HUD].fbo);
-    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-
-    if (core.flag.debug && core.flag.hud)
-        draw_debug_gizmo_axis();
-
-    if (settings.anti_aliasing)
-    {
-        glBindFramebuffer(GL_READ_FRAMEBUFFER, hhc_fbo_buf[FBO_HUD_MSAA].fbo);
-        glBindFramebuffer(GL_DRAW_FRAMEBUFFER, hhc_fbo_buf[FBO_HUD].fbo);
-        glBlitFramebuffer(0, 0, render->size.x, render->size.y, 0, 0,
-                render->size.x, render->size.y, GL_COLOR_BUFFER_BIT, GL_NEAREST);
-    }
 }
 
 static void draw_menus(void)
@@ -675,6 +656,12 @@ static void draw_menus(void)
 
     fsl_ui_start(TRUE);
     draw_hud();
+
+    if (core.flag.debug && core.flag.hud && !core.flag.paused)
+    {
+        fsl_ui_start(FALSE);
+        draw_debug_gizmo_axis();
+    }
 
     fsl_ui_start(FALSE);
     gui_menus_draw();
@@ -889,6 +876,9 @@ static void draw_everything(void)
         draw_world();
     }
 
+    glBindFramebuffer(GL_FRAMEBUFFER, hhc_fbo_buf[FBO_HUD].fbo);
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
     draw_menus();
 
     /* ---- post-processing ------------------------------------------------- */
@@ -919,7 +909,7 @@ static void draw_everything(void)
 int main(int argc, char **argv)
 {
     if (fsl_engine_init(argc, argv, GAME_TITLE, 1620, 780,
-                GAME_RELEASE_BUILD | FSL_FLAG_MULTISAMPLE) != FSL_ERR_SUCCESS ||
+                GAME_RELEASE_BUILD) != FSL_ERR_SUCCESS ||
             game_init() != FSL_ERR_SUCCESS)
         goto cleanup;
 

@@ -59,6 +59,13 @@ struct /* fsl_core */
 {
     struct /* request */
     {
+        struct /* msaa */
+        {
+            b8 requested;
+            b8 value;
+            u32 samples;
+        } msaa;
+
         b8 mouse_delta_skip;
         b8 screenshot_take_internal;
         b8 engine_close;
@@ -68,6 +75,7 @@ struct /* fsl_core */
     {
         b8 active;
         b8 glfw_initialized;
+        b8 msaa;
     } flag;
 
     /**
@@ -126,6 +134,13 @@ static u32 engine_session_init_internal(fsl_engine_session *session);
 static void engine_session_close_internal(fsl_engine_session *session);
 
 /**
+ *  @brief process MSAA request sent by @ref fsl_request_multisample().
+ *
+ *  @internal
+ */
+static void multisample_request_respond_internal(void);
+
+/**
  *  @brief take screenshot and save it into dir at `dir_screenshots`.
  *
  *  @internal
@@ -181,7 +196,7 @@ u32 fsl_engine_init(int argc, char **argv, const str *title,
         goto cleanup;
 
     if (
-            fsl_glfw_init(flags & FSL_FLAG_MULTISAMPLE) != FSL_ERR_SUCCESS ||
+            fsl_glfw_init(FALSE) != FSL_ERR_SUCCESS ||
             fsl_window_init(title, size_x, size_y) != FSL_ERR_SUCCESS ||
             fsl_glad_init() != FSL_ERR_SUCCESS ||
             engine_assets_init_internal() != FSL_ERR_SUCCESS)
@@ -196,7 +211,6 @@ u32 fsl_engine_init(int argc, char **argv, const str *title,
     glFrontFace(GL_CCW);
     glEnable(GL_BLEND);
     glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
-    glEnable(GL_MULTISAMPLE);
     glEnable(GL_DEPTH_CLAMP); /* remove near-plane clipping */
 
     /* ---- engine framebuffers --------------------------------------------- */
@@ -208,16 +222,7 @@ u32 fsl_engine_init(int argc, char **argv, const str *title,
                 NULL, TRUE, 4) != FSL_ERR_SUCCESS)
         goto cleanup;
 
-    if (flags & FSL_FLAG_MULTISAMPLE)
-    {
-        fsl_core.fbo_bind = &fbo_bind_msaa_func;
-        fsl_core.fbo_blit = &fbo_blit_msaa_func;
-    }
-    else
-    {
-        fsl_core.fbo_bind = &fbo_bind_func;
-        fsl_core.fbo_blit = &fbo_blit_func;
-    }
+    multisample_request_respond_internal();
 
     if (noise_init_internal() != FSL_ERR_SUCCESS)
         goto cleanup;
@@ -306,10 +311,13 @@ b8 fsl_engine_is_running(void (*callback_framebuffer_size)(i32 size_x, i32 size_
             glfwWindowShouldClose(render_internal.window))
         return FALSE;
 
+    if (fsl_core.request.msaa.requested)
+        multisample_request_respond_internal();
+
     if (fsl_render_settings_update(callback_framebuffer_size) != FSL_ERR_SUCCESS)
     {
         LOGWARNING(fsl_err, 0,
-                MSG_UPDATE_RENDER_SETTINGS_FAIL);
+                MSG_RENDER_SETTINGS_UPDATE_FAIL);
     }
 
     render_internal.time = fsl_time_nsec_get();
@@ -464,6 +472,8 @@ u32 fsl_engine_string_get(str *dst, enum fsl_engine_string_index type)
 
 u32 fsl_glfw_init(b8 multisample)
 {
+    (void)multisample;
+
     glfwSetErrorCallback(glfw_callback_error);
 
     if (!glfwInit())
@@ -474,13 +484,11 @@ u32 fsl_glfw_init(b8 multisample)
         return fsl_err;
     }
 
-    fsl_core.flag.glfw_initialized = 1;
+    fsl_core.flag.glfw_initialized = TRUE;
 
     glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 4);
     glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
     glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
-    if (multisample)
-        glfwWindowHint(GLFW_SAMPLES, 4);
 
     fsl_err = FSL_ERR_SUCCESS;
     return fsl_err;
@@ -584,6 +592,52 @@ u32 fsl_glad_init(void)
 fsl_render *fsl_render_get(void)
 {
     return &render_internal;
+}
+
+void fsl_request_multisample(b8 multisample, u32 samples)
+{
+    fsl_core.request.msaa.requested = TRUE;
+    fsl_core.request.msaa.value = multisample;
+    fsl_core.request.msaa.samples = samples;
+}
+
+static void multisample_request_respond_internal(void)
+{
+    fsl_core.request.msaa.requested = FALSE;
+
+    fsl_core.flag.msaa = fsl_core.request.msaa.value;
+
+    if (fsl_core.request.msaa.value)
+    {
+        glEnable(GL_MULTISAMPLE);
+        fsl_core.fbo_bind = &fbo_bind_msaa_func;
+        fsl_core.fbo_blit = &fbo_blit_msaa_func;
+        if (!fsl_core.request.msaa.samples)
+            fsl_core.request.msaa.samples = 4;
+        if (fsl_core.fbo_msaa.samples != fsl_core.request.msaa.samples)
+        {
+            fbo_realloc_internal(&fsl_core.fbo_msaa,
+                    render_internal.size.x, render_internal.size.y,
+                    TRUE, fsl_core.request.msaa.samples);
+        }
+    }
+    else
+    {
+        glDisable(GL_MULTISAMPLE);
+        fsl_core.fbo_bind = &fbo_bind_func;
+        fsl_core.fbo_blit = &fbo_blit_func;
+        fsl_core.request.msaa.samples = 0;
+    }
+
+    glfwWindowHint(GLFW_SAMPLES, fsl_core.request.msaa.samples);
+
+    if (fsl_core.request.msaa.value)
+        LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE, "Multi-Sample Anti-Aliasing Enabled\n");
+    else
+        LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE, "Multi-Sample Anti-Aliasing Disabled\n");
+
+    fsl_core.request.msaa.value = FALSE;
+    fsl_core.request.msaa.samples = 0;
 }
 
 void fsl_request_mouse_delta_skip(void)
@@ -696,7 +750,8 @@ static void fbo_blit_msaa_func(GLuint fbo)
     glBindFramebuffer(GL_READ_FRAMEBUFFER, fsl_core.fbo_msaa.fbo);
     glBindFramebuffer(GL_DRAW_FRAMEBUFFER, fsl_core.fbo.fbo);
     glBlitFramebuffer(0, 0, render_internal.size.x, render_internal.size.y, 0, 0,
-            render_internal.size.x, render_internal.size.y, GL_COLOR_BUFFER_BIT, GL_NEAREST);
+            render_internal.size.x, render_internal.size.y,
+            GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT, GL_NEAREST);
 
     glUseProgram(fsl_shader_buf[FSL_SHADER_INDEX_UNIT_QUAD].asset.id);
     glBindVertexArray(fsl_mesh_unit_quad.vao);

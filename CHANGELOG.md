@@ -14,15 +14,41 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
    here at engine version `v0.3.3-beta` (2026-01-24), which makes `v0.3.4-beta`
    the first version of the engine as standalone in this repo.
 
-## unreleased
+## [0.26.0-beta] - 2026-12-15
 
 #### added
 - add function `fsl_time_raw_msec_get()`: get elapsed milliseconds since the
   unix epoch, 1970-01-01 00:00:00 UTC.
+- add function `fsl_request_multisample()`: enable/disable MSAA and set number
+  of samples.
+
+#### deprecated
+- deprecate parameter `multisample` in function `fsl_glfw_init()`, use function
+  `fsl_request_multisample()` instead.
+
+#### removed
+- remove flag `FSL_FLAG_MULTISAMPLE`, use function `fsl_request_multisample()`
+  instead.
+- remove internal functions `ui_text_align_y_*_func()`, no longer needed.
 
 #### fixed
+- fix label rendering lagging behind by 1 frame, turned out to be an engine bug,
+  not an implementation bug: I was using 'position' with bake data before baking
+  the data, making it use the previous frame's baked transforms.
 - fix function `fsl_time_raw_usec_get()` documentation: should return
   microseconds, not milliseconds.
+- fix FBO reallocation not assigning `fbo->multisample` and `fbo->samples`.
+
+#### security
+- the function `fsl_projection_perspective_update()` has gimbal lock.
+- UI elements bake every time you call a modification function on it. (e.g.,
+  calling `fsl_ui_element_position_set()`.)
+- the 'obj' loader possibly has a bug due to hash-table collisions:
+    - sometimes faces disappear when ordered in specific ways in the obj file.
+- the 'obj' loader does not handle concave faces smartly, just loads them as
+  they are.
+- function `fsl_mem_arena_pop()` does not use arena's freelist yet.
+- graph UI elements don't have zoom yet.
 
 ## [0.25.0-beta] - 2026-12-13
 

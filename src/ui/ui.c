@@ -170,7 +170,7 @@ static u32 ui_text_init_internal(void);
 /**
  *  @internal
  */
-static void ui_text_align_x_none_func(const str *text, fsl_glyph_render_data *buf,
+static void ui_text_align_x_left_func(const str *text, fsl_glyph_render_data *buf,
         i64 i, i64 cursor, f32 size_x, f32 size_y);
 
 /**
@@ -183,24 +183,6 @@ static void ui_text_align_x_center_func(const str *text, fsl_glyph_render_data *
  *  @internal
  */
 static void ui_text_align_x_right_func(const str *text, fsl_glyph_render_data *buf,
-        i64 i, i64 cursor, f32 size_x, f32 size_y);
-
-/**
- *  @internal
- */
-static void ui_text_align_y_none_func(const str *text, fsl_glyph_render_data *buf,
-        i64 i, i64 cursor, f32 size_x, f32 size_y);
-
-/**
- *  @internal
- */
-static void ui_text_align_y_center_func(const str *text, fsl_glyph_render_data *buf,
-        i64 i, i64 cursor, f32 size_x, f32 size_y);
-
-/**
- *  @internal
- */
-static void ui_text_align_y_bottom_func(const str *text, fsl_glyph_render_data *buf,
         i64 i, i64 cursor, f32 size_x, f32 size_y);
 
 /* ---- section: implementation: text --------------------------------------- */
@@ -330,13 +312,16 @@ cleanup:
 void fsl_text_push(const str *text, f32 pos_x, f32 pos_y, i8 align_x, i8 align_y,
         i32 window_x, u32 color)
 {
-    u64 len = 0, i = 0;
     i32 indent_alignment = 0;
-    f32 descent = 0.0f, line_height = 0.0f;
+    f32 descent = 0.0f;
+    f32 line_height = 0.0f;
     fsl_glyph_baked *g = NULL;
     f32 window_x_f = (f32)window_x * render_internal.ndc_scale.x;
-    ui_text_align_func align_x_func = ui_text_align_x_none_func;
-    ui_text_align_func align_y_func = ui_text_align_y_none_func;
+    v2f32 pos = {0};
+    ui_text_align_func align_x_func = ui_text_align_x_left_func;
+    u64 i = 0;
+    u64 len = 0;
+    u64 cursor = text_core.cursor;
 
     if (!text_core.buf)
     {
@@ -382,22 +367,19 @@ void fsl_text_push(const str *text, f32 pos_x, f32 pos_y, i8 align_x, i8 align_y
     else if (align_x == FSL_TEXT_ALIGN_RIGHT)
         align_x_func = ui_text_align_x_right_func;
 
-    if (align_y == FSL_TEXT_ALIGN_CENTER)
-        align_y_func = ui_text_align_y_center_func;
-    else if (align_y == FSL_TEXT_ALIGN_BOTTOM)
-        align_y_func = ui_text_align_y_bottom_func;
-
-    pos_x *= render_internal.ndc_scale.x;
-    pos_y *= render_internal.ndc_scale.y;
-    pos_y += text_core.font->scale.y * text_core.text_scale.y;
-
     descent = text_core.font->descent * text_core.text_scale.y;
     line_height = text_core.font->line_height * text_core.text_scale.y;
     for (i = 0; i < len; ++i)
     {
         g = &text_core.glyph[(u64)text[i]];
 
-        if (text[i] == '\n')
+        if (text[i] == '\t')
+        {
+            indent_alignment = FSL_TEXT_TAB_SIZE - (i % FSL_TEXT_TAB_SIZE);
+            text_core.advance += text_core.glyph[' '].advance * (f32)indent_alignment;
+            continue;
+        }
+        else if (text[i] == '\n')
         {
             align_x_func(text, text_core.buf, (i64)i, text_core.cursor,
                     text_core.advance, 0.0f);
@@ -412,12 +394,6 @@ void fsl_text_push(const str *text, f32 pos_x, f32 pos_y, i8 align_x, i8 align_y
             text_core.advance = 0.0f;
             continue;
         }
-        else if (text[i] == '\t')
-        {
-            indent_alignment = FSL_TEXT_TAB_SIZE - (i % FSL_TEXT_TAB_SIZE);
-            text_core.advance += text_core.glyph[' '].advance * (f32)indent_alignment;
-            continue;
-        }
 
         if (window_x && text_core.advance + g->advance >= window_x_f)
         {
@@ -428,10 +404,9 @@ void fsl_text_push(const str *text, f32 pos_x, f32 pos_y, i8 align_x, i8 align_y
             text_core.line_height_total += line_height;
         }
 
-        text_core.buf[text_core.cursor].pos.x =
-            pos_x + text_core.advance + g->bearing.x;
-        text_core.buf[text_core.cursor].pos.y =
-            -pos_y - descent - text_core.line_height_total + g->bearing.y;
+        text_core.buf[text_core.cursor].pos.x = text_core.advance + g->bearing.x;
+        text_core.buf[text_core.cursor].pos.y = -descent -
+            text_core.line_height_total + g->bearing.y;
         text_core.buf[text_core.cursor].char_index = (u32)text[i];
         text_core.buf[text_core.cursor].color = color;
 
@@ -439,10 +414,31 @@ void fsl_text_push(const str *text, f32 pos_x, f32 pos_y, i8 align_x, i8 align_y
         text_core.advance += g->advance;
     }
 
+    align_x_func(text, text_core.buf, (i64)i, text_core.cursor, text_core.advance, 0.0f);
+
     if (text_core.line_height_total == 0.0f)
         text_core.line_height_total = line_height;
 
-    align_y_func(NULL, text_core.buf, 0, text_core.cursor, 0.0f, text_core.line_height_total);
+    if (!text[0])
+    {
+        text_core.line_height_total += (f32)text_core.font->fheight * text_core.text_scale.y;
+        cursor = 0;
+    }
+
+    pos.x = pos_x * render_internal.ndc_scale.x;
+    pos.y = -pos_y * render_internal.ndc_scale.y;
+    pos.y -= (f32)text_core.font->scale.y * text_core.text_scale.y;
+
+    if (align_y == FSL_TEXT_ALIGN_CENTER)
+        pos.y += text_core.line_height_total * 0.5f;
+    else if (align_y == FSL_TEXT_ALIGN_BOTTOM)
+        pos.y += text_core.line_height_total;
+
+    for (; cursor < text_core.cursor; ++cursor)
+    {
+        text_core.buf[cursor].pos.x += pos.x;
+        text_core.buf[cursor].pos.y += pos.y;
+    }
 }
 
 void fsl_text_render(b8 shadow, u32 shadow_color)
@@ -488,7 +484,7 @@ f32 fsl_text_height_get(void)
     return text_core.line_height_total * text_core.text_scale.y;
 }
 
-static void ui_text_align_x_none_func(const str *text, fsl_glyph_render_data *buf,
+static void ui_text_align_x_left_func(const str *text, fsl_glyph_render_data *buf,
         i64 i, i64 cursor, f32 size_x, f32 size_y)
 {
     (void)text;
@@ -516,36 +512,6 @@ static void ui_text_align_x_right_func(const str *text, fsl_glyph_render_data *b
     (void)size_y;
     for (; i - j >= 0 && text[i - j] != '\n' && text[i - j] != '\r'; ++j)
         buf[cursor - j].pos.x -= size_x;
-}
-
-static void ui_text_align_y_none_func(const str *text, fsl_glyph_render_data *buf,
-        i64 i, i64 cursor, f32 size_x, f32 size_y)
-{
-    (void)text;
-    (void)buf;
-    (void)i;
-    (void)cursor;
-    (void)size_x;
-    (void)size_y;
-}
-
-static void ui_text_align_y_center_func(const str *text, fsl_glyph_render_data *buf,
-        i64 i, i64 cursor, f32 size_x, f32 size_y)
-{
-    (void)text;
-    (void)size_x;
-    size_y *= 0.5f;
-    for (i = 0; i < cursor; ++i)
-        buf[i].pos.y += size_y;
-}
-
-static void ui_text_align_y_bottom_func(const str *text, fsl_glyph_render_data *buf,
-        i64 i, i64 cursor, f32 size_x, f32 size_y)
-{
-    (void)text;
-    (void)size_x;
-    for (i = 0; i < cursor; ++i)
-        buf[i].pos.y += size_y;
 }
 
 /* ---- section: implementation: ui ----------------------------------------- */
@@ -1004,12 +970,11 @@ void ui_element_label_bake_func(fsl_ui_element *element)
     f32 line_height_total = 0.0f;
     i32 indent_alignment = 0;
     v2f32 pos = {0};
+    v2f32 size = {0};
     i64 cursor = 0;
     v2i32 texture_size = {0};
     u64 i = 0;
-    ui_text_align_func align_x_func = ui_text_align_x_none_func;
-    ui_text_align_func align_y_func = ui_text_align_y_none_func;
-    b8 aligned_x = FALSE;
+    ui_text_align_func align_x_func = ui_text_align_x_left_func;
 
     if (!len || len > FSL_UI_LABEL_TEXT_CAP || !font)
         return;
@@ -1018,11 +983,6 @@ void ui_element_label_bake_func(fsl_ui_element *element)
         align_x_func = ui_text_align_x_center_func;
     else if (element->transform.align.x > 0)
         align_x_func = ui_text_align_x_right_func;
-
-    if (element->transform.align.y == 0)
-        align_y_func = ui_text_align_y_center_func;
-    else if (element->transform.align.y > 0)
-        align_y_func = ui_text_align_y_bottom_func;
 
     label->font_size_baked.x = (f32)label->font_size + (f32)label->font_size_scaled *
         element->transform.scale.x;
@@ -1033,15 +993,10 @@ void ui_element_label_bake_func(fsl_ui_element *element)
     descent = (f32)font->descent * scale.y;
     line_height = (f32)font->line_height * scale.y;
 
-    pos.x = element->transform.baked.pos.x * render_internal.ndc_scale.x;
-    pos.y = element->transform.baked.pos.y * render_internal.ndc_scale.y;
-    pos.y += (f32)font->scale.y * scale.y;
-
     ui_glyph_metrics_bake_internal(g_src, label->glyph, FSL_GLYPH_MAX, scale.x, scale.y);
 
     for (i = 0; i < len; ++i)
     {
-        aligned_x = FALSE;
         g = &label->glyph[(u32)text[i]];
 
         if (text[i] == '\t')
@@ -1052,7 +1007,6 @@ void ui_element_label_bake_func(fsl_ui_element *element)
         }
         else if (text[i] == '\n')
         {
-            aligned_x = TRUE;
             align_x_func(text, label->buf, (i64)i, cursor, advance, 0.0f);
             line_height_total += line_height;
 #ifndef FSL_PLATFORM_WIN
@@ -1062,14 +1016,13 @@ void ui_element_label_bake_func(fsl_ui_element *element)
         }
         else if (text[i] == '\r')
         {
-            aligned_x = TRUE;
             align_x_func(text, label->buf, (i64)i, cursor, advance, 0.0f);
             advance = 0.0f;
             continue;
         }
 
-        label->buf[cursor].pos.x = pos.x + advance + g->bearing.x;
-        label->buf[cursor].pos.y = -pos.y - descent - line_height_total + g->bearing.y;
+        label->buf[cursor].pos.x = advance + g->bearing.x;
+        label->buf[cursor].pos.y = -descent - line_height_total + g->bearing.y;
         label->buf[cursor].char_index = (u32)text[i];
         label->buf[cursor].color = fsl_color_v4_to_hex(
                 label->tint.x, label->tint.y, label->tint.z, label->tint.w);
@@ -1080,16 +1033,29 @@ void ui_element_label_bake_func(fsl_ui_element *element)
             advance_best = advance;
     }
 
-    line_height_total += (f32)font->fheight * scale.y;
+    align_x_func(text, label->buf, (i64)i, cursor, advance, 0.0f);
 
-    if (!aligned_x)
-        align_x_func(text, label->buf, (i64)i, cursor, advance, 0.0f);
-    align_y_func(NULL, label->buf, (i64)i, cursor, 0.0f, line_height_total);
+    line_height_total += (f32)font->fheight * scale.y;
 
     label->label_size.x = label->font_size_baked.x * (advance_best / scale.x / font->fheight);
     label->label_size.y = line_height_total;
     ui_element_transform_apply_text_internal(element, label->label_size);
     ui_element_quad_1_slice_make_internal(element, &label->quad, texture_size);
+
+    pos.x = element->transform.baked.pos.x * render_internal.ndc_scale.x;
+    pos.y = -element->transform.baked.pos.y * render_internal.ndc_scale.y;
+    pos.y -= (f32)font->scale.y * scale.y;
+
+    if (element->transform.align.y == 0)
+        pos.y += line_height_total * 0.5f;
+    else if (element->transform.align.y > 0)
+        pos.y += line_height_total;
+
+    for (i = 0; i < cursor; ++i)
+    {
+        label->buf[i].pos.x += pos.x;
+        label->buf[i].pos.y += pos.y;
+    }
 
     if (label->shadow.use)
     {
