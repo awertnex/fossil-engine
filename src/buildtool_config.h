@@ -39,10 +39,8 @@
     {
         "-Llib/"FSL_PLATFORM,
         "-lm",
-        "-lglfw3",
-        "-lgdi32",
-        "-lwinmm",
-        "-mwindows"
+        "-lmvec",
+        "-lglfw3"
     };
 
     /**
@@ -53,9 +51,7 @@
         "-Lfossil/lib/"FSL_PLATFORM,
         "-lm",
         "-lglfw3",
-        "-lfossil",
-        "-lgdi32",
-        "-lwinmm"
+        "-lfossil"
     };
 
 #else
