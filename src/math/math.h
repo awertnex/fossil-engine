@@ -33,6 +33,12 @@
 #define FSL_GRAVITY     9.7803267715
 #define FSL_EPSILON     1e-5
 
+#ifdef FSL_PLATFORM_WIN
+#   define FSL_INFINITY HUGE_VAL
+#else
+#   define FSL_INFINITY INFINITY
+#endif /* FLS_PLATFORM */
+
 FSLAPI u8 fsl_clamp_u8(u8 n, u8 min, u8 max);
 FSLAPI i8 fsl_clamp_i8(i8 n, i8 min, i8 max);
 FSLAPI u16 fsl_clamp_u16(u16 n, u16 min, u16 max);

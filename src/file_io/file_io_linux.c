@@ -59,8 +59,6 @@ u32 file_copy_internal(const fsl_fs_path *src, const fsl_fs_path *dst)
     FILE *out_file = NULL;
     u64 len = 0;
     u32 file_type = 0;
-    struct stat stats = {0};
-    struct timespec ts[2] = {0};
 
     if (fsl_file_type_get(src, &file_type) != FSL_ERR_SUCCESS)
         return fsl_err;
@@ -89,16 +87,6 @@ u32 file_copy_internal(const fsl_fs_path *src, const fsl_fs_path *dst)
 
             fclose(out_file);
             fsl_mem_free((void*)&in_file, strlen(in_file), "fsl_file_copy().in_file");
-
-            if (fsl_stat(src, &stats) == 0)
-                fsl_chmod(dst, stats.st_mode & (S_IRWXU | S_IRWXG | S_IRWXO));
-            else
-            {
-                LOGWARNING(FSL_ERR_FILE_STAT_FAIL,
-                        FSL_FLAG_LOG_NO_VERBOSE,
-                        MSG_FILE_PERMISSION_COPY_FAIL(src, dst));
-                return fsl_err;
-            }
             break;
 
         case FSL_FILE_TYPE_LNK:
@@ -117,31 +105,43 @@ u32 file_copy_internal(const fsl_fs_path *src, const fsl_fs_path *dst)
 
             LOGTRACE(FSL_FLAG_LOG_NO_VERBOSE,
                     MSG_FILE_SYMLINK_COPY(src, dst));
-
-            if (fsl_stat(src, &stats) == 0)
-                fsl_chmod(dst, stats.st_mode & (S_IRWXU | S_IRWXG | S_IRWXO));
-            else
-            {
-                LOGWARNING(FSL_ERR_FILE_STAT_FAIL,
-                        FSL_FLAG_LOG_NO_VERBOSE,
-                        MSG_FILE_PERMISSION_COPY_FAIL(src, dst));
-                return fsl_err;
-            }
             break;
     }
 
-    if (stats.st_atim.tv_nsec == 0)
-        stats.st_atim.tv_nsec = 1;
-    else if (stats.st_atim.tv_nsec >= 1000000000L)
-        stats.st_atim.tv_nsec = 1000000000L - 1;
+    if (file_stat_copy_internal(src, dst) != FSL_ERR_SUCCESS)
+        return fsl_err;
 
-    if (stats.st_mtim.tv_nsec == 0)
-        stats.st_mtim.tv_nsec = 1;
-    else if (stats.st_mtim.tv_nsec >= 1000000000L)
-        stats.st_mtim.tv_nsec = 1000000000L - 1;
+    fsl_err = FSL_ERR_SUCCESS;
+    return fsl_err;
+}
 
-    ts[0] = stats.st_atim;
-    ts[1] = stats.st_mtim;
+u32 file_stat_copy_internal(const str *src, const str *dst)
+{
+    struct stat st = {0};
+    struct timespec ts[2] = {0};
+
+    if (fsl_stat(src, &st) == 0)
+        fsl_chmod(dst, st.st_mode & (S_IRWXU | S_IRWXG | S_IRWXO));
+    else
+    {
+        LOGWARNING(FSL_ERR_FILE_STAT_FAIL,
+                FSL_FLAG_LOG_NO_VERBOSE,
+                MSG_FILE_STAT_COPY_FAIL(src, dst));
+        return fsl_err;
+    }
+
+    if (st.st_atim.tv_nsec == 0)
+        st.st_atim.tv_nsec = 1;
+    else if (st.st_atim.tv_nsec >= 1000000000L)
+        st.st_atim.tv_nsec = 1000000000L - 1;
+
+    if (st.st_mtim.tv_nsec == 0)
+        st.st_mtim.tv_nsec = 1;
+    else if (st.st_mtim.tv_nsec >= 1000000000L)
+        st.st_mtim.tv_nsec = 1000000000L - 1;
+
+    ts[0] = st.st_atim;
+    ts[1] = st.st_mtim;
     utimensat(AT_FDCWD, dst, ts, AT_SYMLINK_NOFOLLOW);
 
     fsl_err = FSL_ERR_SUCCESS;

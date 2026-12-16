@@ -37,9 +37,8 @@
      */
     static const str fsl_str_libs_internal[][CMD_SIZE] =
     {
-        "-Llib/"PLATFORM,
+        "-Llib/"FSL_PLATFORM,
         "-lm",
-        "-lmvec",
         "-lglfw3",
         "-lgdi32",
         "-lwinmm",
@@ -51,7 +50,7 @@
      */
     static const str fsl_str_libs[][CMD_SIZE] =
     {
-        "-Lfossil/lib"PLATFORM,
+        "-Lfossil/lib/"FSL_PLATFORM,
         "-lm",
         "-lglfw3",
         "-lfossil",
@@ -66,7 +65,7 @@
      */
     static const str fsl_str_libs_internal[][CMD_SIZE] =
     {
-        "-Llib/"PLATFORM,
+        "-Llib/"FSL_PLATFORM,
         "-lm",
         "-lmvec",
         "-lglfw"
@@ -77,7 +76,7 @@
      */
     static const str fsl_str_libs[][CMD_SIZE] =
     {
-        "-Lfossil/lib/"PLATFORM,
+        "-Lfossil/lib/"FSL_PLATFORM,
         "-lm",
         "-lglfw",
         "-lfossil"

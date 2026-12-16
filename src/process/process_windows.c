@@ -36,7 +36,6 @@
 #include <stdlib.h>
 #include <string.h>
 #include <windows.h>
-#include <direct.h>
 
 u32 path_bin_root_get_internal(str *dst)
 {
@@ -69,7 +68,8 @@ u32 fsl_exec(fsl_buf *cmd, str *cmd_name)
 
     if (!cmd->loaded || !cmd->buf)
     {
-        LOGERROR(FSL_ERR_BUFFER_EMPTY, 0,
+        LOGERROR(FSL_ERR_BUFFER_EMPTY,
+                0,
                 MSG_ACTION_SUBJECT_REASON_ERROR("Execute CMD", cmd_name, "`cmd` Empty"));
         return fsl_err;
     }
@@ -84,7 +84,8 @@ u32 fsl_exec(fsl_buf *cmd, str *cmd_name)
     if(!CreateProcessA(NULL, cmd_cat, NULL, NULL, FALSE, 0, NULL, NULL,
                 &startup_info, &process_info))
     {
-        LOGFATAL(FSL_ERR_PROCESS_FORK_FAIL, 0,
+        LOGFATAL(FSL_ERR_PROCESS_FORK_FAIL,
+                0,
                 MSG_ACTION_SUBJECT_REASON_ERROR("Execute CMD", cmd_name, "`CreateProcessA()` Failed"));
         goto cleanup;
     }
@@ -105,13 +106,15 @@ u32 fsl_exec(fsl_buf *cmd, str *cmd_name)
         goto cleanup;
     }
 
-    fsl_mem_free((void*)&cmd_cat, cmd->memb * cmd->size, stringf("exec().%s", cmd_name));
+    fsl_mem_free((void*)&cmd_cat, cmd->memb * cmd->size,
+            stringf_internal("exec().%s", cmd_name));
 
     fsl_err = FSL_ERR_SUCCESS;
     return fsl_err;
 
 cleanup:
 
-    fsl_mem_free((void*)&cmd_cat, cmd->memb * cmd->size, stringf("exec().%s", cmd_name));
+    fsl_mem_free((void*)&cmd_cat, cmd->memb * cmd->size,
+            stringf_internal("exec().%s", cmd_name));
     return fsl_err;
 }

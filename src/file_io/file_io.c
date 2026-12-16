@@ -66,7 +66,11 @@ u32 fsl_file_is_exists(const fsl_fs_path *path, b8 log)
 
     if (fsl_stat(path, &stats) == 0)
     {
+#ifdef FSL_PLATFORM_WIN
+        if (S_ISREG(stats.st_mode))
+#else
         if (S_ISREG(stats.st_mode) || S_ISLNK(stats.st_mode))
+#endif /* FSL_PLATFORM */
             fsl_err = FSL_ERR_SUCCESS;
         else
         {
@@ -164,7 +168,7 @@ u32 fsl_dir_make(const fsl_fs_path *path)
 int fsl_dir_change(const fsl_fs_path *path)
 {
     int success = 0;
-    success = fsl_chdir(path);
+    success = chdir(path);
     LOGTRACE(0,
             MSG_DIR_CHANGE(path));
     return success;
@@ -178,8 +182,10 @@ u32 fsl_file_type_get(const fsl_fs_path *path, u32 *type)
     {
         if (S_ISREG(stats.st_mode))
             *type = FSL_FILE_TYPE_REG;
+#ifdef FSL_PLATFORM_LINUX
         else if (S_ISLNK(stats.st_mode))
             *type = FSL_FILE_TYPE_LNK;
+#endif /* FSL_PLATFORM_LINUX */
         else if (S_ISDIR(stats.st_mode))
             *type = FSL_FILE_TYPE_DIR;
         else if (S_ISCHR(stats.st_mode))
@@ -391,8 +397,6 @@ u32 fsl_dir_copy(const fsl_fs_path *src, const fsl_fs_path *dst, b8 contents_onl
     str in_dir[FSL_PATH_CAP] = {0};
     str out_dir[FSL_PATH_CAP] = {0};
     u64 i = 0;
-    struct stat stats = {0};
-    struct timespec ts[2] = {0};
 
     if (fsl_dir_is_exists(src, TRUE) != FSL_ERR_SUCCESS)
         return fsl_err;
@@ -421,26 +425,8 @@ u32 fsl_dir_copy(const fsl_fs_path *src, const fsl_fs_path *dst, b8 contents_onl
     else
         fsl_dir_make(str_dst);
 
-    if (fsl_stat(str_src, &stats) == 0)
-        fsl_chmod(str_dst, stats.st_mode & (S_IRWXU | S_IRWXG | S_IRWXO));
-    else
-        LOGWARNING(FSL_ERR_FILE_STAT_FAIL,
-                FSL_FLAG_LOG_NO_VERBOSE,
-                MSG_DIR_PERMISSION_COPY_FAIL(str_src, str_dst));
-
-    if (stats.st_atim.tv_nsec == 0)
-        stats.st_atim.tv_nsec = 1;
-    else if (stats.st_atim.tv_nsec >= 1000000000L)
-        stats.st_atim.tv_nsec = 1000000000L - 1;
-
-    if (stats.st_mtim.tv_nsec == 0)
-        stats.st_mtim.tv_nsec = 1;
-    else if (stats.st_mtim.tv_nsec >= 1000000000L)
-        stats.st_mtim.tv_nsec = 1000000000L - 1;
-
-    ts[0] = stats.st_atim;
-    ts[1] = stats.st_mtim;
-    utimensat(AT_FDCWD, str_dst, ts, 0);
+    if (file_stat_copy_internal(str_src, str_dst) != FSL_ERR_SUCCESS)
+        return fsl_err;
 
     for (i = 0; i < dir_contents.memb; ++i)
     {

@@ -30,9 +30,7 @@
 
 #include "memory.h"
 
-#include <stdlib.h>
-#include <windows.h>
-#include <direct.h>
+#include <memoryapi.h>
 
 u32 fsl_mem_map_func(void **x, u64 size,
         const str *name, const str *file, u64 line)
@@ -75,7 +73,7 @@ u32 fsl_mem_map_func(void **x, u64 size,
 u32 fsl_mem_commit_func(void **x, void *offset, u64 size,
         const str *name, const str *file, u64 line)
 {
-    if (!x || !*X || !offset)
+    if (!x || !*x || !offset)
     {
         LOGERROREX(FSL_ERR_POINTER_NULL, 0,
                 file, line,
@@ -99,7 +97,6 @@ u32 fsl_mem_commit_func(void **x, void *offset, u64 size,
     return fsl_err;
 }
 
-/* TODO: make 'fsl_mem_remap_func()' for windows */
 u32 fsl_mem_remap_func(void **x, u64 size_old, u64 size_new,
         const str *name, const str *file, u64 line)
 {
@@ -113,19 +110,22 @@ u32 fsl_mem_remap_func(void **x, u64 size_old, u64 size_new,
         return fsl_err;
     }
 
-    temp = mremap(*x, size_old, size_new, MREMAP_MAYMOVE);
-    if (temp == MAP_FAILED)
+    temp = VirtualAlloc(NULL, size_new, MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE);
+    if (!temp)
     {
         LOGERROREX(FSL_ERR_MEM_REMAP_FAIL, 0,
                 file, line,
-                MSG_MEM_REMAP_REASON_FAIL(name, *x, size_old, "`mremap()` Failed"));
+                MSG_MEM_REMAP_REASON_FAIL(name, *x, size_old, "`VirtualAlloc()` Failed"));
         return fsl_err;
     }
+
+    memcpy(temp, *x, size_old);
 
     LOGTRACEEX(0,
             file, line,
             MSG_MEM_REMAP(name, *x, temp, size_old, size_new));
 
+    VirtualFree(*x, 0, MEM_RELEASE);
     *x = temp;
 
     fsl_err = FSL_ERR_SUCCESS;
@@ -141,7 +141,7 @@ void fsl_mem_unmap_func(void **x, u64 size,
             file, line,
             MSG_MEM_UNMAP(name, *x, size));
 
-    VirtualFree(x, 0, MEM_RELEASE);
+    VirtualFree(*x, 0, MEM_RELEASE);
     *x = NULL;
 }
 
@@ -154,7 +154,7 @@ void fsl_mem_arena_free_func(fsl_mem_arena *x,
 
     LOGTRACEEX(0,
             file, line,
-            MSG_MEM_ARENA_FREE(name, x->buf, x->size_buf, x->entry_count, x->entry_cap));
+            MSG_MEM_ARENA_FREE(name, x->buf, x->buf_cap, x->entry_count, x->entry_cap));
 
     VirtualFree(x->buf, 0, MEM_RELEASE);
     VirtualFree(x->freelist, 0, MEM_RELEASE);

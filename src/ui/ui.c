@@ -1081,9 +1081,9 @@ void ui_element_graph_bake_func(fsl_ui_element *element)
     u64 cursor = 0;
     f32 *buf = NULL;
     v2f32 *buf_baked = NULL;
-    f32 min = INFINITY;
+    f32 min = FSL_INFINITY;
     f32 min_baked = 0.0f;
-    f32 max = -INFINITY;
+    f32 max = -FSL_INFINITY;
     f32 max_baked = 0.0f;
     f32 line_stretch = 0.0f;
 
