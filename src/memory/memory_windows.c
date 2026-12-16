@@ -115,7 +115,7 @@ u32 fsl_mem_remap_func(void **x, u64 size_old, u64 size_new,
     {
         LOGERROREX(FSL_ERR_MEM_REMAP_FAIL, 0,
                 file, line,
-                MSG_MEM_REMAP_REASON_FAIL(name, *x, size_old, "`VirtualAlloc()` Failed"));
+                MSG_MEM_REMAP_REASON_FAIL(name, *x, size_new, "`VirtualAlloc()` Failed"));
         return fsl_err;
     }
 

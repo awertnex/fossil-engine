@@ -24,6 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - remove static assertions, not needed.
 
 #### fixed
+- fix function `fsl_mem_arena_pop()` errors regarding arena freelist.
 - fix function `fsl_mem_remap()` for windows.
 - fix function `fsl_mem_unmap()` for windows.
 - fix function `fsl_file_copy()` for windows.

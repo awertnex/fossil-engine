@@ -478,6 +478,7 @@ u32 fsl_mem_arena_init_func(fsl_mem_arena *x,
     x->freelist[0].offset = FSL_OFFSET_INVALID;
     x->freelist[1].offset = FSL_OFFSET_INVALID;
     x->freelist_cap = freelist_cap;
+    x->freelist_count = 0;
 
     x->buf_cap = buf_cap;
     x->buf_cursor = 0;
@@ -641,7 +642,7 @@ u32 fsl_mem_arena_pop_func(fsl_mem_handle *handle,
 
     fsl_mem_arena_handle *freelist = NULL;
     fsl_off freelist_pos = 0;
-    u64 freelist_count = 0;
+    u64 freelist_len = 0;
 
     if (!handle || !handle->arena || handle->offset == FSL_OFFSET_INVALID)
         return FSL_ERR_SUCCESS;
@@ -649,17 +650,17 @@ u32 fsl_mem_arena_pop_func(fsl_mem_handle *handle,
     arena = handle->arena;
     entry = arena->entry;
     freelist = arena->freelist;
-    freelist_count = arena->freelist_cap / sizeof(fsl_mem_arena_handle);
+    freelist_len = arena->freelist_cap / sizeof(fsl_mem_arena_handle);
 
     while (entry[entry_pos].offset != handle->offset && entry_pos < arena->entry_count)
         ++entry_pos;
 
     if (entry_pos < arena->entry_count)
     {
-        while (freelist[freelist_pos].offset != FSL_OFFSET_INVALID && freelist_pos < freelist_count)
+        while (freelist[freelist_pos].offset != FSL_OFFSET_INVALID && freelist_pos < freelist_len)
             ++freelist_pos;
 
-        if (freelist_pos >= freelist_count)
+        if (freelist_pos >= freelist_len)
         {
             if (fsl_mem_remap_func((void*)&arena->freelist, arena->freelist_cap, arena->freelist_cap * 2, name, src_file, src_line) != FSL_ERR_SUCCESS)
             {
@@ -670,19 +671,17 @@ u32 fsl_mem_arena_pop_func(fsl_mem_handle *handle,
                 return fsl_err;
             }
             arena->freelist_cap *= 2;
-            freelist_count = arena->freelist_cap / sizeof(fsl_mem_arena_handle);
-
-            for (; freelist_pos < freelist_count; ++freelist_pos)
-                arena->freelist[freelist_pos].offset = FSL_OFFSET_INVALID;
+            freelist_len *= 2;
+            freelist = arena->freelist;
         }
 
-        --arena->entry_count;
         freelist[freelist_pos] = entry[entry_pos];
         entry[entry_pos].offset = FSL_OFFSET_INVALID;
         entry[entry_pos].size = 0;
         ++arena->freelist_count;
     }
 
+    --arena->entry_count;
     handle->arena = NULL;
     handle->offset = FSL_OFFSET_INVALID;
     handle->size = 0;
