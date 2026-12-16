@@ -63,7 +63,7 @@ static str *shader_pre_process_includes_internal(const str *path, u64 *file_len,
     static str token[2][256] =
     {
         "#include \"",
-        "\"\n",
+        "\"",
     };
 
     u64 i = 0;

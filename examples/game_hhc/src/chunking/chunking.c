@@ -1825,9 +1825,9 @@ block_hit block_hit_get(v3f64 origin, f64 start_x, f64 start_y, f64 start_z,
     direction.y = end_y - start_y;
     direction.z = end_z - start_z;
     direction = fsl_normalize_v3f64(direction);
-    delta.x = direction.x == 0.0 ? INFINITY : fabs(1.0 / direction.x);
-    delta.y = direction.y == 0.0 ? INFINITY : fabs(1.0 / direction.y);
-    delta.z = direction.z == 0.0 ? INFINITY : fabs(1.0 / direction.z);
+    delta.x = direction.x == 0.0 ? FSL_INFINITY : fabs(1.0 / direction.x);
+    delta.y = direction.y == 0.0 ? FSL_INFINITY : fabs(1.0 / direction.y);
+    delta.z = direction.z == 0.0 ? FSL_INFINITY : fabs(1.0 / direction.z);
 
     hit.pos.x = (i64)floor(start_x);
     hit.pos.y = (i64)floor(start_y);

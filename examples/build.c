@@ -16,6 +16,10 @@
 #define DIR_SRC_COMPOSABLE_UI   DIR_COMPOSABLE_UI"src/"
 #define DIR_OUT_COMPOSABLE_UI   DIR_COMPOSABLE_UI"out/"
 
+#define DIR_SIMPLE_GRAPH        "simple_graph/"
+#define DIR_SRC_SIMPLE_GRAPH    DIR_SIMPLE_GRAPH"src/"
+#define DIR_OUT_SIMPLE_GRAPH    DIR_SIMPLE_GRAPH"out/"
+
 #define TEST_NAME_WIDTH 32
 #define TEST_NAME_WIDTH_FULL 64
 
@@ -31,13 +35,15 @@ bt_buf cmd = {0}; /* build cmd */
 u32 build_game(int argc, char **argv);
 u32 build_text_rendering(int argc, char **argv);
 u32 build_composable_ui(int argc, char **argv);
+u32 build_simple_graph(int argc, char **argv);
 
 fsl_test_info test_list[] =
 {
     /* name             abbreviation    build function */
     {"game_hhc",        "hhc",          build_game},
     {"text_rendering",  "txt",          build_text_rendering},
-    {"composable_ui",   "ui",           build_composable_ui}
+    {"composable_ui",   "ui",           build_composable_ui},
+    {"simple_graph",    "graph",        build_simple_graph}
 };
 
 int main(int argc, char **argv)
@@ -114,6 +120,7 @@ u32 build_game(int argc, char **argv)
         cmd_push(&cmd, "-Wextra");
         cmd_push(&cmd, "-Wformat-truncation=0");
         cmd_push(&cmd, "-Wpedantic");
+        cmd_push(&cmd, "-Wno-long-long");
         cmd_push(&cmd, "-ggdb");
     }
 
@@ -140,7 +147,7 @@ u32 build_game(int argc, char **argv)
     cmd_push(&cmd, "-I"DIR_DEPS);
     cmd_push(&cmd, "-std=c89");
     cmd_push(&cmd, "-Ofast");
-    cmd_push(&cmd, "-L"DIR_ROOT"lib/"PLATFORM);
+    cmd_push(&cmd, "-L"DIR_ROOT"lib/"FSL_PLATFORM);
     fsl_engine_runtime_path_set(&cmd);
     fsl_engine_libs_link(&cmd);
     cmd_push(&cmd, "-o");
@@ -170,11 +177,12 @@ u32 build_text_rendering(int argc, char **argv)
     cmd_push(&cmd, "-Wall");
     cmd_push(&cmd, "-Wextra");
     cmd_push(&cmd, "-Wformat-truncation=0");
+    cmd_push(&cmd, "-Wno-long-long");
     cmd_push(&cmd, "-ggdb");
     cmd_push(&cmd, DIR_SRC_TEXT_RENDERING"main.c");
     cmd_push(&cmd, "-std=c89");
     cmd_push(&cmd, "-Ofast");
-    cmd_push(&cmd, "-L"DIR_ROOT"lib/"PLATFORM);
+    cmd_push(&cmd, "-L"DIR_ROOT"lib/"FSL_PLATFORM);
     fsl_engine_libs_link(&cmd);
     fsl_engine_runtime_path_set(&cmd);
     cmd_push(&cmd, "-o");
@@ -202,11 +210,12 @@ u32 build_composable_ui(int argc, char **argv)
     cmd_push(&cmd, "-Wall");
     cmd_push(&cmd, "-Wextra");
     cmd_push(&cmd, "-Wformat-truncation=0");
+    cmd_push(&cmd, "-Wno-long-long");
     cmd_push(&cmd, "-ggdb");
     cmd_push(&cmd, DIR_SRC_COMPOSABLE_UI"main.c");
     cmd_push(&cmd, "-std=c89");
     cmd_push(&cmd, "-Ofast");
-    cmd_push(&cmd, "-L"DIR_ROOT"lib/"PLATFORM);
+    cmd_push(&cmd, "-L"DIR_ROOT"lib/"FSL_PLATFORM);
     fsl_engine_libs_link(&cmd);
     fsl_engine_runtime_path_set(&cmd);
     cmd_push(&cmd, "-o");
@@ -219,6 +228,39 @@ u32 build_composable_ui(int argc, char **argv)
     if (
             copy_dir(DIR_ROOT"fossil/fossil/", DIR_OUT_COMPOSABLE_UI, TRUE) != ERR_SUCCESS ||
             copy_dir(DIR_COMPOSABLE_UI"assets/", DIR_OUT_COMPOSABLE_UI, FALSE) != ERR_SUCCESS)
+        cmd_fail(&cmd);
+
+    build_err = ERR_SUCCESS;
+    return build_err;
+}
+
+u32 build_simple_graph(int argc, char **argv)
+{
+    if (is_dir_exists(DIR_SRC_SIMPLE_GRAPH, TRUE) != ERR_SUCCESS)
+        return build_err;
+
+    make_dir(DIR_OUT_SIMPLE_GRAPH);
+
+    cmd_push(&cmd, COMPILER);
+    cmd_push(&cmd, "-Wall");
+    cmd_push(&cmd, "-Wextra");
+    cmd_push(&cmd, "-Wformat-truncation=0");
+    cmd_push(&cmd, "-Wno-long-long");
+    cmd_push(&cmd, "-ggdb");
+    cmd_push(&cmd, DIR_SRC_SIMPLE_GRAPH"main.c");
+    cmd_push(&cmd, "-std=c89");
+    cmd_push(&cmd, "-Ofast");
+    cmd_push(&cmd, "-L"DIR_ROOT"lib/"FSL_PLATFORM);
+    fsl_engine_libs_link(&cmd);
+    fsl_engine_runtime_path_set(&cmd);
+    cmd_push(&cmd, "-o");
+    cmd_push(&cmd, DIR_OUT_SIMPLE_GRAPH"graph");
+    cmd_ready(&cmd);
+
+    if (exec(&cmd, "build_simple_graph().cmd") != ERR_SUCCESS)
+        cmd_fail(&cmd);
+
+    if (copy_dir(DIR_ROOT"fossil/fossil/", DIR_OUT_SIMPLE_GRAPH, TRUE) != ERR_SUCCESS)
         cmd_fail(&cmd);
 
     build_err = ERR_SUCCESS;

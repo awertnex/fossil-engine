@@ -28,6 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - fix function `fsl_mem_unmap()` for windows.
 - fix function `fsl_file_copy()` for windows.
 - fix function `fsl_dir_copy()` for windows.
+- fix function `fsl_shader_pre_process_includes_internal()` for windows.
 
 #### security
 - the function `fsl_projection_perspective_update()` has gimbal lock.
