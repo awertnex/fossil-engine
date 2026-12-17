@@ -1,4 +1,4 @@
-# Fossil Engine - v0.26.0-dev
+# Fossil Engine - v0.27.0-beta
 
 **a headless game engine written in C89, with minimal dependencies.**
 
@@ -174,7 +174,7 @@ cleanup:
 
 ## Dependencies (already bundled)
 
-- [buildtool](https://github.com/awertnex/buildtool) (v1.9.0): build tool used
+- [buildtool](https://github.com/awertnex/buildtool) (v1.11.0): build tool used
   to build the engine (optional, you can use make instead)
 - [glfw](https://github.com/glfw/glfw) (v3.4): platform-independent windowing
   (headers modified)
