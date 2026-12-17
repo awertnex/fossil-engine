@@ -496,9 +496,9 @@ static void player_world_overflow_update(hhc_player *p)
         p->ch_delta.z += WORLD_DIAMETER_VERTICAL;
     }
 
-    p->ch.x = floorf((f32)p->transform.pos.x / CHUNK_DIAMETER);
-    p->ch.y = floorf((f32)p->transform.pos.y / CHUNK_DIAMETER);
-    p->ch.z = floorf((f32)p->transform.pos.z / CHUNK_DIAMETER);
+    p->ch.x = floor(p->transform.pos.x / CHUNK_DIAMETER);
+    p->ch.y = floor(p->transform.pos.y / CHUNK_DIAMETER);
+    p->ch.z = floor(p->transform.pos.z / CHUNK_DIAMETER);
 }
 
 void player_camera_movement_update(hhc_player *p, v2f64 mouse_delta, b8 use_mouse)

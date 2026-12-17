@@ -14,6 +14,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
    here at engine version `v0.3.3-beta` (2026-01-24), which makes `v0.3.4-beta`
    the first version of the engine as standalone in this repo.
 
+## [0.27.0-beta] - 2026-12-17
+
+#### added
+- add support for windows.
+- add definition `FSL_INFINITY` in module 'math/'.
+
+#### removed
+- remove static assertions, not needed.
+
+#### fixed
+- fix function `fsl_mem_arena_pop()` errors regarding arena freelist.
+- fix function `fsl_mem_remap()` for windows.
+- fix function `fsl_mem_unmap()` for windows.
+- fix function `fsl_file_copy()` for windows.
+- fix function `fsl_dir_copy()` for windows.
+- fix function `fsl_shader_pre_process_includes_internal()` for windows.
+
+#### security
+- the function `fsl_projection_perspective_update()` has gimbal lock.
+- UI elements bake every time you call a modification function on it. (e.g.,
+  calling `fsl_ui_element_position_set()`.)
+- the 'obj' loader possibly has a bug due to hash-table collisions:
+    - sometimes faces disappear when ordered in specific ways in the obj file.
+- the 'obj' loader does not handle concave faces smartly, just loads them as
+  they are.
+- function `fsl_mem_arena_pop()` does not use arena's freelist yet.
+- graph UI elements don't have zoom yet.
+
 ## [0.26.0-beta] - 2026-12-15
 
 #### added
@@ -21,6 +49,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   unix epoch, 1970-01-01 00:00:00 UTC.
 - add function `fsl_request_multisample()`: enable/disable MSAA and set number
   of samples.
+
+#### changed
+- update buildtool version to `v1.11.0`.
 
 #### deprecated
 - deprecate parameter `multisample` in function `fsl_glfw_init()`, use function

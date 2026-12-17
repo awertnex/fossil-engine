@@ -135,12 +135,12 @@ m4f32 fsl_transform_bake(const fsl_transform_v3f64 *transform)
 
     /* ---- transform base -------------------------------------------------- */
 
-    SROL = sinf(transform->rot.x * FSL_DEG2RAD);
-    CROL = sinf(transform->rot.x * FSL_DEG2RAD + FSL_HALF_PI);
-    SPCH = sinf(transform->rot.y * FSL_DEG2RAD);
-    CPCH = sinf(transform->rot.y * FSL_DEG2RAD + FSL_HALF_PI);
-    SYAW = sinf(transform->rot.z * FSL_DEG2RAD);
-    CYAW = sinf(transform->rot.z * FSL_DEG2RAD + FSL_HALF_PI);
+    SROL = fsl_sin_f32(transform->rot.x * FSL_DEG2RAD);
+    CROL = fsl_sin_f32(transform->rot.x * FSL_DEG2RAD + FSL_HALF_PI);
+    SPCH = fsl_sin_f32(transform->rot.y * FSL_DEG2RAD);
+    CPCH = fsl_sin_f32(transform->rot.y * FSL_DEG2RAD + FSL_HALF_PI);
+    SYAW = fsl_sin_f32(transform->rot.z * FSL_DEG2RAD);
+    CYAW = fsl_sin_f32(transform->rot.z * FSL_DEG2RAD + FSL_HALF_PI);
 
     location.a41 = transform->pos.x;
     location.a42 = transform->pos.y;
@@ -171,12 +171,12 @@ m4f32 fsl_transform_bake(const fsl_transform_v3f64 *transform)
 
     /* ---- transform delta ------------------------------------------------- */
 
-    SROL = sinf(transform->rot_delta.x * FSL_DEG2RAD);
-    CROL = sinf(transform->rot_delta.x * FSL_DEG2RAD + FSL_HALF_PI);
-    SPCH = sinf(transform->rot_delta.y * FSL_DEG2RAD);
-    CPCH = sinf(transform->rot_delta.y * FSL_DEG2RAD + FSL_HALF_PI);
-    SYAW = sinf(transform->rot_delta.z * FSL_DEG2RAD);
-    CYAW = sinf(transform->rot_delta.z * FSL_DEG2RAD + FSL_HALF_PI);
+    SROL = fsl_sin_f32(transform->rot_delta.x * FSL_DEG2RAD);
+    CROL = fsl_sin_f32(transform->rot_delta.x * FSL_DEG2RAD + FSL_HALF_PI);
+    SPCH = fsl_sin_f32(transform->rot_delta.y * FSL_DEG2RAD);
+    CPCH = fsl_sin_f32(transform->rot_delta.y * FSL_DEG2RAD + FSL_HALF_PI);
+    SYAW = fsl_sin_f32(transform->rot_delta.z * FSL_DEG2RAD);
+    CYAW = fsl_sin_f32(transform->rot_delta.z * FSL_DEG2RAD + FSL_HALF_PI);
 
     location.a41 = transform->pos_delta.x;
     location.a42 = transform->pos_delta.y;

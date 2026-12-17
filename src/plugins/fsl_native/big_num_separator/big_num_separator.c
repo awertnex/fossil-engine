@@ -48,7 +48,7 @@ str *fsl_big_num_separator_i64(i64 n)
     i64 commas = 0;
 
     memset(dst, 0, 256);
-    len = snprintf(src, 256, "%ld", n);
+    len = snprintf(src, 256, "%"PRIu64, n);
 
     while (n)
     {

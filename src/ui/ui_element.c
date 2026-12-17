@@ -27,6 +27,7 @@
 #include "../engine/engine_assets.h"
 #include "../logger/logger.h"
 #include "../logger/logger_messages_internal.h"
+#include "../math/math.h"
 #include "../memory/memory.h"
 #include "../time/time.h"
 

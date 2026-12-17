@@ -27,6 +27,8 @@ static str str_cflags_debug[][CMD_SIZE] =
     "-Wextra",
     "-Wpedantic",
     "-Wformat-truncation=0",
+    "-Werror=implicit-function-declaration",
+    "-Wno-long-long",
     "-ggdb"
 };
 
@@ -99,7 +101,7 @@ static str str_make_dir[][CMD_SIZE] =
     DIR_DST DIR_DST DIR_DST"logs/",
 
     DIR_DST"lib/",
-    DIR_DST"lib/"PLATFORM
+    DIR_DST"lib/"FSL_PLATFORM
 };
 
 static str str_make_dir_plugins[][CMD_SIZE] =
@@ -171,7 +173,10 @@ int main(int argc, char **argv)
     /* if error, will fail and exit */
     build_init(argc, argv, "build.c", "build"EXE);
 
-    snprintf(str_out, CMD_SIZE, "lib/"PLATFORM"/"FSL_FILE_NAME_LIB".%u.%u.%u",
+#ifdef PLATFORM_WIN
+    snprintf(str_out, CMD_SIZE, "lib/"FSL_PLATFORM"/"FSL_FILE_NAME_LIB);
+#else
+    snprintf(str_out, CMD_SIZE, "lib/"FSL_PLATFORM"/"FSL_FILE_NAME_LIB".%u.%u.%u",
             FSL_ENGINE_VERSION_MAJOR,
             FSL_ENGINE_VERSION_MINOR,
             FSL_ENGINE_VERSION_PATCH);
@@ -179,11 +184,12 @@ int main(int argc, char **argv)
             FSL_ENGINE_VERSION_MAJOR,
             FSL_ENGINE_VERSION_MINOR,
             FSL_ENGINE_VERSION_PATCH);
-    snprintf(str_link_operations[0][1], CMD_SIZE, "lib/"PLATFORM"/"FSL_FILE_NAME_LIB".%u",
+    snprintf(str_link_operations[0][1], CMD_SIZE, "lib/"FSL_PLATFORM"/"FSL_FILE_NAME_LIB".%u",
             FSL_ENGINE_VERSION_MAJOR);
     snprintf(str_link_operations[1][0], CMD_SIZE, FSL_FILE_NAME_LIB".%u",
             FSL_ENGINE_VERSION_MAJOR);
-    snprintf(str_link_operations[1][1], CMD_SIZE, "lib/"PLATFORM"/%s", FSL_FILE_NAME_LIB);
+    snprintf(str_link_operations[1][1], CMD_SIZE, "lib/"FSL_PLATFORM"/%s", FSL_FILE_NAME_LIB);
+#endif /* PLATFORM_WIN */
 
     /* ---- building directories -------------------------------------------- */
 
@@ -243,8 +249,10 @@ int main(int argc, char **argv)
     if (exec(&cmd, "build().cmd") != ERR_SUCCESS)
         cmd_fail(&cmd);
 
+#ifdef PLATFORM_LINUX
     for (i = 0; i < arr_len(str_link_operations); ++i)
         make_symlink(str_link_operations[i][0], str_link_operations[i][1], TRUE);
+#endif /* PLATFORM_LINUX */
 
     if (
             copy_dir(DIR_SRC"common/",      DIR_DST DIR_DEPS DIR_DST, FALSE) != ERR_SUCCESS ||
@@ -256,8 +264,8 @@ int main(int argc, char **argv)
             copy_file("LICENSE",            DIR_DST DIR_DST DIR_DST) != ERR_SUCCESS ||
             copy_file("version.txt",        DIR_DST DIR_DST DIR_DST) != ERR_SUCCESS ||
 
-            copy_dir("lib/"PLATFORM,        DIR_DST "lib/"PLATFORM, TRUE) != ERR_SUCCESS ||
-            copy_dir("lib/"PLATFORM,        DIR_DST DIR_DST, TRUE) != ERR_SUCCESS)
+            copy_dir("lib/"FSL_PLATFORM,        DIR_DST "lib/"FSL_PLATFORM, TRUE) != ERR_SUCCESS ||
+            copy_dir("lib/"FSL_PLATFORM,        DIR_DST DIR_DST, TRUE) != ERR_SUCCESS)
         cmd_fail(&cmd);
 
     for (i = 0; i < arr_len(str_copy_operations); ++i)

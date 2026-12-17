@@ -82,8 +82,8 @@ fsl_collision_info fsl_swept_aabb_get(fsl_bounding_box a, fsl_bounding_box b,
 
     if (displacement.x == 0.0)
     {
-        entry.x = -INFINITY;
-        exit.x = INFINITY;
+        entry.x = -FSL_INFINITY;
+        exit.x = FSL_INFINITY;
     }
     else
     {
@@ -93,8 +93,8 @@ fsl_collision_info fsl_swept_aabb_get(fsl_bounding_box a, fsl_bounding_box b,
 
     if (displacement.y == 0.0)
     {
-        entry.y = -INFINITY;
-        exit.y = INFINITY;
+        entry.y = -FSL_INFINITY;
+        exit.y = FSL_INFINITY;
     }
     else
     {
@@ -104,8 +104,8 @@ fsl_collision_info fsl_swept_aabb_get(fsl_bounding_box a, fsl_bounding_box b,
 
     if (displacement.z == 0.0)
     {
-        entry.z = -INFINITY;
-        exit.z = INFINITY;
+        entry.z = -FSL_INFINITY;
+        exit.z = FSL_INFINITY;
     }
     else
     {

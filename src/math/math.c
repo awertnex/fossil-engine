@@ -36,6 +36,7 @@
 #include "vector.h"
 
 #include <stdio.h>
+
 #include <math.h>
 
 f32 *fsl_rand_tab = NULL;
@@ -149,7 +150,7 @@ f32 fsl_bilerp_f32(f32 a, f32 b, f32 c, f32 d, f32 tx, f32 ty) BILERP_FUNC_IMPL(
 f64 fsl_bilerp_f64(f64 a, f64 b, f64 c, f64 d, f64 tx, f64 ty) BILERP_FUNC_IMPL(f64, 0)
 f32 fsl_trilerp_f32(f32 a, f32 b, f32 c, f32 d, f32 e, f32 f, f32 g, f32 h, f32 tx, f32 ty, f32 tz) TRILERP_FUNC_IMPL(f32, f)
 f64 fsl_trilerp_f64(f64 a, f64 b, f64 c, f64 d, f64 e, f64 f, f64 g, f64 h, f64 tx, f64 ty, f64 tz) TRILERP_FUNC_IMPL(f64, 0)
-f32 fsl_lerp_exp_f32(f32 a, f32 b, f32 k, f32 t) LERP_EXP_FUNC_IMPL(f, expf)
+f32 fsl_lerp_exp_f32(f32 a, f32 b, f32 k, f32 t) LERP_EXP_FUNC_IMPL(f, fsl_exp_f32)
 f64 fsl_lerp_exp_f64(f64 a, f64 b, f64 k, f64 t) LERP_EXP_FUNC_IMPL(0, exp)
 f32 fsl_fade_ease_in_f32(f32 t) FADE_EASE_IN_FUNC_IMPL
 f64 fsl_fade_ease_in_f64(f64 t) FADE_EASE_IN_FUNC_IMPL
@@ -377,27 +378,27 @@ b8 fsl_is_in_bounds_v2f64(v2f64 v, v2f64 min, v2f64 max) IS_IN_BOUNDS_V2_FUNC_IM
 b8 fsl_is_in_bounds_v3f64(v3f64 v, v3f64 min, v3f64 max) IS_IN_BOUNDS_V3_FUNC_IMPL
 b8 fsl_is_in_bounds_v4f64(v4f64 v, v4f64 min, v4f64 max) IS_IN_BOUNDS_V4_FUNC_IMPL
 
-u8 fsl_len_v2u8(v2u8 v) LENGTH_V2_FUNC_IMPL(u8, f32, sqrtf)
-u8 fsl_len_v3u8(v3u8 v) LENGTH_V3_FUNC_IMPL(u8, f32, sqrtf)
-u8 fsl_len_v4u8(v4u8 v) LENGTH_V4_FUNC_IMPL(u8, f32, sqrtf)
-i8 fsl_len_v2i8(v2i8 v) LENGTH_V2_FUNC_IMPL(i8, f32, sqrtf)
-i8 fsl_len_v3i8(v3i8 v) LENGTH_V3_FUNC_IMPL(i8, f32, sqrtf)
-i8 fsl_len_v4i8(v4i8 v) LENGTH_V4_FUNC_IMPL(i8, f32, sqrtf)
-u16 fsl_len_v2u16(v2u16 v) LENGTH_V2_FUNC_IMPL(u16, f32, sqrtf)
-u16 fsl_len_v3u16(v3u16 v) LENGTH_V3_FUNC_IMPL(u16, f32, sqrtf)
-u16 fsl_len_v4u16(v4u16 v) LENGTH_V4_FUNC_IMPL(u16, f32, sqrtf)
-i16 fsl_len_v2i16(v2i16 v) LENGTH_V2_FUNC_IMPL(i16, f32, sqrtf)
-i16 fsl_len_v3i16(v3i16 v) LENGTH_V3_FUNC_IMPL(i16, f32, sqrtf)
-i16 fsl_len_v4i16(v4i16 v) LENGTH_V4_FUNC_IMPL(i16, f32, sqrtf)
-u32 fsl_len_v2u32(v2u32 v) LENGTH_V2_FUNC_IMPL(u32, f32, sqrtf)
-u32 fsl_len_v3u32(v3u32 v) LENGTH_V3_FUNC_IMPL(u32, f32, sqrtf)
-u32 fsl_len_v4u32(v4u32 v) LENGTH_V4_FUNC_IMPL(u32, f32, sqrtf)
-i32 fsl_len_v2i32(v2i32 v) LENGTH_V2_FUNC_IMPL(i32, f32, sqrtf)
-i32 fsl_len_v3i32(v3i32 v) LENGTH_V3_FUNC_IMPL(i32, f32, sqrtf)
-i32 fsl_len_v4i32(v4i32 v) LENGTH_V4_FUNC_IMPL(i32, f32, sqrtf)
-f32 fsl_len_v2f32(v2f32 v) LENGTH_FLOAT_V2_FUNC_IMPL(sqrtf)
-f32 fsl_len_v3f32(v3f32 v) LENGTH_FLOAT_V3_FUNC_IMPL(sqrtf)
-f32 fsl_len_v4f32(v4f32 v) LENGTH_FLOAT_V4_FUNC_IMPL(sqrtf)
+u8 fsl_len_v2u8(v2u8 v) LENGTH_V2_FUNC_IMPL(u8, f32, fsl_sqrt_f32)
+u8 fsl_len_v3u8(v3u8 v) LENGTH_V3_FUNC_IMPL(u8, f32, fsl_sqrt_f32)
+u8 fsl_len_v4u8(v4u8 v) LENGTH_V4_FUNC_IMPL(u8, f32, fsl_sqrt_f32)
+i8 fsl_len_v2i8(v2i8 v) LENGTH_V2_FUNC_IMPL(i8, f32, fsl_sqrt_f32)
+i8 fsl_len_v3i8(v3i8 v) LENGTH_V3_FUNC_IMPL(i8, f32, fsl_sqrt_f32)
+i8 fsl_len_v4i8(v4i8 v) LENGTH_V4_FUNC_IMPL(i8, f32, fsl_sqrt_f32)
+u16 fsl_len_v2u16(v2u16 v) LENGTH_V2_FUNC_IMPL(u16, f32, fsl_sqrt_f32)
+u16 fsl_len_v3u16(v3u16 v) LENGTH_V3_FUNC_IMPL(u16, f32, fsl_sqrt_f32)
+u16 fsl_len_v4u16(v4u16 v) LENGTH_V4_FUNC_IMPL(u16, f32, fsl_sqrt_f32)
+i16 fsl_len_v2i16(v2i16 v) LENGTH_V2_FUNC_IMPL(i16, f32, fsl_sqrt_f32)
+i16 fsl_len_v3i16(v3i16 v) LENGTH_V3_FUNC_IMPL(i16, f32, fsl_sqrt_f32)
+i16 fsl_len_v4i16(v4i16 v) LENGTH_V4_FUNC_IMPL(i16, f32, fsl_sqrt_f32)
+u32 fsl_len_v2u32(v2u32 v) LENGTH_V2_FUNC_IMPL(u32, f32, fsl_sqrt_f32)
+u32 fsl_len_v3u32(v3u32 v) LENGTH_V3_FUNC_IMPL(u32, f32, fsl_sqrt_f32)
+u32 fsl_len_v4u32(v4u32 v) LENGTH_V4_FUNC_IMPL(u32, f32, fsl_sqrt_f32)
+i32 fsl_len_v2i32(v2i32 v) LENGTH_V2_FUNC_IMPL(i32, f32, fsl_sqrt_f32)
+i32 fsl_len_v3i32(v3i32 v) LENGTH_V3_FUNC_IMPL(i32, f32, fsl_sqrt_f32)
+i32 fsl_len_v4i32(v4i32 v) LENGTH_V4_FUNC_IMPL(i32, f32, fsl_sqrt_f32)
+f32 fsl_len_v2f32(v2f32 v) LENGTH_FLOAT_V2_FUNC_IMPL(fsl_sqrt_f32)
+f32 fsl_len_v3f32(v3f32 v) LENGTH_FLOAT_V3_FUNC_IMPL(fsl_sqrt_f32)
+f32 fsl_len_v4f32(v4f32 v) LENGTH_FLOAT_V4_FUNC_IMPL(fsl_sqrt_f32)
 u64 fsl_len_v2u64(v2u64 v) LENGTH_V2_FUNC_IMPL(u64, f64, sqrt)
 u64 fsl_len_v3u64(v3u64 v) LENGTH_V3_FUNC_IMPL(u64, f64, sqrt)
 u64 fsl_len_v4u64(v4u64 v) LENGTH_V4_FUNC_IMPL(u64, f64, sqrt)
@@ -439,27 +440,27 @@ f64 fsl_len_squared_v2f64(v2f64 v) LENGTH_SQUARED_V2_FUNC_IMPL
 f64 fsl_len_squared_v3f64(v3f64 v) LENGTH_SQUARED_V3_FUNC_IMPL
 f64 fsl_len_squared_v4f64(v4f64 v) LENGTH_SQUARED_V4_FUNC_IMPL
 
-u8 fsl_distance_v2u8(v2u8 a, v2u8 b) DISTANCE_V2_FUNC_IMPL(u8, f32, sqrtf)
-u8 fsl_distance_v3u8(v3u8 a, v3u8 b) DISTANCE_V3_FUNC_IMPL(u8, f32, sqrtf)
-u8 fsl_distance_v4u8(v4u8 a, v4u8 b) DISTANCE_V4_FUNC_IMPL(u8, f32, sqrtf)
-i8 fsl_distance_v2i8(v2i8 a, v2i8 b) DISTANCE_V2_FUNC_IMPL(i8, f32, sqrtf)
-i8 fsl_distance_v3i8(v3i8 a, v3i8 b) DISTANCE_V3_FUNC_IMPL(i8, f32, sqrtf)
-i8 fsl_distance_v4i8(v4i8 a, v4i8 b) DISTANCE_V4_FUNC_IMPL(i8, f32, sqrtf)
-u16 fsl_distance_v2u16(v2u16 a, v2u16 b) DISTANCE_V2_FUNC_IMPL(u16, f32, sqrtf)
-u16 fsl_distance_v3u16(v3u16 a, v3u16 b) DISTANCE_V3_FUNC_IMPL(u16, f32, sqrtf)
-u16 fsl_distance_v4u16(v4u16 a, v4u16 b) DISTANCE_V4_FUNC_IMPL(u16, f32, sqrtf)
-i16 fsl_distance_v2i16(v2i16 a, v2i16 b) DISTANCE_V2_FUNC_IMPL(i16, f32, sqrtf)
-i16 fsl_distance_v3i16(v3i16 a, v3i16 b) DISTANCE_V3_FUNC_IMPL(i16, f32, sqrtf)
-i16 fsl_distance_v4i16(v4i16 a, v4i16 b) DISTANCE_V4_FUNC_IMPL(i16, f32, sqrtf)
-u32 fsl_distance_v2u32(v2u32 a, v2u32 b) DISTANCE_V2_FUNC_IMPL(u32, f32, sqrtf)
-u32 fsl_distance_v3u32(v3u32 a, v3u32 b) DISTANCE_V3_FUNC_IMPL(u32, f32, sqrtf)
-u32 fsl_distance_v4u32(v4u32 a, v4u32 b) DISTANCE_V4_FUNC_IMPL(u32, f32, sqrtf)
-i32 fsl_distance_v2i32(v2i32 a, v2i32 b) DISTANCE_V2_FUNC_IMPL(i32, f32, sqrtf)
-i32 fsl_distance_v3i32(v3i32 a, v3i32 b) DISTANCE_V3_FUNC_IMPL(i32, f32, sqrtf)
-i32 fsl_distance_v4i32(v4i32 a, v4i32 b) DISTANCE_V4_FUNC_IMPL(i32, f32, sqrtf)
-f32 fsl_distance_v2f32(v2f32 a, v2f32 b) DISTANCE_FLOAT_V2_FUNC_IMPL(sqrtf)
-f32 fsl_distance_v3f32(v3f32 a, v3f32 b) DISTANCE_FLOAT_V3_FUNC_IMPL(sqrtf)
-f32 fsl_distance_v4f32(v4f32 a, v4f32 b) DISTANCE_FLOAT_V4_FUNC_IMPL(sqrtf)
+u8 fsl_distance_v2u8(v2u8 a, v2u8 b) DISTANCE_V2_FUNC_IMPL(u8, f32, fsl_sqrt_f32)
+u8 fsl_distance_v3u8(v3u8 a, v3u8 b) DISTANCE_V3_FUNC_IMPL(u8, f32, fsl_sqrt_f32)
+u8 fsl_distance_v4u8(v4u8 a, v4u8 b) DISTANCE_V4_FUNC_IMPL(u8, f32, fsl_sqrt_f32)
+i8 fsl_distance_v2i8(v2i8 a, v2i8 b) DISTANCE_V2_FUNC_IMPL(i8, f32, fsl_sqrt_f32)
+i8 fsl_distance_v3i8(v3i8 a, v3i8 b) DISTANCE_V3_FUNC_IMPL(i8, f32, fsl_sqrt_f32)
+i8 fsl_distance_v4i8(v4i8 a, v4i8 b) DISTANCE_V4_FUNC_IMPL(i8, f32, fsl_sqrt_f32)
+u16 fsl_distance_v2u16(v2u16 a, v2u16 b) DISTANCE_V2_FUNC_IMPL(u16, f32, fsl_sqrt_f32)
+u16 fsl_distance_v3u16(v3u16 a, v3u16 b) DISTANCE_V3_FUNC_IMPL(u16, f32, fsl_sqrt_f32)
+u16 fsl_distance_v4u16(v4u16 a, v4u16 b) DISTANCE_V4_FUNC_IMPL(u16, f32, fsl_sqrt_f32)
+i16 fsl_distance_v2i16(v2i16 a, v2i16 b) DISTANCE_V2_FUNC_IMPL(i16, f32, fsl_sqrt_f32)
+i16 fsl_distance_v3i16(v3i16 a, v3i16 b) DISTANCE_V3_FUNC_IMPL(i16, f32, fsl_sqrt_f32)
+i16 fsl_distance_v4i16(v4i16 a, v4i16 b) DISTANCE_V4_FUNC_IMPL(i16, f32, fsl_sqrt_f32)
+u32 fsl_distance_v2u32(v2u32 a, v2u32 b) DISTANCE_V2_FUNC_IMPL(u32, f32, fsl_sqrt_f32)
+u32 fsl_distance_v3u32(v3u32 a, v3u32 b) DISTANCE_V3_FUNC_IMPL(u32, f32, fsl_sqrt_f32)
+u32 fsl_distance_v4u32(v4u32 a, v4u32 b) DISTANCE_V4_FUNC_IMPL(u32, f32, fsl_sqrt_f32)
+i32 fsl_distance_v2i32(v2i32 a, v2i32 b) DISTANCE_V2_FUNC_IMPL(i32, f32, fsl_sqrt_f32)
+i32 fsl_distance_v3i32(v3i32 a, v3i32 b) DISTANCE_V3_FUNC_IMPL(i32, f32, fsl_sqrt_f32)
+i32 fsl_distance_v4i32(v4i32 a, v4i32 b) DISTANCE_V4_FUNC_IMPL(i32, f32, fsl_sqrt_f32)
+f32 fsl_distance_v2f32(v2f32 a, v2f32 b) DISTANCE_FLOAT_V2_FUNC_IMPL(fsl_sqrt_f32)
+f32 fsl_distance_v3f32(v3f32 a, v3f32 b) DISTANCE_FLOAT_V3_FUNC_IMPL(fsl_sqrt_f32)
+f32 fsl_distance_v4f32(v4f32 a, v4f32 b) DISTANCE_FLOAT_V4_FUNC_IMPL(fsl_sqrt_f32)
 u64 fsl_distance_v2u64(v2u64 a, v2u64 b) DISTANCE_V2_FUNC_IMPL(u64, f64, sqrt)
 u64 fsl_distance_v3u64(v3u64 a, v3u64 b) DISTANCE_V3_FUNC_IMPL(u64, f64, sqrt)
 u64 fsl_distance_v4u64(v4u64 a, v4u64 b) DISTANCE_V4_FUNC_IMPL(u64, f64, sqrt)
@@ -501,9 +502,9 @@ f64 fsl_distance_squared_v2f64(v2f64 a, v2f64 b) DISTANCE_SQUARED_V2_FUNC_IMPL
 f64 fsl_distance_squared_v3f64(v3f64 a, v3f64 b) DISTANCE_SQUARED_V3_FUNC_IMPL
 f64 fsl_distance_squared_v4f64(v4f64 a, v4f64 b) DISTANCE_SQUARED_V4_FUNC_IMPL
 
-v2f32 fsl_normalize_v2f32(v2f32 v) NORMALIZE_V2_FUNC_IMPL(f32, sqrtf, fsl_len_squared_v2f32, f)
-v3f32 fsl_normalize_v3f32(v3f32 v) NORMALIZE_V3_FUNC_IMPL(f32, sqrtf, fsl_len_squared_v3f32, f)
-v4f32 fsl_normalize_v4f32(v4f32 v) NORMALIZE_V4_FUNC_IMPL(f32, sqrtf, fsl_len_squared_v4f32, f)
+v2f32 fsl_normalize_v2f32(v2f32 v) NORMALIZE_V2_FUNC_IMPL(f32, fsl_sqrt_f32, fsl_len_squared_v2f32, f)
+v3f32 fsl_normalize_v3f32(v3f32 v) NORMALIZE_V3_FUNC_IMPL(f32, fsl_sqrt_f32, fsl_len_squared_v3f32, f)
+v4f32 fsl_normalize_v4f32(v4f32 v) NORMALIZE_V4_FUNC_IMPL(f32, fsl_sqrt_f32, fsl_len_squared_v4f32, f)
 v2f64 fsl_normalize_v2f64(v2f64 v) NORMALIZE_V2_FUNC_IMPL(f64, sqrt, fsl_len_squared_v2f64, 0)
 v3f64 fsl_normalize_v3f64(v3f64 v) NORMALIZE_V3_FUNC_IMPL(f64, sqrt, fsl_len_squared_v3f64, 0)
 v4f64 fsl_normalize_v4f64(v4f64 v) NORMALIZE_V4_FUNC_IMPL(f64, sqrt, fsl_len_squared_v4f64, 0)
@@ -572,9 +573,9 @@ angle_f32 fsl_angle_f32(f32 n)
 {
     angle_f32 angle = {0};
     angle.angle = n;
-    angle.sin = sinf(n);
-    angle.cos = sinf(n + FSL_HALF_PI);
-    angle.tan = tanf(n);
+    angle.sin = fsl_sin_f32(n);
+    angle.cos = fsl_sin_f32(n + FSL_HALF_PI);
+    angle.tan = fsl_tan_f32(n);
     return angle;
 }
 

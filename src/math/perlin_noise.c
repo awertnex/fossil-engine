@@ -83,7 +83,7 @@ f32 fsl_gradient_3d(f32 vx, f32 vy, f32 vz, i32 x, i32 y, i32 z, u64 seed)
 f32 fsl_perlin_noise_1d(f32 x, f32 amplitude, f32 frequency, u64 seed)
 {
     f32 v = x * frequency;
-    i32 a = (i32)floorf(v);
+    i32 a = (i32)fsl_floor_f32(v);
     i32 b = a + 1;
     f32 d = v - (f32)a;
     f32 g0 = fsl_gradient_1d(v, a, seed);
@@ -96,8 +96,8 @@ f32 fsl_perlin_noise_2d(f32 x, f32 y, f32 amplitude, f32 frequency, u64 seed)
 {
     f32 vx = x * frequency;
     f32 vy = y * frequency;
-    i32 ax = (i32)floorf(vx);
-    i32 ay = (i32)floorf(vy);
+    i32 ax = (i32)fsl_floor_f32(vx);
+    i32 ay = (i32)fsl_floor_f32(vy);
     i32 bx = ax + 1;
     i32 by = ay + 1;
     f32 dx = vx - (f32)ax;
@@ -127,9 +127,9 @@ f32 fsl_perlin_noise_3d(f32 x, f32 y, f32 z, f32 amplitude, f32 frequency, u64 s
     f32 vx = x * frequency;
     f32 vy = y * frequency;
     f32 vz = z * frequency;
-    i32 ax = (i32)floorf(vx);
-    i32 ay = (i32)floorf(vy);
-    i32 az = (i32)floorf(vz);
+    i32 ax = (i32)fsl_floor_f32(vx);
+    i32 ay = (i32)fsl_floor_f32(vy);
+    i32 az = (i32)fsl_floor_f32(vz);
     i32 bx = ax + 1;
     i32 by = ay + 1;
     i32 bz = az + 1;
