@@ -686,9 +686,9 @@ u32 chunk_sphere_radius_get_internal(u32 radius)
 
 hhc_chunk *chunk_resolved_get(u32 index, i32 x, i32 y, i32 z)
 {
-    x = (i32)fsl_floor_f32(x / CHUNK_DIAMETER);
-    y = (i32)fsl_floor_f32(y / CHUNK_DIAMETER);
-    z = (i32)fsl_floor_f32(z / CHUNK_DIAMETER);
+    x = (i32)fsl_floor_f32((f64)x / CHUNK_DIAMETER);
+    y = (i32)fsl_floor_f32((f64)y / CHUNK_DIAMETER);
+    z = (i32)fsl_floor_f32((f64)z / CHUNK_DIAMETER);
     return chunk_tab.p[index + x +
         y * settings.chunk_buf_diameter +
         z * settings.chunk_buf_layer];
