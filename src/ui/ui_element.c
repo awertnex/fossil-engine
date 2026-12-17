@@ -164,7 +164,7 @@ b8 ui_element_is_valid_internal(fsl_ui_element *element)
     {
         LOGERROR(FSL_ERR_TYPE_MISMATCH,
                 FSL_FLAG_LOG_NO_VERBOSE,
-                "UI Element Not Initialized\n");
+                "UI Element Not Initialized");
         return FALSE;
     }
 
@@ -174,7 +174,7 @@ b8 ui_element_is_valid_internal(fsl_ui_element *element)
     {
         LOGERROR(FSL_ERR_TYPE_MISMATCH,
                 FSL_FLAG_LOG_NO_VERBOSE,
-                "UI Element Type Invalid\n");
+                "UI Element Type Invalid");
         return FALSE;
     }
 
@@ -195,7 +195,7 @@ b8 ui_element_init_is_valid_internal(fsl_ui_element *element, fsl_ui_element_typ
     {
         LOGERROR(FSL_ERR_TYPE_MISMATCH,
                 FSL_FLAG_LOG_NO_VERBOSE,
-                "UI Element Not Initialized\n");
+                "UI Element Not Initialized");
         return FALSE;
     }
 
@@ -205,7 +205,7 @@ b8 ui_element_init_is_valid_internal(fsl_ui_element *element, fsl_ui_element_typ
     {
         LOGERROR(FSL_ERR_TYPE_MISMATCH,
                 FSL_FLAG_LOG_NO_VERBOSE,
-                "UI Element Type Invalid\n");
+                "UI Element Type Invalid");
         return FALSE;
     }
 

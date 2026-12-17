@@ -59,7 +59,7 @@ void move(fsl_ui_event event, void *data)
     fsl_ui_element_position_set(event.caller, i, 0, 0, 0, 0, 0);
     ++i;
 
-    LOGSUCCESS(0, fsl_logger_stringf("HOVER: %d\n", i));
+    LOGSUCCESS(0, fsl_logger_stringf("HOVER: %d", i));
 }
 
 void reset(fsl_ui_event event, void *data)

@@ -443,9 +443,9 @@ u64 fsl_rle(void *data, fsl_size size, fsl_cap len)
 u64 fsl_hash_djb2_u64(void *data, fsl_cap len)
 {
     u8* d = (u8*)data;
-    u64 i = 0;
+    u8* end = d + len;
     u64 h = 5381;
-    for (; (len && i < len) || *d; ++i, ++d)
+    for (; d < end || *d; ++d)
         h = ((h << 5) + h) + *d;
     return h;
 }
@@ -453,10 +453,10 @@ u64 fsl_hash_djb2_u64(void *data, fsl_cap len)
 u64 fsl_hash_fnv1a_u64(void *data, fsl_cap len)
 {
     u8 *d = (u8*)data;
-    u64 i = 0;
+    u8 *end = d + len;
     u64 h = 2166136261;
-    for (i = 0; (len && i < len) || *d; ++i, ++d)
-        h = (h ^ *d) * 16777619;
+    for (; d < end; ++d)
+        h = (h ^ *d) * 1099511628211;
     return h;
 }
 

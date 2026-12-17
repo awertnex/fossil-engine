@@ -37,6 +37,9 @@
 #include "common/session.h"
 #include "common/types.h"
 
+#include "debug/debug_assert.h"
+#include "debug/debug_static_assert.h"
+
 #include "assets/asset_types.h"
 #include "assets/assets.h"
 #include "assets/mesh/mesh.h"

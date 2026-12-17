@@ -179,5 +179,5 @@ void super_debugger_button_click_func_cycle_chunk_renderer(fsl_ui_event event, v
     core.debug.chunk_draw_version = (core.debug.chunk_draw_version + 1) % 3;
 
     LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
-            fsl_logger_stringf("Chunk Renderer Version Set to: %u\n", core.debug.chunk_draw_version));
+            fsl_logger_stringf("Chunk Renderer Version Set to: %u", core.debug.chunk_draw_version));
 }

@@ -62,6 +62,7 @@ package: link
 	@mkdir -p \
 		fossil/deps/fossil/assets/mesh/ \
 		fossil/deps/fossil/common/ \
+		fossil/deps/fossil/debug/ \
 		fossil/deps/fossil/engine/ \
 		fossil/deps/fossil/file_io/ \
 		fossil/deps/fossil/input/ \
@@ -86,6 +87,7 @@ package: link
 	@cp -pr $(FSL_DIR_OUT)/*						fossil/$(FSL_DIR_OUT)/
 	@cp -pr $(FSL_DIR_OUT)/*						fossil/fossil/
 	@cp -pr $(DIR_SRC)/common/						fossil/deps/fossil/
+	@cp -pr $(DIR_SRC)/debug/						fossil/deps/fossil/
 	@cp -pr $(DIR_SRC)/external/buildtool/			fossil/deps/fossil/external/
 	@cp -p	$(DIR_SRC)/external/glfw3.h				fossil/deps/fossil/external/
 	@cp -p	$(DIR_SRC)/external/glad/gl.h			fossil/deps/fossil/external/glad/
@@ -99,7 +101,8 @@ package: link
 	@cp -p	$(DIR_SRC)/input/input.h				fossil/deps/fossil/input/
 	@cp -p	$(DIR_SRC)/input/input_key_codes.h		fossil/deps/fossil/input/
 	@cp -p	$(DIR_SRC)/logger/logger.h				fossil/deps/fossil/logger/
-	@cp -p	$(DIR_SRC)/math/math.h \
+	@cp -p \
+		$(DIR_SRC)/math/math.h \
 		$(DIR_SRC)/math/matrix.h \
 		$(DIR_SRC)/math/noise.h \
 		$(DIR_SRC)/math/trigonometry.h \
@@ -115,7 +118,8 @@ package: link
 	@cp -p	$(DIR_SRC)/shaders/shaders.h			fossil/deps/fossil/shaders/
 	@cp -p	$(DIR_SRC)/string/string.h				fossil/deps/fossil/string/
 	@cp -p	$(DIR_SRC)/time/time.h					fossil/deps/fossil/time/
-	@cp -p	$(DIR_SRC)/ui/ui.h \
+	@cp -p \
+		$(DIR_SRC)/ui/ui.h \
 		$(DIR_SRC)/ui/ui_config.h \
 		$(DIR_SRC)/ui/ui_element.h \
 		$(DIR_SRC)/ui/ui_event.h \

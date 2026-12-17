@@ -772,7 +772,7 @@ void gui_request_menu_open(hhc_menu_id menu_index)
     {
         LOGERROR(FSL_ERR_OUT_OF_BOUNDS,
                 0,
-                fsl_logger_stringf("Failed to Send 'Menu Open' Request for Menu '%u', Index Out of Bounds\n", menu_index));
+                fsl_logger_stringf("Failed to Send 'Menu Open' Request for Menu '%u', Index Out of Bounds", menu_index));
         return;
     }
 

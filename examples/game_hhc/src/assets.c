@@ -422,7 +422,7 @@ u32 g_buffer_init(hhc_g_buffer *buf, i32 size_x, i32 size_y)
     {
         LOGFATAL(FSL_ERR_FBO_REALLOC_FAIL,
                 FSL_FLAG_LOG_NO_VERBOSE,
-                fsl_logger_stringf("Failed to Initialize G-Buffer[%u], Status[%u]\n", buf->fbo, status));
+                fsl_logger_stringf("Failed to Initialize G-Buffer[%u], Status[%u]", buf->fbo, status));
         goto cleanup;
     }
 
@@ -507,7 +507,7 @@ u32 block_texture_init(u32 index, const fsl_name *name, const fsl_name_id *name_
     {
         LOGERROR(FSL_ERR_POINTER_NULL,
                 FSL_FLAG_LOG_NO_VERBOSE,
-                fsl_logger_stringf("Failed to Initialize Texture [%u], `name_id` `NULL`\n", index));
+                fsl_logger_stringf("Failed to Initialize Texture [%u], `name_id` `NULL`", index));
         goto cleanup;
     }
 

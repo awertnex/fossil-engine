@@ -75,7 +75,7 @@ u32 world_dir_init(const str *world_name)
     {
         LOGERROR(HHC_ERR_WORLD_CREATION_FAIL,
                 FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
-                fsl_logger_stringf("Failed to Create World '%s', Root Directory Not Found\n", world_name));
+                fsl_logger_stringf("Failed to Create World '%s', Root Directory Not Found", world_name));
         return *GAME_ERR;
     }
 
@@ -83,7 +83,7 @@ u32 world_dir_init(const str *world_name)
     {
         LOGERROR(HHC_ERR_WORLD_CREATION_FAIL,
                 FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
-                fsl_logger_stringf("Failed to Create World '%s', World Directory Not Found\n", world_name));
+                fsl_logger_stringf("Failed to Create World '%s', World Directory Not Found", world_name));
         return *GAME_ERR;
     }
 
@@ -102,7 +102,7 @@ u32 world_dir_init(const str *world_name)
     snprintf(world.path, FSL_PATH_CAP, "%s", string);
 
     LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
-            fsl_logger_stringf("Creating World Directories '%s'..\n", world.path));
+            fsl_logger_stringf("Creating World Directories '%s'..", world.path));
 
     for (i = 0; i < DIR_WORLD_COUNT; ++i)
     {
@@ -113,7 +113,7 @@ u32 world_dir_init(const str *world_name)
     }
 
     LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
-            fsl_logger_stringf("World Created '%s'\n", world_name));
+            fsl_logger_stringf("World Created '%s'", world_name));
 
     *GAME_ERR = FSL_ERR_SUCCESS;
     return *GAME_ERR;
@@ -137,7 +137,7 @@ u32 world_load(world_info *world, const str *world_name, u64 seed)
     {
         LOGERROR(HHC_ERR_WORLD_CREATION_FAIL,
                 FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
-                fsl_logger_stringf("Failed to Load World '%s', Root Directory Not Found\n", world_name));
+                fsl_logger_stringf("Failed to Load World '%s', Root Directory Not Found", world_name));
         return *GAME_ERR;
     }
 
@@ -145,7 +145,7 @@ u32 world_load(world_info *world, const str *world_name, u64 seed)
     {
         LOGERROR(HHC_ERR_WORLD_CREATION_FAIL,
                 FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
-                fsl_logger_stringf("Failed to Load World '%s', Directory '"GAME_DIR_NAME_WORLDS"' Not Found\n", world_name));
+                fsl_logger_stringf("Failed to Load World '%s', Directory '"GAME_DIR_NAME_WORLDS"' Not Found", world_name));
         return *GAME_ERR;
     }
 
@@ -154,7 +154,7 @@ u32 world_load(world_info *world, const str *world_name, u64 seed)
     {
         LOGERROR(HHC_ERR_WORLD_CREATION_FAIL,
                 FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
-                fsl_logger_stringf("Failed to Load World '%s', World Not Found\n", world_name));
+                fsl_logger_stringf("Failed to Load World '%s', World Not Found", world_name));
         return *GAME_ERR;
     }
 
@@ -205,7 +205,7 @@ u32 world_load(world_info *world, const str *world_name, u64 seed)
     /* ---- other stuff ----------------------------------------------------- */
 
     LOGINFO(FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
-            fsl_logger_stringf("World Loaded '%s'\n", world_name));
+            fsl_logger_stringf("World Loaded '%s'", world_name));
 
     *GAME_ERR = FSL_ERR_SUCCESS;
     return *GAME_ERR;

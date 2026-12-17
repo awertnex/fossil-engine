@@ -81,6 +81,7 @@ static str str_make_dir[][CMD_SIZE] =
     DIR_DST DIR_DEPS DIR_DST"assets/",
     DIR_DST DIR_DEPS DIR_DST"assets/mesh/",
     DIR_DST DIR_DEPS DIR_DST"common/",
+    DIR_DST DIR_DEPS DIR_DST"debug/",
     DIR_DST DIR_DEPS DIR_DST"engine/",
     DIR_DST DIR_DEPS DIR_DST"file_io/",
     DIR_DST DIR_DEPS DIR_DST"input/",
@@ -123,6 +124,7 @@ static str *str_copy_operations[][48] =
     {DIR_SRC"assets/asset_types.h",         DIR_DST DIR_DEPS DIR_DST"assets/"},
     {DIR_SRC"assets/assets.h",              DIR_DST DIR_DEPS DIR_DST"assets/"},
     {DIR_SRC"assets/mesh/mesh.h",           DIR_DST DIR_DEPS DIR_DST"assets/mesh/"},
+    {DIR_SRC"debug/debug_assert.h",         DIR_DST DIR_DEPS DIR_DST"debug/"},
     {DIR_SRC"engine/engine.h",              DIR_DST DIR_DEPS DIR_DST"engine/"},
     {DIR_SRC"engine/engine_assets.h",       DIR_DST DIR_DEPS DIR_DST"engine/"},
     {DIR_SRC"file_io/file_io.h",            DIR_DST DIR_DEPS DIR_DST"file_io/"},
@@ -218,6 +220,10 @@ int main(int argc, char **argv)
     {
         LOGINFO(FALSE, "Building Fossil Engine For Release..\n");
         cmd_push(&cmd, "-DFOSSIL_RELEASE_BUILD");
+        cmd_push(&cmd, "-DFSL_DEBUG_DISABLE_ASSERTIONS");
+        cmd_push(&cmd, "-DFSL_DEBUG_DISABLE_DEBUG_STATIC_ASSERTIONS");
+        cmd_push(&cmd, "-DFSL_DEBUG_DISABLE_DEBUG_LOGS");
+        cmd_push(&cmd, "-DFSL_DEBUG_DISABLE_TRACE_LOGS");
     }
     else
     {

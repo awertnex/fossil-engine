@@ -391,7 +391,7 @@ static u32 chunks_max_init_internal(void)
         return *GAME_ERR;
 
     LOGSUCCESS(FSL_FLAG_LOG_NO_VERBOSE,
-            fsl_logger_stringf("`chunks_max` Look-up '%s' Exported\n", path));
+            fsl_logger_stringf("`chunks_max` Look-up '%s' Exported", path));
 
     *GAME_ERR = FSL_ERR_SUCCESS;
     return *GAME_ERR;
@@ -515,13 +515,13 @@ static u32 chunk_order_build_internal(void)
     if (fsl_file_write(path, chunk_count * sizeof(v3i8), data_buf, TRUE, FALSE) != FSL_ERR_SUCCESS)
         goto cleanup;
     LOGSUCCESS(FSL_FLAG_LOG_NO_VERBOSE,
-            fsl_logger_stringf("`chunk_order` Look-up '%s' Exported\n", path));
+            fsl_logger_stringf("`chunk_order` Look-up '%s' Exported", path));
 
     snprintf(path, FSL_PATH_CAP, "%s%s", GAME_DIR_NAME_LOOKUPS, GAME_FILE_NAME_LOOKUP_CHUNK_BUCKET);
     if (fsl_file_write(path, buckets_max * sizeof(hhc_chunk_bucket_format), bucket_buf, TRUE, FALSE) != FSL_ERR_SUCCESS)
         goto cleanup;
     LOGSUCCESS(FSL_FLAG_LOG_NO_VERBOSE,
-            fsl_logger_stringf("`chunk_sched` Look-up '%s' Exported\n", path));
+            fsl_logger_stringf("`chunk_sched` Look-up '%s' Exported", path));
 
     fsl_mem_unmap((void*)&bucket_buf, buckets_max * sizeof(hhc_chunk_bucket_format),
             "chunk_order_build_internal().bucket_buf");

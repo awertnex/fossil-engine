@@ -105,6 +105,7 @@
 #define FSL_ERR_TYPE_MISMATCH               4162
 #define FSL_ERR_NOT_INITIALIZED             4163
 #define FSL_ERR_FILE_COPY_FAIL              4164
+#define FSL_ERR_ASSERT_FAIL                 4165
 
 /**
  *  @brief global variable for engine-specific error codes.
