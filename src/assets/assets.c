@@ -796,7 +796,7 @@ void fsl_projection_perspective_update(fsl_camera camera, fsl_projection *projec
     *projection = noprojection;
 
     ratio = camera.ratio;
-    fovy = 1.0f / tanf((camera.fovy_smooth / 2.0f) * FSL_DEG2RAD);
+    fovy = 1.0f / fsl_tan_f32((camera.fovy_smooth / 2.0f) * FSL_DEG2RAD);
     far = camera.far;
     near = camera.near;
     clip = -(far + near) / (far - near);

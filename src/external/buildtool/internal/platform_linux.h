@@ -71,7 +71,7 @@ u32 copy_file_internal(const str *src, const str *dst)
     if ((out_file = fopen(dst, "wb")) == NULL)
     {
         LOGERROR(ERR_FILE_OPEN_FAIL, FALSE,
-                logger_stringf("Failed to Copy File '%s' -> '%s'\n", src, dst));
+                logger_stringf("Failed to Copy File '%s' -> '%s', `fopen()` Failed\n", src, dst));
         return build_err;
     }
 
@@ -183,7 +183,9 @@ u32 get_path_bin_root_internal(str *path)
 u32 exec(bt_buf *cmd, str *cmd_name)
 {
     pid_t pid = fork();
-    int status, exit_code = 0, sig;
+    int status = 0;
+    int exit_code = 0;
+    int sig = 0;
 
     if (pid < 0)
     {
@@ -193,7 +195,7 @@ u32 exec(bt_buf *cmd, str *cmd_name)
     }
     else if (pid == 0)
     {
-        execvp((const str*)cmd->i[0], (str *const *)cmd->i);
+        execvp((const str*)cmd->i[0], (const str *const *)cmd->i);
         LOGERROR(ERR_EXEC_FAIL, TRUE,
                 logger_stringf("Failed '%s'\n", cmd_name));
         return build_err;

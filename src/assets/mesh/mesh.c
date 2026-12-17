@@ -277,12 +277,12 @@ void fsl_mesh_draw(const fsl_mesh *mesh, const fsl_camera *camera,
     m4f32 rotation_yaw = {0};
     m4f32 scale = {0};
 
-    SROL = sinf(roll * FSL_DEG2RAD);
-    CROL = cosf(roll * FSL_DEG2RAD);
-    SPCH = sinf(pitch * FSL_DEG2RAD);
-    CPCH = cosf(pitch * FSL_DEG2RAD);
-    SYAW = sinf(yaw * FSL_DEG2RAD);
-    CYAW = cosf(yaw * FSL_DEG2RAD);
+    SROL = fsl_sin_f32(roll * FSL_DEG2RAD);
+    CROL = fsl_cos_f32(roll * FSL_DEG2RAD);
+    SPCH = fsl_sin_f32(pitch * FSL_DEG2RAD);
+    CPCH = fsl_cos_f32(pitch * FSL_DEG2RAD);
+    SYAW = fsl_sin_f32(yaw * FSL_DEG2RAD);
+    CYAW = fsl_cos_f32(yaw * FSL_DEG2RAD);
 
     location.a11 = 1.0f;
     location.a22 = 1.0f;

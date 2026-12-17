@@ -158,11 +158,16 @@
 #define BUILDTOOL_VERSION_DEV       "-dev"
 
 #define BUILDTOOL_VERSION_MAJOR 1
-#define BUILDTOOL_VERSION_MINOR 10
+#define BUILDTOOL_VERSION_MINOR 11
 #define BUILDTOOL_VERSION_PATCH 0
 #define BUILDTOOL_VERSION_BUILD BUILDTOOL_VERSION_STABLE
 
-#define COMPILER "cc"EXE
+#ifdef PLATFORM_WIN
+#   define COMPILER "gcc"EXE
+#else
+#   define COMPILER "cc"
+#endif /* PLATFORM_WIN */
+
 #define CMD_MEMB 64
 #define CMD_SIZE 256
 #define ARG_MEMB 64
@@ -663,6 +668,19 @@ void print_version(void)
 }
 
 /* ---- section: changelog -------------------------------------------------- */
+
+/*  v1.11.0 (2026 12 16):
+ *      - (2026 12 16): fix function `exec()` for windows.
+ */
+/*  v1.10.2 (2026 12 16):
+ *      - (2026 12 16): meaningless version, fix typos.
+ */
+
+/*  v1.10.1 (2026 12 16):
+ *      - (2026 12 16): change windows compiler 'cc.exe' -> 'gcc.exe'.
+ *      - (2026 12 16): fix file copying when specifying a destination directory
+ *                      instead of destination file.
+ */
 
 /*  v1.10.0 (2026 12 16):
  *      - (2026 12 16): add dynamic extension addition to build bin file name
