@@ -18,7 +18,6 @@
 #include "gui_menus.h"
 
 #include <stdio.h>
-#include <string.h>
 
 #define GUI_MENU_STACK_CAP 16
 #define GUI_MENU_STACK_LAST ((GUI_MENU_STACK_CAP) - 1)

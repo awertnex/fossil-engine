@@ -970,10 +970,9 @@ void ui_element_label_bake_func(fsl_ui_element *element)
     f32 line_height_total = 0.0f;
     i32 indent_alignment = 0;
     v2f32 pos = {0};
-    v2f32 size = {0};
-    i64 cursor = 0;
     v2i32 texture_size = {0};
-    u64 i = 0;
+    i64 i = 0;
+    i64 cursor = 0;
     ui_text_align_func align_x_func = ui_text_align_x_left_func;
 
     if (!len || len > FSL_UI_LABEL_TEXT_CAP || !font)

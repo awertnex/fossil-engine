@@ -119,7 +119,7 @@ v3f64 fsl_torus_sample_gradient_3d(i32 x, i32 y, i32 z, u64 seed)
 void fsl_torus_sample_axis_init(fsl_torus_sample *s, u8 axis, f64 pos, f64 frequency)
 {
     f64 v = pos * frequency;
-    i64 a = (i64)floorf(v);
+    i64 a = (i64)floor(v);
     i64 b = a + 1;
     f64 d = v - (f64)a;
     d = d * d * d * (d * (d * 6.0f - 15.0f) + 10.0f);

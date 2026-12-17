@@ -163,7 +163,6 @@ void player_update(hhc_player *p, f64 dt)
     p->camera.fovy = fsl_clamp_f32(p->camera.fovy, 1.0f, SET_FOV_MAX);
     p->camera.fovy_smooth = fsl_lerp_exp_f32(p->camera.fovy_smooth, p->camera.fovy,
                 SET_LERP_SPEED_FOV_MODE, dt);
-    p->camera.fovy_smooth = p->camera.fovy;
 
     player_bounding_box_update(p);
     if (MODE_INTERNAL_COLLIDE)

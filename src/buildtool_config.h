@@ -39,7 +39,6 @@
     {
         "-Llib/"FSL_PLATFORM,
         "-lm",
-        "-lmvec",
         "-lglfw3"
     };
 

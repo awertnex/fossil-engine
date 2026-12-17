@@ -28,10 +28,14 @@
 #include "../logger/logger.h"
 #include "../logger/logger_messages_internal.h"
 
+#include "file_io.h"
 #include "file_io_internal.h"
 
+#include <wtypes.h>
 #include <fileapi.h>
 #include <winerror.h>
+#include <errhandlingapi.h>
+#include <winbase.h>
 
 u32 path_absolute_get_internal(const fsl_fs_path *fs_path, str *dst)
 {

@@ -27,6 +27,7 @@ static str str_cflags_debug[][CMD_SIZE] =
     "-Wextra",
     "-Wpedantic",
     "-Wformat-truncation=0",
+    "-Werror=implicit-function-declaration",
     "-Wno-long-long",
     "-ggdb"
 };
