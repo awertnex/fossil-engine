@@ -36,8 +36,6 @@
 #include "../memory/memory.h"
 #include "../math/math.h"
 #include "../math/vector.h"
-#include "../shaders/shader_types.h"
-#include "../time/time.h"
 
 #include "ui.h"
 #include "ui_internal.h"

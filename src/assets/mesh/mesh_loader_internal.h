@@ -27,11 +27,13 @@
 
 #include "../../common/types.h"
 
+#include "../../debug/debug_static_assert.h"
 #include "../../math/vector.h"
 
-#define MESH_FILE_ID "fsl_mesh"
+#define MESH_FILE_MAGIC 0x4853454d5f4c5346ul /* FSL_MESH */
 
 typedef struct fsl_file_format_fmesh fsl_file_format_fmesh;
+typedef struct fsl_mesh_vertex fsl_mesh_vertex;
 
 typedef enum fsl_mesh_format
 {
@@ -45,8 +47,8 @@ typedef enum fsl_mesh_format
 
 struct fsl_file_format_fmesh
 {
-    u64 asset_type;
-    str id[8]; /* @ref MESH_FILE_ID */
+    u64 asset_type; /* enum @ref fsl_asset_type */
+    u64 magic; /* @ref MESH_FILE_MAGIC */
 
     fsl_size vertex_size;
     fsl_len vertex_len;
@@ -58,12 +60,14 @@ struct fsl_file_format_fmesh
     u8* index_data;
 }; /* fsl_file_format_fmesh */
 
-struct mesh_vertex
+struct fsl_mesh_vertex
 {
     v3f32 pos;
     v3f32 normal;
     v2f32 uv;
-}; /* mesh_vertex */
+}; /* fsl_mesh_vertex */
+
+FSL_STATIC_ASSERT(sizeof(fsl_mesh_vertex) == 32, expected_struct_mesh_vertex_to_be_32_bytes);
 
 /**
  *  @brief check whether a cooked version of the mesh file has been found or not.

@@ -83,7 +83,7 @@ u32 fsl_shader_init(fsl_shader *shader, b8 *shader_created)
         glGetShaderInfoLog(shader->asset.id, FSL_STRING_MAX, NULL, log);
         LOGERROR(FSL_ERR_SHADER_COMPILE_FAIL,
                 FSL_FLAG_LOG_NO_VERBOSE,
-                fsl_logger_stringf("Shader '%s':\n%s", metadata.name_id, log));
+                fsl_logger_stringf("Failed to Compile Shader '%s':\n%s", metadata.name_id, log));
         return fsl_err;
     }
     else
@@ -154,7 +154,7 @@ u32 fsl_shader_program_init(fsl_shader_program *program)
         glGetProgramInfoLog(program_temp.asset.id, FSL_STRING_MAX, NULL, log);
         LOGERROR(FSL_ERR_SHADER_PROGRAM_LINK_FAIL,
                 FSL_FLAG_LOG_NO_VERBOSE,
-                fsl_logger_stringf("Shader Program '%s':\n%s", fsl_mem_handle_get(program_temp.asset.name_id), log));
+                fsl_logger_stringf("Failed to Link Shader Program '%s':\n%s", fsl_mem_handle_get(program_temp.asset.name_id), log));
         goto cleanup;
     }
     else

@@ -191,7 +191,7 @@ b8 fsl_is_mouse_press(fsl_key_bind button)
         input_state_internal[button.code].state == STATE_INPUT_PRESS_DOUBLE;
     if (result)
         LOGTRACE(FSL_FLAG_LOG_NO_VERBOSE,
-                fsl_logger_stringf("Mouse Button [%s][code: %u] Pressed\n", key_code_name_internal[button.code], key_code_tab_internal[button.code]));
+                fsl_logger_stringf("Mouse Button [%s][code: %u] Pressed", key_code_name_internal[button.code], key_code_tab_internal[button.code]));
     return result;
 }
 
@@ -200,7 +200,7 @@ b8 fsl_is_mouse_press_double(fsl_key_bind button)
     b8 result = input_state_internal[button.code].state == STATE_INPUT_PRESS_DOUBLE;
     if (result)
         LOGTRACE(FSL_FLAG_LOG_NO_VERBOSE,
-                fsl_logger_stringf("Mouse Button [%s][code: %u] Double-Pressed\n", key_code_name_internal[button.code], key_code_tab_internal[button.code]));
+                fsl_logger_stringf("Mouse Button [%s][code: %u] Double-Pressed", key_code_name_internal[button.code], key_code_tab_internal[button.code]));
     return result;
 }
 
@@ -211,7 +211,7 @@ b8 fsl_is_mouse_hold(fsl_key_bind button)
         input_state_internal[button.code].state == STATE_INPUT_HOLD_DOUBLE;
     if (result)
         LOGTRACE(FSL_FLAG_LOG_NO_VERBOSE,
-                fsl_logger_stringf("Mouse Button [%s][code: %u] Held\n", key_code_name_internal[button.code], key_code_tab_internal[button.code]));
+                fsl_logger_stringf("Mouse Button [%s][code: %u] Held", key_code_name_internal[button.code], key_code_tab_internal[button.code]));
     return result;
 }
 
@@ -222,7 +222,7 @@ b8 fsl_is_mouse_release(fsl_key_bind button)
         input_state_internal[button.code].state == STATE_INPUT_RELEASE_DOUBLE;
     if (result)
         LOGTRACE(FSL_FLAG_LOG_NO_VERBOSE,
-                fsl_logger_stringf("Mouse Button [%s][code: %u] Released\n", key_code_name_internal[button.code], key_code_tab_internal[button.code]));
+                fsl_logger_stringf("Mouse Button [%s][code: %u] Released", key_code_name_internal[button.code], key_code_tab_internal[button.code]));
     return result;
 }
 
@@ -285,7 +285,7 @@ b8 fsl_is_key_press(fsl_key_bind key)
 
     if (result)
         LOGTRACE(FSL_FLAG_LOG_NO_VERBOSE,
-                fsl_logger_stringf("Keyboard Key [%s][code: %u] Pressed\n", key_code_name_internal[key.code], key_code_tab_internal[key.code]));
+                fsl_logger_stringf("Keyboard Key [%s][code: %u] Pressed", key_code_name_internal[key.code], key_code_tab_internal[key.code]));
     return result;
 }
 
@@ -294,7 +294,7 @@ b8 fsl_is_key_press_double(fsl_key_bind key)
     b8 result = input_state_internal[key.code].state == STATE_INPUT_PRESS_DOUBLE;
     if (result)
         LOGTRACE(FSL_FLAG_LOG_NO_VERBOSE,
-                fsl_logger_stringf("Keyboard Key [%s][code: %u] Double-Pressed\n", key_code_name_internal[key.code], key_code_tab_internal[key.code]));
+                fsl_logger_stringf("Keyboard Key [%s][code: %u] Double-Pressed", key_code_name_internal[key.code], key_code_tab_internal[key.code]));
     return result;
 }
 
@@ -357,7 +357,7 @@ b8 fsl_is_key_hold(fsl_key_bind key)
 
     if (result)
         LOGTRACE(FSL_FLAG_LOG_NO_VERBOSE,
-                fsl_logger_stringf("Keyboard Key [%s][code: %u] Held\n", key_code_name_internal[key.code], key_code_tab_internal[key.code]));
+                fsl_logger_stringf("Keyboard Key [%s][code: %u] Held", key_code_name_internal[key.code], key_code_tab_internal[key.code]));
     return result;
 }
 
@@ -368,7 +368,7 @@ b8 fsl_is_key_release(fsl_key_bind key)
         input_state_internal[key.code].state == STATE_INPUT_RELEASE_DOUBLE;
     if (result)
         LOGTRACE(FSL_FLAG_LOG_NO_VERBOSE,
-                fsl_logger_stringf("Keyboard Key [%s][code: %u] Released\n", key_code_name_internal[key.code], key_code_tab_internal[key.code]));
+                fsl_logger_stringf("Keyboard Key [%s][code: %u] Released", key_code_name_internal[key.code], key_code_tab_internal[key.code]));
     return result;
 }
 

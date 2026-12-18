@@ -120,7 +120,7 @@ fsl_render render_internal = {0};
 static void glfw_callback_error(int error, const char* message)
 {
     (void)error;
-    LOGERROR(FSL_ERR_GLFW, 0, fsl_logger_stringf("GLFW: %s\n", message));
+    LOGERROR(FSL_ERR_GLFW, 0, fsl_logger_stringf("GLFW: %s", message));
 }
 
 /**
@@ -571,19 +571,19 @@ u32 fsl_glad_init(void)
     }
 
     LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE,
-            fsl_logger_stringf(FSL_ENGINE_NAME ":  %s\n", str_engine_version));
+            fsl_logger_stringf(FSL_ENGINE_NAME ":  %s", str_engine_version));
 
     LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE,
-            fsl_logger_stringf("OpenGL:         %s\n", glGetString(GL_VERSION)));
+            fsl_logger_stringf("OpenGL:         %s", glGetString(GL_VERSION)));
 
     LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE,
-            fsl_logger_stringf("GLSL:           %s\n", glGetString(GL_SHADING_LANGUAGE_VERSION)));
+            fsl_logger_stringf("GLSL:           %s", glGetString(GL_SHADING_LANGUAGE_VERSION)));
 
     LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE,
-            fsl_logger_stringf("Vendor:         %s\n", glGetString(GL_VENDOR)));
+            fsl_logger_stringf("Vendor:         %s", glGetString(GL_VENDOR)));
 
     LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE,
-            fsl_logger_stringf("Renderer:       %s\n", glGetString(GL_RENDERER)));
+            fsl_logger_stringf("Renderer:       %s", glGetString(GL_RENDERER)));
 
     fsl_err = FSL_ERR_SUCCESS;
     return fsl_err;
@@ -632,9 +632,9 @@ static void multisample_request_respond_internal(void)
     glfwWindowHint(GLFW_SAMPLES, fsl_core.request.msaa.samples);
 
     if (fsl_core.request.msaa.value)
-        LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE, "Multi-Sample Anti-Aliasing Enabled\n");
+        LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE, "Multi-Sample Anti-Aliasing Enabled");
     else
-        LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE, "Multi-Sample Anti-Aliasing Disabled\n");
+        LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE, "Multi-Sample Anti-Aliasing Disabled");
 
     fsl_core.request.msaa.value = FALSE;
     fsl_core.request.msaa.samples = 0;
@@ -699,7 +699,7 @@ static u32 screenshot_take_internal(const str *dir_screenshots, const str *speci
 
             stbi_flip_vertically_on_write(TRUE);
             LOGINFO(FSL_FLAG_LOG_CMD,
-                    fsl_logger_stringf("Screenshot: %s\n", file_name_full));
+                    fsl_logger_stringf("Screenshot: %s", file_name_full));
 
             stbi_write_png(file_name_full, render_internal.size.x, render_internal.size.y, FSL_COLOR_CHANNELS_RGB,
                     render_internal.screen_buf, render_internal.size.x * FSL_COLOR_CHANNELS_RGB);

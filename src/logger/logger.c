@@ -27,6 +27,7 @@
 #include "../common/session.h"
 #include "../common/types.h"
 
+#include "../debug/debug_assert.h"
 #include "../file_io/file_io.h"
 #include "../memory/memory.h"
 
@@ -216,7 +217,7 @@ cleanup:
     fsl_err = FSL_ERR_LOGGER_INIT_FAIL;
     log_str_get_internal("Failed to Initialize Logger, Process Aborted", str_out,
             FSL_FLAG_LOG_TAG | FSL_FLAG_LOG_TERM_COLOR,
-            TRUE, FSL_LOG_LEVEL_FATAL, FSL_ERR_LOGGER_INIT_FAIL, __BASE_FILE__, __LINE__);
+            TRUE, FSL_LOG_LEVEL_FATAL, FSL_ERR_LOGGER_INIT_FAIL, __FILE__, __LINE__);
     fprintf(stderr, "%s\n", str_out);
     return fsl_err;
 }
@@ -226,14 +227,31 @@ void fsl_logger_close(void)
     if (!fsl_log_core.flag.initialized)
         return;
 
-    LOGTRACE(0, fsl_logger_stringf("%s\n", "Closing Logger.."));
+    LOGTRACE(0, fsl_logger_stringf("%s", "Closing Logger.."));
     fsl_mem_arena_free(&fsl_log_core.arena, "fsl_logger_close().fsl_log_core.arena");
 
     fsl_log_core.flag.initialized = FALSE;
     fsl_log_core.flag.gui_open = FALSE;
 }
 
-void fsl_log_output_func(u32 error_code, u32 flags, const str *src_file, u64 line,
+
+void assert_log_func(const str *expression, const str *message,
+        const str *src_file, u64 line)
+{
+    str separator[4] = "";
+    if (message && message[0])
+    {
+        separator[0] = ',';
+        separator[1] = ' ';
+    }
+    log_output_func(FSL_ERR_ASSERT_FAIL,
+            FSL_FLAG_LOG_NO_VERBOSE, src_file, line,
+        FSL_LOG_LEVEL_FATAL,
+        fsl_logger_stringf("Assert Failed `%s`%s%s", expression, separator,
+            message ? message : ""));
+}
+
+void log_output_func(u32 error_code, u32 flags, const str *src_file, u64 line,
         u8 level, const str *message)
 {
     str str_in[FSL_STRING_MAX] = {0};
@@ -246,7 +264,7 @@ void fsl_log_output_func(u32 error_code, u32 flags, const str *src_file, u64 lin
 
     fsl_err = error_code;
 
-    snprintf(str_in, FSL_STRING_MAX, "%s", message);
+    snprintf(str_in, FSL_STRING_MAX, "%s\n", message);
     log_str_get_internal(str_in, str_out, FSL_FLAG_LOG_TAG | FSL_FLAG_LOG_TERM_COLOR,
             verbose, level, error_code, src_file, line);
     fprintf(stderr, "%s", str_out);
@@ -272,6 +290,9 @@ void fsl_log_output_func(u32 error_code, u32 flags, const str *src_file, u64 lin
         snprintf(path_temp, FSL_PATH_CAP, "%s%s", fsl_log_core.log_dir, LOG_FILE_NAME[level]);
         file_append_internal(path_temp, strnlen(str_out, FSL_LOGGER_STRING_MAX) * sizeof(str), str_out);
     }
+
+    if (level == FSL_LOG_LEVEL_FATAL)
+        fsl_debug_break();
 }
 
 static void log_str_get_internal(const str *str_in, str *str_out, u32 flags, b8 verbose,

@@ -23,14 +23,12 @@
  */
 
 #include "../common/diagnostics.h"
-#include "../common/limits.h"
 
 #include "../logger/logger.h"
 #include "../logger/logger_messages_internal.h"
 
 #include "memory.h"
 
-#include <stdlib.h>
 #include <sys/mman.h>
 
 u32 fsl_mem_map_func(void **x, u64 size,
