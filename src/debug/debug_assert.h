@@ -39,12 +39,20 @@
 /* if not setup, try the old way */
 #if !defined(fsl_debug_break)
 #   if defined(__clang__) || defined(__gcc__)
-/** @brief cause a debug breakpoint to be hit */
+
+/** 
+ *  brief cause a debug breakpoint to be hit.
+ */
 #       define fsl_debug_break() __builtin_trap()
+
 #   elif defined(_MSC_VER)
 #       include <intrin.h>
-/** @brief cause a debug breakpoint to be hit */
+
+/**
+ *  @brief cause a debug breakpoint to be hit.
+ */
 #       define fsl_debug_break() __debugbreak()
+
 #   else
 /* fall back to x86/x86_64 */
 #       define fsl_debug_break() __asm__("int $3")

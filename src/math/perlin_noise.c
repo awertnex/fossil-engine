@@ -20,8 +20,8 @@
  *  @brief perlin noise functions and gradient samplers.
  */
 
+#include "math.h"
 #include "noise.h"
-#include "vector.h"
 
 #include <math.h>
 

@@ -23,6 +23,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - add debug breakpoint when calling `LOGFATAL()`.
 - add module 'src/serialization': write data to and read data from byte buffers
   in predictable byte order.
+- add common header 'common/platform.h' for thin platform detection. (used to be
+  in 'common/api.h'.)
 
 #### changed
 - change function name `fsl_log_output_func()` to `log_output_func()`.

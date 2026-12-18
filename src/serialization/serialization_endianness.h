@@ -23,7 +23,7 @@
 #ifndef FSL_SERIALIZATION_ENDIANNESS_H
 #define FSL_SERIALIZATION_ENDIANNESS_H
 
-#include "../common/api.h"
+#include "../common/platform.h"
 
 #if FSL_PLATFORM_WIN
 #   include <stdlib.h>
