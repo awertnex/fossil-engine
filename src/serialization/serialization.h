@@ -339,7 +339,7 @@ FSLAPI u64 fsl_buf_write_len_f64(u8 *dst, const f64 *src, u64 len);
  *
  *  @param src buffer to read from.
  *  @param dst buffer to write to.
- *  @param len number of bytes to read.
+ *  @param len number of elements in `dst`, not number of bytes.
  *
  *  @return length written, in bytes.
  */
@@ -351,7 +351,7 @@ FSLAPI u64 fsl_buf_read_len_u8(u8 *dst, const u8 *src, u64 len);
  *
  *  @param src buffer to read from.
  *  @param dst buffer to write to.
- *  @param len number of bytes to read.
+ *  @param len number of elements in `dst`, not number of bytes.
  *
  *  @return length written, in bytes.
  */
@@ -363,7 +363,7 @@ FSLAPI u64 fsl_buf_read_len_i8(i8 *dst, const u8 *src, u64 len);
  *
  *  @param src buffer to read from.
  *  @param dst buffer to write to.
- *  @param len number of bytes to read.
+ *  @param len number of elements in `dst`, not number of bytes.
  *
  *  @return length written, in bytes.
  */
@@ -375,7 +375,7 @@ FSLAPI u64 fsl_buf_read_len_u16(u16 *dst, const u8 *src, u64 len);
  *
  *  @param src buffer to read from.
  *  @param dst buffer to write to.
- *  @param len number of bytes to read.
+ *  @param len number of elements in `dst`, not number of bytes.
  *
  *  @return length written, in bytes.
  */
@@ -387,7 +387,7 @@ FSLAPI u64 fsl_buf_read_len_i16(i16 *dst, const u8 *src, u64 len);
  *
  *  @param src buffer to read from.
  *  @param dst buffer to write to.
- *  @param len number of bytes to read.
+ *  @param len number of elements in `dst`, not number of bytes.
  *
  *  @return length written, in bytes.
  */
@@ -399,7 +399,7 @@ FSLAPI u64 fsl_buf_read_len_u32(u32 *dst, const u8 *src, u64 len);
  *
  *  @param src buffer to read from.
  *  @param dst buffer to write to.
- *  @param len number of bytes to read.
+ *  @param len number of elements in `dst`, not number of bytes.
  *
  *  @return length written, in bytes.
  */
@@ -411,7 +411,7 @@ FSLAPI u64 fsl_buf_read_len_i32(i32 *dst, const u8 *src, u64 len);
  *
  *  @param src buffer to read from.
  *  @param dst buffer to write to.
- *  @param len number of bytes to read.
+ *  @param len number of elements in `dst`, not number of bytes.
  *
  *  @return length written, in bytes.
  */
@@ -423,7 +423,7 @@ FSLAPI u64 fsl_buf_read_len_f32(f32 *dst, const u8 *src, u64 len);
  *
  *  @param src buffer to read from.
  *  @param dst buffer to write to.
- *  @param len number of bytes to read.
+ *  @param len number of elements in `dst`, not number of bytes.
  *
  *  @return length written, in bytes.
  */
@@ -435,7 +435,7 @@ FSLAPI u64 fsl_buf_read_len_u64(u64 *dst, const u8 *src, u64 len);
  *
  *  @param src buffer to read from.
  *  @param dst buffer to write to.
- *  @param len number of bytes to read.
+ *  @param len number of elements in `dst`, not number of bytes.
  *
  *  @return length written, in bytes.
  */
@@ -447,7 +447,7 @@ FSLAPI u64 fsl_buf_read_len_i64(i64 *dst, const u8 *src, u64 len);
  *
  *  @param src buffer to read from.
  *  @param dst buffer to write to.
- *  @param len number of bytes to read.
+ *  @param len number of elements in `dst`, not number of bytes.
  *
  *  @return length written, in bytes.
  */
