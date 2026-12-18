@@ -288,3 +288,305 @@ int main(int argc, char **argv)
 
     return ERR_SUCCESS;
 }
+
+/* ---- code generation stuff, ---------------------------------------------- */
+
+void make_the_fucking_header(void)
+{
+    FILE *file = fopen("serialization.h", "w");
+    u64 i_op = 0;
+    u64 i_endian = 0;
+    u64 i_len = 0;
+    u64 i_type = 0;
+    str doc_op[2][8] = {"write", "read"};
+    str doc_endian[2][4] = {"le", "be"};
+    str doc_len[2][8] = {"", "buf_"};
+    str doc_buf[2][2][2][16] =
+    {
+        {{"void *dst", "src"}, {"src", "void *dst"}},
+        {{"void *dst", "const void *src"}, {"const void *src", "void *dst"}}
+    };
+    str doc_type[10][8] = {"u8", "i8", "u16", "i16", "u32", "i32", "f32", "u64", "i64", "f64"};
+    str doc_type2[2][2][2][10][8] =
+    {
+        {
+            {
+                {"", "", "", "", "", "", "", "", "", ""},
+                {"u8 ", "i8 ", "u16 ", "i16 ", "u32 ", "i32 ", "f32 ", "u64 ", "i64 ", "f64 "}
+            },
+            {
+                {"u8 ", "i8 ", "u16 ", "i16 ", "u32 ", "i32 ", "f32 ", "u64 ", "i64 ", "f64 "},
+                {"", "", "", "", "", "", "", "", "", ""}
+            },
+        },
+        {
+            {
+                {"", "", "", "", "", "", "", "", "", ""},
+                {"", "", "", "", "", "", "", "", "", ""}
+            },
+            {
+                {"", "", "", "", "", "", "", "", "", ""},
+                {"", "", "", "", "", "", "", "", "", ""}
+            },
+        },
+    };
+    str doc_desc[2][10][36] =
+    {
+        {
+            "an unsigned 8-bit integer",
+            "a signed 8-bit integer",
+            "an unsigned 16-bit integer",
+            "a signed 16-bit integer",
+            "an unsigned 32-bit integer",
+            "a signed 32-bit integer",
+            "a 32-bit float",
+            "an unsigned 64-bit integer",
+            "a signed 64-bit integer",
+            "a 64-bit float"
+        },
+        {
+            "an unsigned 8-bit integer buffer",
+            "a signed 8-bit integer buffer",
+            "an unsigned 16-bit integer buffer",
+            "a signed 16-bit integer buffer",
+            "an unsigned 32-bit integer buffer",
+            "a signed 32-bit integer buffer",
+            "a 32-bit float buffer",
+            "an unsigned 64-bit integer buffer",
+            "a signed 64-bit integer buffer",
+            "a 64-bit float buffer"
+        }
+    };
+    str doc_order[2][32] = {"in little-endian byte-order.", "in big-endian byte-order."};
+    str doc_param_1[2][2][40] =
+    {
+        {" *  @param dst buffer to write to.\n", " *  @param dst buffer to write to.\n"},
+        {" *  @param src value to write.\n", " *  @param src buffer to read from.\n"}
+    };
+    str doc_param_2[2][2][40] =
+    {
+        {" *  @param src value to write.\n", " *  @param src buffer to read from.\n"},
+        {" *  @param dst buffer to write to.\n", " *  @param dst buffer to write to.\n"}
+    };
+    str doc_param_3[2][68] = {"", " *  @param len number of elements to write to `dst` from `src`.\n"};
+
+    fprintf(file, "%s",
+            "/**\n"
+            " *  Copyright 2026 Lily Awertnex\n"
+            " *\n"
+            " *  Licensed under the Apache License, Version 2.0 (the \"License\");\n"
+            " *  you may not use this file except in compliance with the License.\n"
+            " *  You may obtain a copy of the License at\n"
+            " *\n"
+            " *      http://www.apache.org/licenses/LICENSE-2.0\n"
+            " *\n"
+            " *  Unless required by applicable law or agreed to in writing, software\n"
+            " *  distributed under the License is distributed on an \"AS IS\" BASIS,\n"
+            " *  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n"
+            " *  See the License for the specific language governing permissions and\n"
+            " *  limitations under the License.\n"
+            " */\n"
+            "\n"
+            "/**\n"
+            " *  @file serialization.h\n"
+            " *\n"
+            " *  @brief write data to and read data from buffers in an explicit byte-order.\n"
+            " */\n"
+            "\n"
+            "#ifndef FSL_SERIALIZATION_H\n"
+            "#define FSL_SERIALIZATION_H\n"
+            "\n"
+            "#include \"../common/api.h\"\n"
+            "#include \"../common/types.h\"\n"
+            );
+
+    for (i_op = 0; i_op < 2; ++i_op)
+        for (i_endian = 0; i_endian < 2; ++i_endian)
+            for (i_len = 0; i_len < 2; ++i_len)
+                for (i_type = 0; i_type < 10; ++i_type)
+                {
+                    fprintf(file,
+                            "\n"
+                            "/**\n"
+                            " *  @brief %s %s into a buffer, %s\n"
+                            " *\n"
+                            "%s"
+                            "%s"
+                            "%s"
+                            " *\n"
+                            " *  @return length written, in bytes.\n"
+                            " */\n"
+                            "FSLAPI u64 fsl_%s_%s_%s%s(%s%s, %s%s%s);\n",
+
+                            /* documentation */
+                            doc_op[i_op],
+                            doc_desc[i_len][i_type],
+                            doc_order[i_endian],
+                            doc_param_1[i_op][i_len],
+                            doc_param_2[i_op][i_len],
+                            doc_param_3[i_len],
+
+                            /* signature */
+                            doc_op[i_op],
+                            doc_endian[i_endian],
+                            doc_len[i_len],
+                            doc_type[i_type],
+
+                            /* param 1 */
+                            doc_type2[i_len][i_op][0][i_type],
+                            doc_buf[i_len][i_op][0],
+
+                            /* param 2 */
+                            doc_type2[i_len][i_op][1][i_type],
+                            doc_buf[i_len][i_op][1],
+
+                            /* param 3 */
+                            i_len ? ", u64 len" : "");
+                }
+
+    fprintf(file,
+            "\n"
+            "#endif /* FSL_SERIALIZATION_H */\n");
+    fclose(file);
+}
+
+void make_the_fucking_source(void)
+{
+    FILE *file = fopen("serialization.c", "w");
+    u64 i_op = 0;
+    u64 i_endian = 0;
+    u64 i_len = 0;
+    u64 i_type = 0;
+    str doc_op[2][8] = {"write", "read"};
+    str doc_endian[2][4] = {"le", "be"};
+    str doc_len[2][8] = {"", "buf_"};
+    str doc_buf[2][2][2][16] =
+    {
+        {{"void *dst", "src"}, {"src", "void *dst"}},
+        {{"void *dst", "const void *src"}, {"const void *src", "void *dst"}}
+    };
+    str doc_type[2][10][8] =
+    {
+        {"u8", "i8", "u16", "i16", "u32", "i32", "f32", "u64", "i64", "f64"},
+        {"u8", "u8", "u16", "u16", "u32", "u32", "u32", "u64", "u64", "u64"}
+    };
+    str doc_type2[2][2][2][10][8] =
+    {
+        {
+            {
+                {"", "", "", "", "", "", "", "", "", ""},
+                {"u8 ", "i8 ", "u16 ", "i16 ", "u32 ", "i32 ", "f32 ", "u64 ", "i64 ", "f64 "}
+            },
+            {
+                {"u8 ", "i8 ", "u16 ", "i16 ", "u32 ", "i32 ", "f32 ", "u64 ", "i64 ", "f64 "},
+                {"", "", "", "", "", "", "", "", "", ""}
+            },
+        },
+        {
+            {
+                {"", "", "", "", "", "", "", "", "", ""},
+                {"", "", "", "", "", "", "", "", "", ""}
+            },
+            {
+                {"", "", "", "", "", "", "", "", "", ""},
+                {"", "", "", "", "", "", "", "", "", ""}
+            },
+        },
+    };
+    str doc_bswap[2][2][4][8] =
+    {
+        {
+            {"htole8", "htole16", "htole32", "htole64"},
+            {"htobe8", "htobe16", "htobe32", "htobe64"},
+        },
+        {
+            {"le8toh", "le16toh", "le32toh", "le64toh"},
+            {"be8toh", "be16toh", "be32toh", "be64toh"},
+        }
+    };
+    i32 doc_type_index[10] = {0, 0, 1, 1, 2, 2, 2, 3, 3, 3};
+    str doc_src_type[2][8] = {"&src", "src"};
+    u32 doc_data_size[4] = {1, 2, 4, 8};
+
+    fprintf(file, "%s",
+            "/**\n"
+            " *  Copyright 2026 Lily Awertnex\n"
+            " *\n"
+            " *  Licensed under the Apache License, Version 2.0 (the \"License\");\n"
+            " *  you may not use this file except in compliance with the License.\n"
+            " *  You may obtain a copy of the License at\n"
+            " *\n"
+            " *      http://www.apache.org/licenses/LICENSE-2.0\n"
+            " *\n"
+            " *  Unless required by applicable law or agreed to in writing, software\n"
+            " *  distributed under the License is distributed on an \"AS IS\" BASIS,\n"
+            " *  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n"
+            " *  See the License for the specific language governing permissions and\n"
+            " *  limitations under the License.\n"
+            " */\n"
+            "\n"
+            "/**\n"
+            " *  @file serialization.c\n"
+            " *\n"
+            " *  @brief write data to and read data from buffers in an explicit byte-order.\n"
+            " */\n"
+            "\n"
+            "#include \"serialization.h\"\n"
+            "#include \"serialization_endianness.h\"\n"
+            "\n"
+            "#include <string.h>\n"
+            "\n"
+            "#define SERIALIZE_FUNC_IMPL(func, src, type, size, len) \\\n"
+            "{ \\\n"
+            "    type b = 0; \\\n"
+            "    const type *s = (const type *)src; \\\n"
+            "    const type *e = s + len; \\\n"
+            "    type *d = (type*)dst; \\\n"
+            "    for (; s < e; ++s, ++d) \\\n"
+            "    { \\\n"
+            "        memcpy((void*)&b, (const void *)s, size); \\\n"
+            "        b = func(b); \\\n"
+            "        memcpy((void*)d, (const void *)&b, size); \\\n"
+            "    } \\\n"
+            "    return size * len; \\\n"
+            "}\n"
+            );
+
+    for (i_op = 0; i_op < 2; ++i_op)
+        for (i_endian = 0; i_endian < 2; ++i_endian)
+            for (i_len = 0; i_len < 2; ++i_len)
+            {
+                fprintf(file, "%s", "\n");
+                for (i_type = 0; i_type < 10; ++i_type)
+                {
+                    fprintf(file,
+                            "u64 fsl_%s_%s_%s%s(%s%s, %s%s%s) ",
+
+                            /* signature */
+                            doc_op[i_op],
+                            doc_endian[i_endian],
+                            doc_len[i_len],
+                            doc_type[0][i_type],
+
+                            /* param 1 */
+                            doc_type2[i_len][i_op][0][i_type],
+                            doc_buf[i_len][i_op][0],
+
+                            /* param 2 */
+                            doc_type2[i_len][i_op][1][i_type],
+                            doc_buf[i_len][i_op][1],
+
+                            /* param 3 */
+                            i_len ? ", u64 len" : "");
+
+                    fprintf(file,
+                            "SERIALIZE_FUNC_IMPL(fsl_%s, %s, %s, %u, %s)\n",
+                            doc_bswap[i_op][i_endian][doc_type_index[i_type]],
+                            doc_src_type[i_len],
+                            doc_type[1][i_type],
+                            doc_data_size[doc_type_index[i_type]],
+                            i_len ? "len" : "1");
+                }
+            }
+    fclose(file);
+}
