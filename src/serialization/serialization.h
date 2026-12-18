@@ -140,7 +140,7 @@ FSLAPI u64 fsl_write_le_f64(void *dst, f64 src);
  *
  *  @param dst buffer to write to.
  *  @param src buffer to read from.
- *  @param len number of elements in `src`.
+ *  @param len number of elements to write to `dst` from `src`.
  *
  *  @return length written, in bytes.
  */
@@ -152,7 +152,7 @@ FSLAPI u64 fsl_write_le_buf_u8(void *dst, const void *src, u64 len);
  *
  *  @param dst buffer to write to.
  *  @param src buffer to read from.
- *  @param len number of elements in `src`.
+ *  @param len number of elements to write to `dst` from `src`.
  *
  *  @return length written, in bytes.
  */
@@ -164,7 +164,7 @@ FSLAPI u64 fsl_write_le_buf_i8(void *dst, const void *src, u64 len);
  *
  *  @param dst buffer to write to.
  *  @param src buffer to read from.
- *  @param len number of elements in `src`.
+ *  @param len number of elements to write to `dst` from `src`.
  *
  *  @return length written, in bytes.
  */
@@ -176,7 +176,7 @@ FSLAPI u64 fsl_write_le_buf_u16(void *dst, const void *src, u64 len);
  *
  *  @param dst buffer to write to.
  *  @param src buffer to read from.
- *  @param len number of elements in `src`.
+ *  @param len number of elements to write to `dst` from `src`.
  *
  *  @return length written, in bytes.
  */
@@ -188,7 +188,7 @@ FSLAPI u64 fsl_write_le_buf_i16(void *dst, const void *src, u64 len);
  *
  *  @param dst buffer to write to.
  *  @param src buffer to read from.
- *  @param len number of elements in `src`.
+ *  @param len number of elements to write to `dst` from `src`.
  *
  *  @return length written, in bytes.
  */
@@ -200,7 +200,7 @@ FSLAPI u64 fsl_write_le_buf_u32(void *dst, const void *src, u64 len);
  *
  *  @param dst buffer to write to.
  *  @param src buffer to read from.
- *  @param len number of elements in `src`.
+ *  @param len number of elements to write to `dst` from `src`.
  *
  *  @return length written, in bytes.
  */
@@ -212,7 +212,7 @@ FSLAPI u64 fsl_write_le_buf_i32(void *dst, const void *src, u64 len);
  *
  *  @param dst buffer to write to.
  *  @param src buffer to read from.
- *  @param len number of elements in `src`.
+ *  @param len number of elements to write to `dst` from `src`.
  *
  *  @return length written, in bytes.
  */
@@ -224,7 +224,7 @@ FSLAPI u64 fsl_write_le_buf_f32(void *dst, const void *src, u64 len);
  *
  *  @param dst buffer to write to.
  *  @param src buffer to read from.
- *  @param len number of elements in `src`.
+ *  @param len number of elements to write to `dst` from `src`.
  *
  *  @return length written, in bytes.
  */
@@ -236,7 +236,7 @@ FSLAPI u64 fsl_write_le_buf_u64(void *dst, const void *src, u64 len);
  *
  *  @param dst buffer to write to.
  *  @param src buffer to read from.
- *  @param len number of elements in `src`.
+ *  @param len number of elements to write to `dst` from `src`.
  *
  *  @return length written, in bytes.
  */
@@ -248,7 +248,7 @@ FSLAPI u64 fsl_write_le_buf_i64(void *dst, const void *src, u64 len);
  *
  *  @param dst buffer to write to.
  *  @param src buffer to read from.
- *  @param len number of elements in `src`.
+ *  @param len number of elements to write to `dst` from `src`.
  *
  *  @return length written, in bytes.
  */
@@ -368,7 +368,7 @@ FSLAPI u64 fsl_write_be_f64(void *dst, f64 src);
  *
  *  @param dst buffer to write to.
  *  @param src buffer to read from.
- *  @param len number of elements in `src`.
+ *  @param len number of elements to write to `dst` from `src`.
  *
  *  @return length written, in bytes.
  */
@@ -380,7 +380,7 @@ FSLAPI u64 fsl_write_be_buf_u8(void *dst, const void *src, u64 len);
  *
  *  @param dst buffer to write to.
  *  @param src buffer to read from.
- *  @param len number of elements in `src`.
+ *  @param len number of elements to write to `dst` from `src`.
  *
  *  @return length written, in bytes.
  */
@@ -392,7 +392,7 @@ FSLAPI u64 fsl_write_be_buf_i8(void *dst, const void *src, u64 len);
  *
  *  @param dst buffer to write to.
  *  @param src buffer to read from.
- *  @param len number of elements in `src`.
+ *  @param len number of elements to write to `dst` from `src`.
  *
  *  @return length written, in bytes.
  */
@@ -404,7 +404,7 @@ FSLAPI u64 fsl_write_be_buf_u16(void *dst, const void *src, u64 len);
  *
  *  @param dst buffer to write to.
  *  @param src buffer to read from.
- *  @param len number of elements in `src`.
+ *  @param len number of elements to write to `dst` from `src`.
  *
  *  @return length written, in bytes.
  */
@@ -416,7 +416,7 @@ FSLAPI u64 fsl_write_be_buf_i16(void *dst, const void *src, u64 len);
  *
  *  @param dst buffer to write to.
  *  @param src buffer to read from.
- *  @param len number of elements in `src`.
+ *  @param len number of elements to write to `dst` from `src`.
  *
  *  @return length written, in bytes.
  */
@@ -428,7 +428,7 @@ FSLAPI u64 fsl_write_be_buf_u32(void *dst, const void *src, u64 len);
  *
  *  @param dst buffer to write to.
  *  @param src buffer to read from.
- *  @param len number of elements in `src`.
+ *  @param len number of elements to write to `dst` from `src`.
  *
  *  @return length written, in bytes.
  */
@@ -440,7 +440,7 @@ FSLAPI u64 fsl_write_be_buf_i32(void *dst, const void *src, u64 len);
  *
  *  @param dst buffer to write to.
  *  @param src buffer to read from.
- *  @param len number of elements in `src`.
+ *  @param len number of elements to write to `dst` from `src`.
  *
  *  @return length written, in bytes.
  */
@@ -452,7 +452,7 @@ FSLAPI u64 fsl_write_be_buf_f32(void *dst, const void *src, u64 len);
  *
  *  @param dst buffer to write to.
  *  @param src buffer to read from.
- *  @param len number of elements in `src`.
+ *  @param len number of elements to write to `dst` from `src`.
  *
  *  @return length written, in bytes.
  */
@@ -464,7 +464,7 @@ FSLAPI u64 fsl_write_be_buf_u64(void *dst, const void *src, u64 len);
  *
  *  @param dst buffer to write to.
  *  @param src buffer to read from.
- *  @param len number of elements in `src`.
+ *  @param len number of elements to write to `dst` from `src`.
  *
  *  @return length written, in bytes.
  */
@@ -476,7 +476,7 @@ FSLAPI u64 fsl_write_be_buf_i64(void *dst, const void *src, u64 len);
  *
  *  @param dst buffer to write to.
  *  @param src buffer to read from.
- *  @param len number of elements in `src`.
+ *  @param len number of elements to write to `dst` from `src`.
  *
  *  @return length written, in bytes.
  */
