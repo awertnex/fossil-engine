@@ -21,6 +21,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - add header and module 'src/debug/debug_assert.h' for assert macros.
 - add header 'src/debug/debug_static_assert.h' for static assert macros.
 - add debug breakpoint when calling `LOGFATAL()`.
+- add module 'src/serialization': write data to and read data from byte buffers
+  in predictable byte order.
 
 #### changed
 - change function name `fsl_log_output_func()` to `log_output_func()`.

@@ -90,8 +90,8 @@ u32 mesh_load_obj_internal(const fsl_fs_path *path, fsl_array *vertex_dst, fsl_a
     str delim[] = " ";
     u32 i = 0;
 
-    struct mesh_vertex vertex = {0};
-    struct mesh_vertex novertex = {0}; /* to zero-out `vertex` */
+    fsl_mesh_vertex vertex = {0};
+    fsl_mesh_vertex novertex = {0}; /* to zero-out `vertex` */
     struct vertex_indices vertex_indices = {0};
     struct triangle_indices triangle = {0};
     f32 vertex_w = 0.0f;
@@ -221,7 +221,7 @@ u32 mesh_load_obj_internal(const fsl_fs_path *path, fsl_array *vertex_dst, fsl_a
                 {
                     node_new = &hash_table[bucket_index];
                     node_new->hash = vertex_hash;
-                    node_new->index = vertex_dst->cursor / sizeof(struct mesh_vertex);
+                    node_new->index = vertex_dst->cursor / sizeof(fsl_mesh_vertex);
                     node_new->next = node_curr;
 
                     vertex_hash_index = node_new->index;
@@ -232,7 +232,7 @@ u32 mesh_load_obj_internal(const fsl_fs_path *path, fsl_array *vertex_dst, fsl_a
                         vertex.uv = *((v2f32*)uv_buf.buf + vertex_indices.uv - 1);
                     if (vertex_indices.normal)
                         vertex.normal = *((v3f32*)normal_buf.buf + vertex_indices.normal - 1);
-                    fsl_mem_array_push(vertex_dst, &vertex, sizeof(struct mesh_vertex));
+                    fsl_mem_array_push(vertex_dst, &vertex, sizeof(fsl_mesh_vertex));
                 }
 
                 triangle.curr = vertex_hash_index;

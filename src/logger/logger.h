@@ -31,30 +31,30 @@
 #include "../memory/memory_types.h"
 
 #define LOGFATAL(err, flags, message) \
-    log_output_func(err, flags, __BASE_FILE__, __LINE__, FSL_LOG_LEVEL_FATAL, message);
+    log_output_func(err, flags, __FILE__, __LINE__, FSL_LOG_LEVEL_FATAL, message);
 
 #define LOGERROR(err, flags, message) \
     do { \
         if (fsl_log_level_max >= FSL_LOG_LEVEL_ERROR) \
-            log_output_func(err, flags, __BASE_FILE__, __LINE__, FSL_LOG_LEVEL_ERROR, message); \
+            log_output_func(err, flags, __FILE__, __LINE__, FSL_LOG_LEVEL_ERROR, message); \
     } while (0)
 
 #define LOGWARNING(err, flags, message) \
     do { \
         if (fsl_log_level_max >= FSL_LOG_LEVEL_WARNING) \
-            log_output_func(err, flags, __BASE_FILE__, __LINE__, FSL_LOG_LEVEL_WARNING, message); \
+            log_output_func(err, flags, __FILE__, __LINE__, FSL_LOG_LEVEL_WARNING, message); \
     } while (0)
 
 #define LOGSUCCESS(flags, message) \
     do { \
         if (fsl_log_level_max >= FSL_LOG_LEVEL_SUCCESS) \
-            log_output_func(FSL_ERR_SUCCESS, flags, __BASE_FILE__, __LINE__, FSL_LOG_LEVEL_SUCCESS, message); \
+            log_output_func(FSL_ERR_SUCCESS, flags, __FILE__, __LINE__, FSL_LOG_LEVEL_SUCCESS, message); \
     } while (0)
 
 #define LOGINFO(flags, message) \
     do { \
         if (fsl_log_level_max >= FSL_LOG_LEVEL_INFO) \
-            log_output_func(FSL_ERR_SUCCESS, flags, __BASE_FILE__, __LINE__, FSL_LOG_LEVEL_INFO, message); \
+            log_output_func(FSL_ERR_SUCCESS, flags, __FILE__, __LINE__, FSL_LOG_LEVEL_INFO, message); \
     } while (0)
 
 #define LOGFATALEX(err, flags, file, line, message) \
@@ -91,7 +91,7 @@
 #   define LOGDEBUG(flags, message) \
     do { \
         if (fsl_log_level_max >= FSL_LOG_LEVEL_DEBUG) \
-            log_output_func(FSL_ERR_SUCCESS, flags, __BASE_FILE__, __LINE__, FSL_LOG_LEVEL_DEBUG, message); \
+            log_output_func(FSL_ERR_SUCCESS, flags, __FILE__, __LINE__, FSL_LOG_LEVEL_DEBUG, message); \
     } while (0)
 
 #   define LOGDEBUGEX(flags, file, line, message) \
@@ -108,7 +108,7 @@
 #   define LOGTRACE(flags, message) \
     do { \
         if (fsl_log_level_max >= FSL_LOG_LEVEL_TRACE) \
-        log_output_func(FSL_ERR_SUCCESS, flags, __BASE_FILE__, __LINE__, FSL_LOG_LEVEL_TRACE, message); \
+        log_output_func(FSL_ERR_SUCCESS, flags, __FILE__, __LINE__, FSL_LOG_LEVEL_TRACE, message); \
     } while (0)
 
 #   define LOGTRACEEX(flags, file, line, message) \

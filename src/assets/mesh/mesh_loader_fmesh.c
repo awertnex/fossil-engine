@@ -29,6 +29,7 @@
 #include "../../logger/logger.h"
 #include "../../logger/logger_messages_internal.h"
 #include "../../memory/memory.h"
+#include "../../serialization/serialization.h"
 #include "../../string/string.h"
 
 #include "../asset_types.h"
@@ -58,20 +59,21 @@ b8 mesh_is_cooked_internal(const fsl_fs_path *path)
 
 u32 mesh_load_fmesh_internal(const fsl_fs_path *path, fsl_array *vertex_buf, fsl_array *index_buf)
 {
-    FILE *file = NULL;
-    fsl_file_format_fmesh file_data = {0};
-    u64 cache[4] = {0};
+    fsl_file_format_fmesh file_format = {0};
+    u64 hash_start = 0;
+    u64 vertex_pos = 0;
+    u64 index_pos = 0;
+    u8 *data = NULL;
+    u64 len = 0;
+    u64 cursor = 0;
+    u32 err_cache = 0;
 
-    if ((file = fopen(path, "rb")) == NULL)
-    {
-        LOGERROR(FSL_ERR_FILE_OPEN_FAIL,
-                FSL_FLAG_LOG_NO_VERBOSE,
-                MSG_FILE_OPEN_FAIL(path));
+    len = fsl_file_contents_get(path, (void*)&data, FALSE);
+    if (fsl_err != FSL_ERR_SUCCESS || !data)
         return fsl_err;
-    }
 
-    fread(&file_data.asset_type, 1, sizeof(u64), file);
-    if (file_data.asset_type != FSL_ASSET_MESH)
+    cursor += fsl_buf_read_u64(&file_format.asset_type, data + cursor);
+    if (file_format.asset_type != FSL_ASSET_MESH)
     {
         LOGERROR(FSL_ERR_FILE_FORMAT_INVALID,
                 FSL_FLAG_LOG_NO_VERBOSE,
@@ -79,8 +81,9 @@ u32 mesh_load_fmesh_internal(const fsl_fs_path *path, fsl_array *vertex_buf, fsl
         goto cleanup;
     }
 
-    fread(file_data.id, 1, strlen(MESH_FILE_ID), file);
-    if (strncmp(file_data.id, MESH_FILE_ID, strlen(MESH_FILE_ID)))
+    cursor += fsl_buf_read_u64(&file_format.magic, data + cursor);
+
+    if (file_format.magic != MESH_FILE_MAGIC)
     {
         LOGERROR(FSL_ERR_FILE_FORMAT_INVALID,
                 FSL_FLAG_LOG_NO_VERBOSE,
@@ -88,10 +91,15 @@ u32 mesh_load_fmesh_internal(const fsl_fs_path *path, fsl_array *vertex_buf, fsl
         goto cleanup;
     }
 
-    fread(cache, 1, 4 * sizeof(u64), file);
-    fread(&file_data.hash, 1, sizeof(u64), file);
-
-    if (file_data.hash != fsl_hash_fnv1a_u64(cache, 4 * sizeof(u64)))
+    hash_start = cursor;
+    cursor += fsl_buf_read_u64(&file_format.vertex_size, data + cursor);
+    cursor += fsl_buf_read_u64(&file_format.vertex_len, data + cursor);
+    cursor += fsl_buf_read_u64(&file_format.index_size, data + cursor);
+    cursor += fsl_buf_read_u64(&file_format.index_len, data + cursor);
+    cursor += fsl_buf_read_u64(&file_format.hash, data + cursor);
+    vertex_pos = cursor;
+    index_pos = vertex_pos + file_format.vertex_size * file_format.vertex_len;
+    if (file_format.hash != fsl_hash_fnv1a_u64(data + hash_start, 4 * sizeof(u64)))
     {
         LOGERROR(FSL_ERR_FILE_DATA_CORRUPT,
                 FSL_FLAG_LOG_NO_VERBOSE,
@@ -99,33 +107,30 @@ u32 mesh_load_fmesh_internal(const fsl_fs_path *path, fsl_array *vertex_buf, fsl
         goto cleanup;
     }
 
-    file_data.vertex_size = cache[0];
-    file_data.vertex_len = cache[1];
-    file_data.index_size = cache[2];
-    file_data.index_len = cache[3];
-
-    if (file_data.vertex_size && file_data.vertex_len &&
+    if (file_format.vertex_size && file_format.vertex_len &&
             fsl_mem_array_init(vertex_buf) != FSL_ERR_SUCCESS)
         goto cleanup;
 
-    if (file_data.index_size && file_data.index_len &&
+    if (file_format.index_size && file_format.index_len &&
             fsl_mem_array_init(index_buf) != FSL_ERR_SUCCESS)
         goto cleanup;
 
-    fsl_mem_array_push(vertex_buf, NULL, file_data.vertex_size * file_data.vertex_len);
-    fsl_mem_array_push(index_buf, NULL, file_data.index_size * file_data.index_len);
+    fsl_mem_array_push(vertex_buf, data + vertex_pos,
+            file_format.vertex_size * file_format.vertex_len);
+    fsl_mem_array_push(index_buf, data + index_pos,
+            file_format.index_size * file_format.index_len);
 
-    fread(vertex_buf->buf, file_data.vertex_size, file_data.vertex_len, file);
-    fread(index_buf->buf, file_data.index_size, file_data.index_len, file);
-
-    fclose(file);
+    fsl_mem_free((void*)&data, len, "mesh_load_fmesh_internal().data");
     fsl_err = FSL_ERR_SUCCESS;
     return fsl_err;
 
 cleanup:
 
-    if (file)
-        fclose(file);
+    err_cache = fsl_err;
+    fsl_mem_array_free(index_buf);
+    fsl_mem_array_free(vertex_buf);
+    fsl_mem_free((void*)&data, len, "mesh_load_fmesh_internal().data");
+    fsl_err = err_cache;
     return fsl_err;
 }
 
@@ -133,44 +138,73 @@ u32 mesh_export_fmesh_internal(const fsl_fs_path *path, fsl_array vertex_buf, fs
 {
     fsl_fs_path path_temp[FSL_PATH_CAP] = {0};
     str *extension = NULL;
-    FILE *file = NULL;
-    u64 bytes_written = 0;
-    fsl_file_format_fmesh file_data = {0};
-    u64 cache[4] = {0};
+    fsl_file_format_fmesh file_format = {0};
+    u64 hash_start = 0;
+    u8 *data = NULL;
+    u64 len = 0;
+    u64 cursor = 0;
+    u32 err_cache = 0;
 
     snprintf(path_temp, FSL_PATH_CAP, "%s", path);
     extension = strrchr(path_temp, '.');
     if (extension)
     {
         ++extension;
-        snprintf(extension, strlen(FSL_FILE_FORMAT_NAME_FOSSIL_MESH) + 1, "%s", FSL_FILE_FORMAT_NAME_FOSSIL_MESH);
+        snprintf(extension, strlen(FSL_FILE_FORMAT_NAME_FOSSIL_MESH) + 1, "%s",
+                FSL_FILE_FORMAT_NAME_FOSSIL_MESH);
     }
 
-    if ((file = fopen(path_temp, "wb")) == NULL)
+    len += sizeof(file_format.asset_type);
+    len += sizeof(file_format.magic);
+    len += sizeof(file_format.vertex_size);
+    len += sizeof(file_format.vertex_len);
+    len += sizeof(file_format.index_size);
+    len += sizeof(file_format.index_len);
+    len += sizeof(file_format.hash);
+    len += vertex_buf.cursor;
+    len += index_buf.cursor;
+
+    if (fsl_mem_map((void*)&data, len, "mesh_export_fmesh_internal().data") != FSL_ERR_SUCCESS)
     {
-        LOGERROR(FSL_ERR_FILE_OPEN_FAIL,
+        LOGERROR(FSL_ERR_FMESH_EXPORT_FAIL,
                 FSL_FLAG_LOG_NO_VERBOSE,
-                MSG_FILE_OPEN_FAIL(path_temp));
+                MSG_MESH_EXPORT_FMESH_FAIL(path_temp, len));
         return fsl_err;
     }
 
-    file_data.asset_type = FSL_ASSET_MESH;
-    cache[0] = sizeof(struct mesh_vertex);
-    cache[1] = vertex_buf.cursor / sizeof(struct mesh_vertex);
-    cache[2] = sizeof(u64);
-    cache[3] = index_buf.cursor / sizeof(u64);
-    file_data.hash = fsl_hash_fnv1a_u64(cache, 4 * sizeof(u64));
+    file_format.asset_type = FSL_ASSET_MESH;
+    file_format.magic = MESH_FILE_MAGIC;
+    file_format.vertex_size = sizeof(fsl_mesh_vertex);
+    file_format.vertex_len = vertex_buf.cursor / sizeof(fsl_mesh_vertex);
+    file_format.index_size = sizeof(u64);
+    file_format.index_len = index_buf.cursor / sizeof(u64);
 
-    bytes_written += fwrite(&file_data.asset_type, 1, sizeof(u64), file);
-    bytes_written += fwrite(MESH_FILE_ID, 1, strlen(MESH_FILE_ID), file);
-    bytes_written += fwrite(cache, 1, 4 * sizeof(u64), file);
-    bytes_written += fwrite(&file_data.hash, 1, sizeof(u64), file);
-    bytes_written += fwrite(vertex_buf.buf, 1, vertex_buf.cursor, file);
-    bytes_written += fwrite(index_buf.buf, 1, index_buf.cursor, file);
+    cursor += fsl_buf_write_u64(data + cursor, file_format.asset_type);
+    cursor += fsl_buf_write_u64(data + cursor, file_format.magic);
+    hash_start = cursor;
+    cursor += fsl_buf_write_u64(data + cursor, file_format.vertex_size);
+    cursor += fsl_buf_write_u64(data + cursor, file_format.vertex_len);
+    cursor += fsl_buf_write_u64(data + cursor, file_format.index_size);
+    cursor += fsl_buf_write_u64(data + cursor, file_format.index_len);
+    file_format.hash = fsl_hash_fnv1a_u64(data + hash_start, 4 * sizeof(u64));
+    cursor += fsl_buf_write_u64(data + cursor, file_format.hash);
+    cursor += fsl_buf_write_len_f32(data + cursor, vertex_buf.buf, vertex_buf.cursor / sizeof(f32));
+    cursor += fsl_buf_write_len_f32(data + cursor, index_buf.buf, index_buf.cursor / sizeof(f32));
 
+    if (fsl_file_write(path_temp, cursor, data, FALSE, FALSE) != FSL_ERR_SUCCESS)
+        goto cleanup;
+
+    fsl_mem_unmap((void*)&data, cursor, "mesh_export_fmesh_internal().data");
     LOGSUCCESS(FSL_FLAG_LOG_NO_VERBOSE,
-            MSG_MESH_EXPORT_FMESH(path_temp, bytes_written));
-    fclose(file);
+            MSG_MESH_EXPORT_FMESH(path_temp, cursor));
+
     fsl_err = FSL_ERR_SUCCESS;
+    return fsl_err;
+
+cleanup:
+
+    err_cache = fsl_err;
+    fsl_mem_unmap((void*)&data, cursor, "mesh_export_fmesh_internal().data");
+    fsl_err = err_cache;
     return fsl_err;
 }

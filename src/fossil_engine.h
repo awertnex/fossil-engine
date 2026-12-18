@@ -59,6 +59,7 @@
 #include "physics/physics_types.h"
 #include "physics/transform.h"
 #include "process/process.h"
+#include "serialization/serialization.h"
 #include "shaders/shader_types.h"
 #include "shaders/shaders.h"
 #include "string/string.h"

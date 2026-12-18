@@ -440,23 +440,23 @@ u64 fsl_rle(void *data, fsl_size size, fsl_cap len)
     return j;
 }
 
-u64 fsl_hash_djb2_u64(void *data, fsl_cap len)
+u64 fsl_hash_djb2_u64(const void *data, fsl_cap len)
 {
-    u8* d = (u8*)data;
-    u8* end = d + len;
+    const u8* d = (const u8*)data;
+    const u8* end = d + len;
     u64 h = 5381;
     for (; d < end || *d; ++d)
         h = ((h << 5) + h) + *d;
     return h;
 }
 
-u64 fsl_hash_fnv1a_u64(void *data, fsl_cap len)
+u64 fsl_hash_fnv1a_u64(const void *data, fsl_cap len)
 {
-    u8 *d = (u8*)data;
-    u8 *end = d + len;
-    u64 h = 2166136261;
+    const u8 *d = (const u8*)data;
+    const u8 *end = d + len;
+    u64 h = 14695981039346656037ul;
     for (; d < end; ++d)
-        h = (h ^ *d) * 1099511628211;
+        h = (h ^ *d) * 1099511628211ul;
     return h;
 }
 

@@ -65,7 +65,7 @@
             if (expression) {} \
             else \
             { \
-                assert_log_func(#expression, FSL_NULL, __FILE__, __LINE__); \
+                assert_log_func(#expression, "", __FILE__, __LINE__); \
                 fsl_debug_break(); \
             } \
         }

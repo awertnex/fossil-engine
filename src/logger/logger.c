@@ -217,7 +217,7 @@ cleanup:
     fsl_err = FSL_ERR_LOGGER_INIT_FAIL;
     log_str_get_internal("Failed to Initialize Logger, Process Aborted", str_out,
             FSL_FLAG_LOG_TAG | FSL_FLAG_LOG_TERM_COLOR,
-            TRUE, FSL_LOG_LEVEL_FATAL, FSL_ERR_LOGGER_INIT_FAIL, __BASE_FILE__, __LINE__);
+            TRUE, FSL_LOG_LEVEL_FATAL, FSL_ERR_LOGGER_INIT_FAIL, __FILE__, __LINE__);
     fprintf(stderr, "%s\n", str_out);
     return fsl_err;
 }
