@@ -274,13 +274,13 @@ void input_update(hhc_player *p)
         {
             p->flag |= FLAG_PLAYER_ZOOMER;
             LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
-                    "Zoom Toggled On\n");
+                    "Zoom Toggled On");
         }
         if (fsl_is_key_release(bind_zoom))
         {
             p->flag &= ~FLAG_PLAYER_ZOOMER;
             LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
-                    "Zoom Toggled Off\n");
+                    "Zoom Toggled Off");
         }
 
         if (fsl_is_key_press(bind_toggle_flashlight))
@@ -289,10 +289,10 @@ void input_update(hhc_player *p)
 
             if (p->flag & FLAG_PLAYER_FLASHLIGHT)
                 LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
-                        "Flashlight Toggled On\n");
+                        "Flashlight Toggled On");
             else
                 LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
-                        "Flashlight Toggled Off\n");
+                        "Flashlight Toggled Off");
         }
     }
     else
@@ -301,21 +301,21 @@ void input_update(hhc_player *p)
         {
             p->flag &= ~FLAG_PLAYER_CINEMATIC_MOTION;
             LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
-                    "Cinematic Motion Toggled Off\n");
+                    "Cinematic Motion Toggled Off");
         }
 
         if (p->flag & FLAG_PLAYER_ZOOMER)
         {
             p->flag &= ~FLAG_PLAYER_ZOOMER;
             LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
-                    "Zoom Toggled Off\n");
+                    "Zoom Toggled Off");
         }
 
         if (p->flag & FLAG_PLAYER_FLASHLIGHT)
         {
             p->flag &= ~FLAG_PLAYER_FLASHLIGHT;
             LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
-                    "Flashlight Toggled Off\n");
+                    "Flashlight Toggled Off");
         }
     }
 
@@ -334,10 +334,10 @@ void input_update(hhc_player *p)
 
         if (shader_err == FSL_ERR_SUCCESS)
             LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
-                    "Shaders Reloaded!\n");
+                    "Shaders Reloaded!");
         else
             LOGERROR(shader_err, FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
-                    "Failed to Reload Shaders\n");
+                    "Failed to Reload Shaders");
     }
 
     if (fsl_is_key_press(bind_toggle_super_debug))

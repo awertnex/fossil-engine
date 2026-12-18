@@ -720,7 +720,7 @@ documented like so:
  *
  *  @note called indirectly via a macro-wrapper.
  */
-FSLAPI void fsl_log_output_func();
+FSLAPI void log_output_func();
 ```
 
 ## 4 file structure

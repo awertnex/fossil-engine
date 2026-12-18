@@ -17,6 +17,49 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## unreleased
 
 #### added
+- add implicit newline (`\n`) character to function `log_output_func()`.
+- add header and module 'src/debug/debug_assert.h' for assert macros.
+- add header 'src/debug/debug_static_assert.h' for static assert macros.
+- add debug breakpoint when calling `LOGFATAL()`.
+- add module 'src/serialization': write data to and read data from byte buffers
+  in predictable byte order.
+
+#### changed
+- change function name `fsl_log_output_func()` to `log_output_func()`.
+- change function `fsl_hash_fnv1a_u64()` implementation.
+
+#### security
+- the function `fsl_projection_perspective_update()` has gimbal lock.
+- UI elements bake every time you call a modification function on it. (e.g.,
+  calling `fsl_ui_element_position_set()`.)
+- the 'obj' loader possibly has a bug due to hash-table collisions:
+    - sometimes faces disappear when ordered in specific ways in the obj file.
+- the 'obj' loader does not handle concave faces smartly, just loads them as
+  they are.
+- function `fsl_mem_arena_pop()` does not use arena's freelist properly yet.
+  (adds handles to freelist linearly, but no free-region merging or sorting)
+- graph UI elements don't have zoom yet.
+
+## [0.27.1-beta] - 2026-12-17
+
+#### changed
+- update buildtool version to `v1.11.2`.
+
+#### security
+- the function `fsl_projection_perspective_update()` has gimbal lock.
+- UI elements bake every time you call a modification function on it. (e.g.,
+  calling `fsl_ui_element_position_set()`.)
+- the 'obj' loader possibly has a bug due to hash-table collisions:
+    - sometimes faces disappear when ordered in specific ways in the obj file.
+- the 'obj' loader does not handle concave faces smartly, just loads them as
+  they are.
+- function `fsl_mem_arena_pop()` does not use arena's freelist properly yet.
+  (adds handles to freelist linearly, but no free-region merging or sorting)
+- graph UI elements don't have zoom yet.
+
+## [0.27.0-beta] - 2026-12-17
+
+#### added
 - add support for windows.
 - add definition `FSL_INFINITY` in module 'math/'.
 
@@ -49,6 +92,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   unix epoch, 1970-01-01 00:00:00 UTC.
 - add function `fsl_request_multisample()`: enable/disable MSAA and set number
   of samples.
+
+#### changed
+- update buildtool version to `v1.11.0`.
 
 #### deprecated
 - deprecate parameter `multisample` in function `fsl_glfw_init()`, use function

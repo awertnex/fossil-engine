@@ -27,6 +27,7 @@ SRC = external/glad/gl.c \
 	  physics/collision.c \
 	  physics/physics.c \
 	  process/process_$(PLATFORM).c \
+	  serialization/serialization.c \
 	  shaders/shaders.c \
 	  shaders/shader_pre_processor.c \
 	  string/string.c \
@@ -62,6 +63,7 @@ package: link
 	@mkdir -p \
 		fossil/deps/fossil/assets/mesh/ \
 		fossil/deps/fossil/common/ \
+		fossil/deps/fossil/debug/ \
 		fossil/deps/fossil/engine/ \
 		fossil/deps/fossil/file_io/ \
 		fossil/deps/fossil/input/ \
@@ -71,6 +73,7 @@ package: link
 		fossil/deps/fossil/memory/ \
 		fossil/deps/fossil/physics/ \
 		fossil/deps/fossil/process/ \
+		fossil/deps/fossil/serialization/ \
 		fossil/deps/fossil/shaders/ \
 		fossil/deps/fossil/string/ \
 		fossil/deps/fossil/time/ \
@@ -86,6 +89,7 @@ package: link
 	@cp -pr $(FSL_DIR_OUT)/*						fossil/$(FSL_DIR_OUT)/
 	@cp -pr $(FSL_DIR_OUT)/*						fossil/fossil/
 	@cp -pr $(DIR_SRC)/common/						fossil/deps/fossil/
+	@cp -pr $(DIR_SRC)/debug/						fossil/deps/fossil/
 	@cp -pr $(DIR_SRC)/external/buildtool/			fossil/deps/fossil/external/
 	@cp -p	$(DIR_SRC)/external/glfw3.h				fossil/deps/fossil/external/
 	@cp -p	$(DIR_SRC)/external/glad/gl.h			fossil/deps/fossil/external/glad/
@@ -99,7 +103,8 @@ package: link
 	@cp -p	$(DIR_SRC)/input/input.h				fossil/deps/fossil/input/
 	@cp -p	$(DIR_SRC)/input/input_key_codes.h		fossil/deps/fossil/input/
 	@cp -p	$(DIR_SRC)/logger/logger.h				fossil/deps/fossil/logger/
-	@cp -p	$(DIR_SRC)/math/math.h \
+	@cp -p \
+		$(DIR_SRC)/math/math.h \
 		$(DIR_SRC)/math/matrix.h \
 		$(DIR_SRC)/math/noise.h \
 		$(DIR_SRC)/math/trigonometry.h \
@@ -111,11 +116,14 @@ package: link
 	@cp -p	$(DIR_SRC)/physics/transform.h			fossil/deps/fossil/physics/
 	@cp -p	$(DIR_SRC)/physics/physics_types.h		fossil/deps/fossil/physics/
 	@cp -p	$(DIR_SRC)/process/process.h			fossil/deps/fossil/process/
+	@cp -p	$(DIR_SRC)/serialization/serialization.h	fossil/deps/fossil/serialization/
+	@cp -p	$(DIR_SRC)/serialization/serialization_endianness.h	fossil/deps/fossil/serialization/
 	@cp -p	$(DIR_SRC)/shaders/shader_types.h		fossil/deps/fossil/shaders/
 	@cp -p	$(DIR_SRC)/shaders/shaders.h			fossil/deps/fossil/shaders/
 	@cp -p	$(DIR_SRC)/string/string.h				fossil/deps/fossil/string/
 	@cp -p	$(DIR_SRC)/time/time.h					fossil/deps/fossil/time/
-	@cp -p	$(DIR_SRC)/ui/ui.h \
+	@cp -p \
+		$(DIR_SRC)/ui/ui.h \
 		$(DIR_SRC)/ui/ui_config.h \
 		$(DIR_SRC)/ui/ui_element.h \
 		$(DIR_SRC)/ui/ui_event.h \

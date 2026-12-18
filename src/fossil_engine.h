@@ -37,6 +37,9 @@
 #include "common/session.h"
 #include "common/types.h"
 
+#include "debug/debug_assert.h"
+#include "debug/debug_static_assert.h"
+
 #include "assets/asset_types.h"
 #include "assets/assets.h"
 #include "assets/mesh/mesh.h"
@@ -56,6 +59,7 @@
 #include "physics/physics_types.h"
 #include "physics/transform.h"
 #include "process/process.h"
+#include "serialization/serialization.h"
 #include "shaders/shader_types.h"
 #include "shaders/shaders.h"
 #include "string/string.h"
