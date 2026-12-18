@@ -56,7 +56,7 @@ static str str_files[][CMD_SIZE] =
     DIR_SRC"physics/collision.c",
     DIR_SRC"physics/physics.c",
     DIR_SRC"process/process_"FSL_PLATFORM".c",
-	DIR_SRC"serialization/serialization.c",
+    DIR_SRC"serialization/serialization.c",
     DIR_SRC"shaders/shaders.c",
     DIR_SRC"shaders/shader_pre_processor.c",
     DIR_SRC"string/string.c",

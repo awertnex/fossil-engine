@@ -72,7 +72,7 @@ u64 fsl_write_be_f32(void *dst, f32 src) BUF_FUNC_IMPL(fsl_htobe32, &src, f32, u
 u64 fsl_write_be_u64(void *dst, u64 src) BUF_FUNC_IMPL(fsl_htobe64, &src, u64, u64, 8, 1)
 u64 fsl_write_be_i64(void *dst, i64 src) BUF_FUNC_IMPL(fsl_htobe64, &src, i64, u64, 8, 1)
 u64 fsl_write_be_f64(void *dst, f64 src) BUF_FUNC_IMPL(fsl_htobe64, &src, f64, u64, 8, 1)
-                     
+
 u64 fsl_write_be_buf_u8(void *dst, const void *src, u64 len) BUF_FUNC_IMPL(fsl_htobe8, src, u8, u8, 1, len)
 u64 fsl_write_be_buf_i8(void *dst, const void *src, u64 len) BUF_FUNC_IMPL(fsl_htobe8, src, i8, u8, 1, len)
 u64 fsl_write_be_buf_u16(void *dst, const void *src, u64 len) BUF_FUNC_IMPL(fsl_htobe16, src, u16, u16, 2, len)

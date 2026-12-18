@@ -50,7 +50,7 @@
 #   define fsl_stat(name, st)       lstat(name, st)
 #   define fsl_chmod(name, n)       lchmod(name, n)
 #else
-#	error "Unknown Platform"
+#   error "Unknown Platform"
 #endif /* FSL_PLATFORM */
 
 #if FSL_PLATFORM_WIN
