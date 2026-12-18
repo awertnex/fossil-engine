@@ -14,6 +14,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
    here at engine version `v0.3.3-beta` (2026-01-24), which makes `v0.3.4-beta`
    the first version of the engine as standalone in this repo.
 
+## unreleased
+
+#### added
+- add serialization macros for write and read (they're literally the same
+  function, just with the parameters swapped for `src` and `dst`).
+    - I did this because the call site can look spaghettified when using the
+      write function to read from the same buffer for different data
+      destinations.
+
 ## [0.28.0-beta] - 2026-12-18
 
 #### added
