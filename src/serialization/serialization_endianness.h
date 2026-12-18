@@ -25,12 +25,12 @@
 
 #include "../common/api.h"
 
-#ifdef FSL_PLATFORM_WIN
+#if FSL_PLATFORM_WIN
 #   include <stdlib.h>
 #   define fsl_bswap16(x) _byteswap_ushort(x)
 #   define fsl_bswap32(x) _byteswap_ulong(x)
 #   define fsl_bswap64(x) _byteswap_uint64(x)
-#elifdef FSL_PLATFORM_LINUX
+#elif FSL_PLATFORM_LINUX
 #   define fsl_bswap16(x) __builtin_bswap_16(x)
 #   define fsl_bswap32(x) __builtin_bswap_32(x)
 #   define fsl_bswap64(x) __builtin_bswap_64(x)
@@ -51,7 +51,7 @@
 #define fsl_be8toh(x) (x)
 #define fsl_le8toh(x) (x)
 
-#ifdef FSL_LITTLE_ENDIAN
+#if FSL_LITTLE_ENDIAN
 #   define fsl_htobe16(x) fsl_bswap16(x)
 #   define fsl_htole16(x) (x)
 #   define fsl_be16toh(x) fsl_bswap16(x)
@@ -66,7 +66,7 @@
 #   define fsl_htole64(x) (x)
 #   define fsl_be64toh(x) fsl_bswap64(x)
 #   define fsl_le64toh(x) (x)
-#else
+#elif FSL_BIG_ENDIAN
 #   define fsl_htobe16(x) (x)
 #   define fsl_htole16(x) fsl_bswap16(x)
 #   define fsl_be16toh(x) (x)
