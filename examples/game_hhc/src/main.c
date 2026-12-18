@@ -39,6 +39,7 @@
 #include "plugins/chunking_debug_tools/chunking_debug_tools.h"
 #include "plugins/super_debugger/super_debugger.h"
 
+#include <stdio.h>
 #include <stddef.h>
 #include <inttypes.h>
 #include <math.h>

@@ -25,61 +25,105 @@
 
 #include <string.h>
 
-#define BUF_FUNC_IMPL(func, src, type_src, type_dst, size, len) \
+#define SERIALIZE_FUNC_IMPL(func, src, type, size, len) \
 { \
-    type_dst b = 0; \
-    const type_src *s = (const type_src *)src; \
-    const type_src *e = s + len; \
-    type_dst *d = (type_dst*)dst; \
+    type b = 0; \
+    const type *s = (const type *)src; \
+    const type *e = s + len; \
+    type *d = (type*)dst; \
     for (; s < e; ++s, ++d) \
     { \
-        memcpy((void*)&b, (const void*)s, size); \
+        memcpy((void*)&b, (const void *)s, size); \
         b = func(b); \
-        memcpy((void*)d, (const void*)&b, size); \
+        memcpy((void*)d, (const void *)&b, size); \
     } \
     return size * len; \
 }
 
-u64 fsl_write_le_u8(void *dst, u8 src) BUF_FUNC_IMPL(fsl_htole8, &src, u8, u8, 1, 1)
-u64 fsl_write_le_i8(void *dst, i8 src) BUF_FUNC_IMPL(fsl_htole8, &src, i8, u8, 1, 1)
-u64 fsl_write_le_u16(void *dst, u16 src) BUF_FUNC_IMPL(fsl_htole16, &src, u16, u16, 2, 1)
-u64 fsl_write_le_i16(void *dst, i16 src) BUF_FUNC_IMPL(fsl_htole16, &src, i16, u16, 2, 1)
-u64 fsl_write_le_u32(void *dst, u32 src) BUF_FUNC_IMPL(fsl_htole32, &src, u32, u32, 4, 1)
-u64 fsl_write_le_i32(void *dst, i32 src) BUF_FUNC_IMPL(fsl_htole32, &src, i32, u32, 4, 1)
-u64 fsl_write_le_f32(void *dst, f32 src) BUF_FUNC_IMPL(fsl_htole32, &src, f32, u32, 4, 1)
-u64 fsl_write_le_u64(void *dst, u64 src) BUF_FUNC_IMPL(fsl_htole64, &src, u64, u64, 8, 1)
-u64 fsl_write_le_i64(void *dst, i64 src) BUF_FUNC_IMPL(fsl_htole64, &src, i64, u64, 8, 1)
-u64 fsl_write_le_f64(void *dst, f64 src) BUF_FUNC_IMPL(fsl_htole64, &src, f64, u64, 8, 1)
+u64 fsl_write_le_u8(void *dst, u8 src) SERIALIZE_FUNC_IMPL(fsl_htole8, &src, u8, 1, 1)
+u64 fsl_write_le_i8(void *dst, i8 src) SERIALIZE_FUNC_IMPL(fsl_htole8, &src, u8, 1, 1)
+u64 fsl_write_le_u16(void *dst, u16 src) SERIALIZE_FUNC_IMPL(fsl_htole16, &src, u16, 2, 1)
+u64 fsl_write_le_i16(void *dst, i16 src) SERIALIZE_FUNC_IMPL(fsl_htole16, &src, u16, 2, 1)
+u64 fsl_write_le_u32(void *dst, u32 src) SERIALIZE_FUNC_IMPL(fsl_htole32, &src, u32, 4, 1)
+u64 fsl_write_le_i32(void *dst, i32 src) SERIALIZE_FUNC_IMPL(fsl_htole32, &src, u32, 4, 1)
+u64 fsl_write_le_f32(void *dst, f32 src) SERIALIZE_FUNC_IMPL(fsl_htole32, &src, u32, 4, 1)
+u64 fsl_write_le_u64(void *dst, u64 src) SERIALIZE_FUNC_IMPL(fsl_htole64, &src, u64, 8, 1)
+u64 fsl_write_le_i64(void *dst, i64 src) SERIALIZE_FUNC_IMPL(fsl_htole64, &src, u64, 8, 1)
+u64 fsl_write_le_f64(void *dst, f64 src) SERIALIZE_FUNC_IMPL(fsl_htole64, &src, u64, 8, 1)
 
-u64 fsl_write_le_buf_u8(void *dst, const void *src, u64 len) BUF_FUNC_IMPL(fsl_htole8, src, u8, u8, 1, len)
-u64 fsl_write_le_buf_i8(void *dst, const void *src, u64 len) BUF_FUNC_IMPL(fsl_htole8, src, i8, u8, 1, len)
-u64 fsl_write_le_buf_u16(void *dst, const void *src, u64 len) BUF_FUNC_IMPL(fsl_htole16, src, u16, u16, 2, len)
-u64 fsl_write_le_buf_i16(void *dst, const void *src, u64 len) BUF_FUNC_IMPL(fsl_htole16, src, i16, u16, 2, len)
-u64 fsl_write_le_buf_u32(void *dst, const void *src, u64 len) BUF_FUNC_IMPL(fsl_htole32, src, u32, u32, 4, len)
-u64 fsl_write_le_buf_i32(void *dst, const void *src, u64 len) BUF_FUNC_IMPL(fsl_htole32, src, i32, u32, 4, len)
-u64 fsl_write_le_buf_f32(void *dst, const void *src, u64 len) BUF_FUNC_IMPL(fsl_htole32, src, f32, u32, 4, len)
-u64 fsl_write_le_buf_u64(void *dst, const void *src, u64 len) BUF_FUNC_IMPL(fsl_htole64, src, u64, u64, 8, len)
-u64 fsl_write_le_buf_i64(void *dst, const void *src, u64 len) BUF_FUNC_IMPL(fsl_htole64, src, i64, u64, 8, len)
-u64 fsl_write_le_buf_f64(void *dst, const void *src, u64 len) BUF_FUNC_IMPL(fsl_htole64, src, f64, u64, 8, len)
+u64 fsl_write_le_buf_u8(void *dst, const void *src, u64 len) SERIALIZE_FUNC_IMPL(fsl_htole8, src, u8, 1, len)
+u64 fsl_write_le_buf_i8(void *dst, const void *src, u64 len) SERIALIZE_FUNC_IMPL(fsl_htole8, src, u8, 1, len)
+u64 fsl_write_le_buf_u16(void *dst, const void *src, u64 len) SERIALIZE_FUNC_IMPL(fsl_htole16, src, u16, 2, len)
+u64 fsl_write_le_buf_i16(void *dst, const void *src, u64 len) SERIALIZE_FUNC_IMPL(fsl_htole16, src, u16, 2, len)
+u64 fsl_write_le_buf_u32(void *dst, const void *src, u64 len) SERIALIZE_FUNC_IMPL(fsl_htole32, src, u32, 4, len)
+u64 fsl_write_le_buf_i32(void *dst, const void *src, u64 len) SERIALIZE_FUNC_IMPL(fsl_htole32, src, u32, 4, len)
+u64 fsl_write_le_buf_f32(void *dst, const void *src, u64 len) SERIALIZE_FUNC_IMPL(fsl_htole32, src, u32, 4, len)
+u64 fsl_write_le_buf_u64(void *dst, const void *src, u64 len) SERIALIZE_FUNC_IMPL(fsl_htole64, src, u64, 8, len)
+u64 fsl_write_le_buf_i64(void *dst, const void *src, u64 len) SERIALIZE_FUNC_IMPL(fsl_htole64, src, u64, 8, len)
+u64 fsl_write_le_buf_f64(void *dst, const void *src, u64 len) SERIALIZE_FUNC_IMPL(fsl_htole64, src, u64, 8, len)
 
-u64 fsl_write_be_u8(void *dst, u8 src) BUF_FUNC_IMPL(fsl_htobe8, &src, u8, u8, 1, 1)
-u64 fsl_write_be_i8(void *dst, i8 src) BUF_FUNC_IMPL(fsl_htobe8, &src, i8, u8, 1, 1)
-u64 fsl_write_be_u16(void *dst, u16 src) BUF_FUNC_IMPL(fsl_htobe16, &src, u16, u16, 2, 1)
-u64 fsl_write_be_i16(void *dst, i16 src) BUF_FUNC_IMPL(fsl_htobe16, &src, i16, u16, 2, 1)
-u64 fsl_write_be_u32(void *dst, u32 src) BUF_FUNC_IMPL(fsl_htobe32, &src, u32, u32, 4, 1)
-u64 fsl_write_be_i32(void *dst, i32 src) BUF_FUNC_IMPL(fsl_htobe32, &src, i32, u32, 4, 1)
-u64 fsl_write_be_f32(void *dst, f32 src) BUF_FUNC_IMPL(fsl_htobe32, &src, f32, u32, 4, 1)
-u64 fsl_write_be_u64(void *dst, u64 src) BUF_FUNC_IMPL(fsl_htobe64, &src, u64, u64, 8, 1)
-u64 fsl_write_be_i64(void *dst, i64 src) BUF_FUNC_IMPL(fsl_htobe64, &src, i64, u64, 8, 1)
-u64 fsl_write_be_f64(void *dst, f64 src) BUF_FUNC_IMPL(fsl_htobe64, &src, f64, u64, 8, 1)
+u64 fsl_write_be_u8(void *dst, u8 src) SERIALIZE_FUNC_IMPL(fsl_htobe8, &src, u8, 1, 1)
+u64 fsl_write_be_i8(void *dst, i8 src) SERIALIZE_FUNC_IMPL(fsl_htobe8, &src, u8, 1, 1)
+u64 fsl_write_be_u16(void *dst, u16 src) SERIALIZE_FUNC_IMPL(fsl_htobe16, &src, u16, 2, 1)
+u64 fsl_write_be_i16(void *dst, i16 src) SERIALIZE_FUNC_IMPL(fsl_htobe16, &src, u16, 2, 1)
+u64 fsl_write_be_u32(void *dst, u32 src) SERIALIZE_FUNC_IMPL(fsl_htobe32, &src, u32, 4, 1)
+u64 fsl_write_be_i32(void *dst, i32 src) SERIALIZE_FUNC_IMPL(fsl_htobe32, &src, u32, 4, 1)
+u64 fsl_write_be_f32(void *dst, f32 src) SERIALIZE_FUNC_IMPL(fsl_htobe32, &src, u32, 4, 1)
+u64 fsl_write_be_u64(void *dst, u64 src) SERIALIZE_FUNC_IMPL(fsl_htobe64, &src, u64, 8, 1)
+u64 fsl_write_be_i64(void *dst, i64 src) SERIALIZE_FUNC_IMPL(fsl_htobe64, &src, u64, 8, 1)
+u64 fsl_write_be_f64(void *dst, f64 src) SERIALIZE_FUNC_IMPL(fsl_htobe64, &src, u64, 8, 1)
 
-u64 fsl_write_be_buf_u8(void *dst, const void *src, u64 len) BUF_FUNC_IMPL(fsl_htobe8, src, u8, u8, 1, len)
-u64 fsl_write_be_buf_i8(void *dst, const void *src, u64 len) BUF_FUNC_IMPL(fsl_htobe8, src, i8, u8, 1, len)
-u64 fsl_write_be_buf_u16(void *dst, const void *src, u64 len) BUF_FUNC_IMPL(fsl_htobe16, src, u16, u16, 2, len)
-u64 fsl_write_be_buf_i16(void *dst, const void *src, u64 len) BUF_FUNC_IMPL(fsl_htobe16, src, i16, u16, 2, len)
-u64 fsl_write_be_buf_u32(void *dst, const void *src, u64 len) BUF_FUNC_IMPL(fsl_htobe32, src, u32, u32, 4, len)
-u64 fsl_write_be_buf_i32(void *dst, const void *src, u64 len) BUF_FUNC_IMPL(fsl_htobe32, src, i32, u32, 4, len)
-u64 fsl_write_be_buf_f32(void *dst, const void *src, u64 len) BUF_FUNC_IMPL(fsl_htobe32, src, f32, u32, 4, len)
-u64 fsl_write_be_buf_u64(void *dst, const void *src, u64 len) BUF_FUNC_IMPL(fsl_htobe64, src, u64, u64, 8, len)
-u64 fsl_write_be_buf_i64(void *dst, const void *src, u64 len) BUF_FUNC_IMPL(fsl_htobe64, src, i64, u64, 8, len)
-u64 fsl_write_be_buf_f64(void *dst, const void *src, u64 len) BUF_FUNC_IMPL(fsl_htobe64, src, f64, u64, 8, len)
+u64 fsl_write_be_buf_u8(void *dst, const void *src, u64 len) SERIALIZE_FUNC_IMPL(fsl_htobe8, src, u8, 1, len)
+u64 fsl_write_be_buf_i8(void *dst, const void *src, u64 len) SERIALIZE_FUNC_IMPL(fsl_htobe8, src, u8, 1, len)
+u64 fsl_write_be_buf_u16(void *dst, const void *src, u64 len) SERIALIZE_FUNC_IMPL(fsl_htobe16, src, u16, 2, len)
+u64 fsl_write_be_buf_i16(void *dst, const void *src, u64 len) SERIALIZE_FUNC_IMPL(fsl_htobe16, src, u16, 2, len)
+u64 fsl_write_be_buf_u32(void *dst, const void *src, u64 len) SERIALIZE_FUNC_IMPL(fsl_htobe32, src, u32, 4, len)
+u64 fsl_write_be_buf_i32(void *dst, const void *src, u64 len) SERIALIZE_FUNC_IMPL(fsl_htobe32, src, u32, 4, len)
+u64 fsl_write_be_buf_f32(void *dst, const void *src, u64 len) SERIALIZE_FUNC_IMPL(fsl_htobe32, src, u32, 4, len)
+u64 fsl_write_be_buf_u64(void *dst, const void *src, u64 len) SERIALIZE_FUNC_IMPL(fsl_htobe64, src, u64, 8, len)
+u64 fsl_write_be_buf_i64(void *dst, const void *src, u64 len) SERIALIZE_FUNC_IMPL(fsl_htobe64, src, u64, 8, len)
+u64 fsl_write_be_buf_f64(void *dst, const void *src, u64 len) SERIALIZE_FUNC_IMPL(fsl_htobe64, src, u64, 8, len)
+
+u64 fsl_read_le_u8(u8 src, void *dst) SERIALIZE_FUNC_IMPL(fsl_le8toh, &src, u8, 1, 1)
+u64 fsl_read_le_i8(i8 src, void *dst) SERIALIZE_FUNC_IMPL(fsl_le8toh, &src, u8, 1, 1)
+u64 fsl_read_le_u16(u16 src, void *dst) SERIALIZE_FUNC_IMPL(fsl_le16toh, &src, u16, 2, 1)
+u64 fsl_read_le_i16(i16 src, void *dst) SERIALIZE_FUNC_IMPL(fsl_le16toh, &src, u16, 2, 1)
+u64 fsl_read_le_u32(u32 src, void *dst) SERIALIZE_FUNC_IMPL(fsl_le32toh, &src, u32, 4, 1)
+u64 fsl_read_le_i32(i32 src, void *dst) SERIALIZE_FUNC_IMPL(fsl_le32toh, &src, u32, 4, 1)
+u64 fsl_read_le_f32(f32 src, void *dst) SERIALIZE_FUNC_IMPL(fsl_le32toh, &src, u32, 4, 1)
+u64 fsl_read_le_u64(u64 src, void *dst) SERIALIZE_FUNC_IMPL(fsl_le64toh, &src, u64, 8, 1)
+u64 fsl_read_le_i64(i64 src, void *dst) SERIALIZE_FUNC_IMPL(fsl_le64toh, &src, u64, 8, 1)
+u64 fsl_read_le_f64(f64 src, void *dst) SERIALIZE_FUNC_IMPL(fsl_le64toh, &src, u64, 8, 1)
+
+u64 fsl_read_le_buf_u8(const void *src, void *dst, u64 len) SERIALIZE_FUNC_IMPL(fsl_le8toh, src, u8, 1, len)
+u64 fsl_read_le_buf_i8(const void *src, void *dst, u64 len) SERIALIZE_FUNC_IMPL(fsl_le8toh, src, u8, 1, len)
+u64 fsl_read_le_buf_u16(const void *src, void *dst, u64 len) SERIALIZE_FUNC_IMPL(fsl_le16toh, src, u16, 2, len)
+u64 fsl_read_le_buf_i16(const void *src, void *dst, u64 len) SERIALIZE_FUNC_IMPL(fsl_le16toh, src, u16, 2, len)
+u64 fsl_read_le_buf_u32(const void *src, void *dst, u64 len) SERIALIZE_FUNC_IMPL(fsl_le32toh, src, u32, 4, len)
+u64 fsl_read_le_buf_i32(const void *src, void *dst, u64 len) SERIALIZE_FUNC_IMPL(fsl_le32toh, src, u32, 4, len)
+u64 fsl_read_le_buf_f32(const void *src, void *dst, u64 len) SERIALIZE_FUNC_IMPL(fsl_le32toh, src, u32, 4, len)
+u64 fsl_read_le_buf_u64(const void *src, void *dst, u64 len) SERIALIZE_FUNC_IMPL(fsl_le64toh, src, u64, 8, len)
+u64 fsl_read_le_buf_i64(const void *src, void *dst, u64 len) SERIALIZE_FUNC_IMPL(fsl_le64toh, src, u64, 8, len)
+u64 fsl_read_le_buf_f64(const void *src, void *dst, u64 len) SERIALIZE_FUNC_IMPL(fsl_le64toh, src, u64, 8, len)
+
+u64 fsl_read_be_u8(u8 src, void *dst) SERIALIZE_FUNC_IMPL(fsl_be8toh, &src, u8, 1, 1)
+u64 fsl_read_be_i8(i8 src, void *dst) SERIALIZE_FUNC_IMPL(fsl_be8toh, &src, u8, 1, 1)
+u64 fsl_read_be_u16(u16 src, void *dst) SERIALIZE_FUNC_IMPL(fsl_be16toh, &src, u16, 2, 1)
+u64 fsl_read_be_i16(i16 src, void *dst) SERIALIZE_FUNC_IMPL(fsl_be16toh, &src, u16, 2, 1)
+u64 fsl_read_be_u32(u32 src, void *dst) SERIALIZE_FUNC_IMPL(fsl_be32toh, &src, u32, 4, 1)
+u64 fsl_read_be_i32(i32 src, void *dst) SERIALIZE_FUNC_IMPL(fsl_be32toh, &src, u32, 4, 1)
+u64 fsl_read_be_f32(f32 src, void *dst) SERIALIZE_FUNC_IMPL(fsl_be32toh, &src, u32, 4, 1)
+u64 fsl_read_be_u64(u64 src, void *dst) SERIALIZE_FUNC_IMPL(fsl_be64toh, &src, u64, 8, 1)
+u64 fsl_read_be_i64(i64 src, void *dst) SERIALIZE_FUNC_IMPL(fsl_be64toh, &src, u64, 8, 1)
+u64 fsl_read_be_f64(f64 src, void *dst) SERIALIZE_FUNC_IMPL(fsl_be64toh, &src, u64, 8, 1)
+
+u64 fsl_read_be_buf_u8(const void *src, void *dst, u64 len) SERIALIZE_FUNC_IMPL(fsl_be8toh, src, u8, 1, len)
+u64 fsl_read_be_buf_i8(const void *src, void *dst, u64 len) SERIALIZE_FUNC_IMPL(fsl_be8toh, src, u8, 1, len)
+u64 fsl_read_be_buf_u16(const void *src, void *dst, u64 len) SERIALIZE_FUNC_IMPL(fsl_be16toh, src, u16, 2, len)
+u64 fsl_read_be_buf_i16(const void *src, void *dst, u64 len) SERIALIZE_FUNC_IMPL(fsl_be16toh, src, u16, 2, len)
+u64 fsl_read_be_buf_u32(const void *src, void *dst, u64 len) SERIALIZE_FUNC_IMPL(fsl_be32toh, src, u32, 4, len)
+u64 fsl_read_be_buf_i32(const void *src, void *dst, u64 len) SERIALIZE_FUNC_IMPL(fsl_be32toh, src, u32, 4, len)
+u64 fsl_read_be_buf_f32(const void *src, void *dst, u64 len) SERIALIZE_FUNC_IMPL(fsl_be32toh, src, u32, 4, len)
+u64 fsl_read_be_buf_u64(const void *src, void *dst, u64 len) SERIALIZE_FUNC_IMPL(fsl_be64toh, src, u64, 8, len)
+u64 fsl_read_be_buf_i64(const void *src, void *dst, u64 len) SERIALIZE_FUNC_IMPL(fsl_be64toh, src, u64, 8, len)
+u64 fsl_read_be_buf_f64(const void *src, void *dst, u64 len) SERIALIZE_FUNC_IMPL(fsl_be64toh, src, u64, 8, len)

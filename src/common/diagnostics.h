@@ -107,6 +107,7 @@
 #define FSL_ERR_FILE_COPY_FAIL              4164
 #define FSL_ERR_ASSERT_FAIL                 4165
 #define FSL_ERR_FMESH_EXPORT_FAIL           4166
+#define FSL_ERR_FUNCTION_NOT_IMPLEMENT      4167
 
 /**
  *  @brief global variable for engine-specific error codes.

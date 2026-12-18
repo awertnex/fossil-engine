@@ -22,7 +22,9 @@
  *  @remark code specific to the platform: windows.
  */
 
-#include "../common/limits.h"
+#include "../common/diagnostics.h"
+
+#include "../logger/logger.h"
 
 #include "time.h"
 
@@ -32,71 +34,62 @@
 
 u64 fsl_time_raw_nsec_get(void)
 {
-    struct timespec ts;
-    clock_gettime(CLOCK_REALTIME, &ts);
-    return (u64)ts.tv_sec * FSL_SEC2NSEC + (u64)ts.tv_nsec;
+    LOGFATAL(FSL_ERR_FUNCTION_NOT_IMPLEMENT,
+            0,
+            "Function `fsl_time_raw_nsec_get()` Not Implemented for Platform: Windows");
+    return 0;
 }
 
 u64 fsl_time_raw_usec_get(void)
 {
-    struct timespec ts;
-    clock_gettime(CLOCK_REALTIME, &ts);
-    return (u64)ts.tv_sec * FSL_SEC2USEC + (u64)ts.tv_nsec * FSL_MSEC2SEC;
+    LOGFATAL(FSL_ERR_FUNCTION_NOT_IMPLEMENT,
+            0,
+            "Function `fsl_time_raw_usec_get()` Not Implemented for Platform: Windows");
+    return 0;
 }
 
 u64 fsl_time_raw_msec_get(void)
 {
-    struct timespec ts;
-    clock_gettime(CLOCK_REALTIME, &ts);
-    return (u64)ts.tv_sec * FSL_SEC2MSEC + (u64)ts.tv_nsec * FSL_USEC2SEC;
+    LOGFATAL(FSL_ERR_FUNCTION_NOT_IMPLEMENT,
+            0,
+            "Function `fsl_time_raw_msec_get()` Not Implemented for Platform: Windows");
+    return 0;
 }
 
 u64 fsl_time_nsec_get(void)
 {
-    static u64 t = 0;
-    struct timespec ts;
-    clock_gettime(CLOCK_MONOTONIC, &ts);
-    if (!t) t = (u64)(ts.tv_sec * FSL_SEC2NSEC + ts.tv_nsec);
-    return (u64)(ts.tv_sec * FSL_SEC2NSEC + ts.tv_nsec) - t;
+    LOGFATAL(FSL_ERR_FUNCTION_NOT_IMPLEMENT,
+            0,
+            "Function `fsl_time_nsec_get()` Not Implemented for Platform: Windows");
+    return 0;
 }
 
 f64 fsl_time_nsecf_get(void)
 {
-    static u64 t = 0;
-    struct timespec ts;
-    clock_gettime(CLOCK_MONOTONIC, &ts);
-    if (!t) t = ts.tv_sec;
-    return (f64)(ts.tv_sec - t) + (f64)ts.tv_nsec * FSL_NSEC2SEC;
+    LOGFATAL(FSL_ERR_FUNCTION_NOT_IMPLEMENT,
+            0,
+            "Function `fsl_time_nsecf_get()` Not Implemented for Platform: Windows");
+    return 0.0;
 }
 
 u64 fsl_time_delta_nsec_get(void)
 {
-    static u64 curr = 0;
-    static u64 last = 0;
-    static u64 delta = 0;
-    struct timespec ts;
-    clock_gettime(CLOCK_MONOTONIC, &ts);
-    curr = ts.tv_sec * FSL_SEC2NSEC + ts.tv_nsec;
-    if (!last) last = curr;
-    delta = curr - last;
-    last = curr;
-    return delta;
+    LOGFATAL(FSL_ERR_FUNCTION_NOT_IMPLEMENT,
+            0,
+            "Function `fsl_time_delta_nsec_get()` Not Implemented for Platform: Windows");
+    return 0;
 }
 
 void fsl_time_str_get(str *dst, const str *format)
 {
-    struct timespec ts;
-    struct tm *time_metadata = {0};
-    clock_gettime(CLOCK_REALTIME, &ts);
-    time_metadata = localtime(&ts.tv_sec);
-    strftime(dst, FSL_TIME_STRING_MAX, format, time_metadata);
+    LOGFATAL(FSL_ERR_FUNCTION_NOT_IMPLEMENT,
+            0,
+            "Function `fsl_time_str_get()` Not Implemented for Platform: Windows");
 }
 
 void fsl_sleep_nsec(u64 nsec)
 {
-    u64 sec = nsec * FSL_NSEC2SEC;
-    struct timespec ts = {0};
-    ts.tv_sec = sec;
-    ts.tv_nsec = nsec - sec * FSL_SEC2NSEC;
-    clock_nanosleep(CLOCK_MONOTONIC, 0, &ts, NULL);
+    LOGFATAL(FSL_ERR_FUNCTION_NOT_IMPLEMENT,
+            0,
+            "Function `fsl_sleep_nsec()` Not Implemented for Platform: Windows");
 }

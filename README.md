@@ -1,4 +1,4 @@
-# Fossil Engine - v0.28.0-beta
+# Fossil Engine - v0.28.1-beta
 
 **a headless game engine written in C89, with minimal dependencies.**
 
