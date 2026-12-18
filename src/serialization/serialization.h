@@ -114,7 +114,7 @@ FSLAPI u64 fsl_buf_write_f64(u8 *dst, f64 src);
  *
  *  @return length written, in bytes.
  */
-FSLAPI u64 fsl_buf_read_u8(u8 *dst, u8 *src);
+FSLAPI u64 fsl_buf_read_u8(u8 *dst, const u8 *src);
 
 /**
  *  @brief read a signed 8-bit integer from a byte buffer, in little-endian
@@ -125,7 +125,7 @@ FSLAPI u64 fsl_buf_read_u8(u8 *dst, u8 *src);
  *
  *  @return length written, in bytes.
  */
-FSLAPI u64 fsl_buf_read_i8(i8 *dst, u8 *src);
+FSLAPI u64 fsl_buf_read_i8(i8 *dst, const u8 *src);
 
 /**
  *  @brief read an unsigned 16-bit integer from a byte buffer, in little-endian
@@ -136,7 +136,7 @@ FSLAPI u64 fsl_buf_read_i8(i8 *dst, u8 *src);
  *
  *  @return length written, in bytes.
  */
-FSLAPI u64 fsl_buf_read_u16(u16 *dst, u8 *src);
+FSLAPI u64 fsl_buf_read_u16(u16 *dst, const u8 *src);
 
 /**
  *  @brief read a signed 16-bit integer from a byte buffer, in little-endian
@@ -147,7 +147,7 @@ FSLAPI u64 fsl_buf_read_u16(u16 *dst, u8 *src);
  *
  *  @return length written, in bytes.
  */
-FSLAPI u64 fsl_buf_read_i16(i16 *dst, u8 *src);
+FSLAPI u64 fsl_buf_read_i16(i16 *dst, const u8 *src);
 
 /**
  *  @brief read an unsigned 32-bit integer from a byte buffer, in little-endian
@@ -158,7 +158,7 @@ FSLAPI u64 fsl_buf_read_i16(i16 *dst, u8 *src);
  *
  *  @return length written, in bytes.
  */
-FSLAPI u64 fsl_buf_read_u32(u32 *dst, u8 *src);
+FSLAPI u64 fsl_buf_read_u32(u32 *dst, const u8 *src);
 
 /**
  *  @brief read a signed 32-bit integer from a byte buffer, in little-endian
@@ -169,7 +169,7 @@ FSLAPI u64 fsl_buf_read_u32(u32 *dst, u8 *src);
  *
  *  @return length written, in bytes.
  */
-FSLAPI u64 fsl_buf_read_i32(i32 *dst, u8 *src);
+FSLAPI u64 fsl_buf_read_i32(i32 *dst, const u8 *src);
 
 /**
  *  @brief read a 32-bit float from a byte buffer, in little-endian byte-order.
@@ -179,7 +179,7 @@ FSLAPI u64 fsl_buf_read_i32(i32 *dst, u8 *src);
  *
  *  @return length written, in bytes.
  */
-FSLAPI u64 fsl_buf_read_f32(f32 *dst, u8 *src);
+FSLAPI u64 fsl_buf_read_f32(f32 *dst, const u8 *src);
 
 /**
  *  @brief read an unsigned 64-bit integer from a byte buffer, in little-endian
@@ -190,7 +190,7 @@ FSLAPI u64 fsl_buf_read_f32(f32 *dst, u8 *src);
  *
  *  @return length written, in bytes.
  */
-FSLAPI u64 fsl_buf_read_u64(u64 *dst, u8 *src);
+FSLAPI u64 fsl_buf_read_u64(u64 *dst, const u8 *src);
 
 /**
  *  @brief read a signed 64-bit integer from a byte buffer, in little-endian
@@ -201,7 +201,7 @@ FSLAPI u64 fsl_buf_read_u64(u64 *dst, u8 *src);
  *
  *  @return length written, in bytes.
  */
-FSLAPI u64 fsl_buf_read_i64(i64 *dst, u8 *src);
+FSLAPI u64 fsl_buf_read_i64(i64 *dst, const u8 *src);
 
 /**
  *  @brief read a 64-bit float from a byte buffer, in little-endian byte-order.
@@ -211,7 +211,7 @@ FSLAPI u64 fsl_buf_read_i64(i64 *dst, u8 *src);
  *
  *  @return length written, in bytes.
  */
-FSLAPI u64 fsl_buf_read_f64(f64 *dst, u8 *src);
+FSLAPI u64 fsl_buf_read_f64(f64 *dst, const u8 *src);
 
 /**
  *  @brief write an unsigned 8-bit integer buffer into a byte buffer, in
@@ -223,7 +223,7 @@ FSLAPI u64 fsl_buf_read_f64(f64 *dst, u8 *src);
  *
  *  @return length written, in bytes.
  */
-FSLAPI u64 fsl_buf_write_len_u8(u8 *dst, u8 *src, u64 len);
+FSLAPI u64 fsl_buf_write_len_u8(u8 *dst, const u8 *src, u64 len);
 
 /**
  *  @brief write a signed 8-bit integer buffer into a byte buffer, in
@@ -235,7 +235,7 @@ FSLAPI u64 fsl_buf_write_len_u8(u8 *dst, u8 *src, u64 len);
  *
  *  @return length written, in bytes.
  */
-FSLAPI u64 fsl_buf_write_len_i8(u8 *dst, i8 *src, u64 len);
+FSLAPI u64 fsl_buf_write_len_i8(u8 *dst, const i8 *src, u64 len);
 
 /**
  *  @brief write an unsigned 16-bit integer buffer into a byte buffer, in
@@ -247,7 +247,7 @@ FSLAPI u64 fsl_buf_write_len_i8(u8 *dst, i8 *src, u64 len);
  *
  *  @return length written, in bytes.
  */
-FSLAPI u64 fsl_buf_write_len_u16(u8 *dst, u16 *src, u64 len);
+FSLAPI u64 fsl_buf_write_len_u16(u8 *dst, const u16 *src, u64 len);
 
 /**
  *  @brief write a signed 16-bit integer buffer into a byte buffer, in
@@ -259,7 +259,7 @@ FSLAPI u64 fsl_buf_write_len_u16(u8 *dst, u16 *src, u64 len);
  *
  *  @return length written, in bytes.
  */
-FSLAPI u64 fsl_buf_write_len_i16(u8 *dst, i16 *src, u64 len);
+FSLAPI u64 fsl_buf_write_len_i16(u8 *dst, const i16 *src, u64 len);
 
 /**
  *  @brief write an unsigned 32-bit integer buffer into a byte buffer, in
@@ -271,7 +271,7 @@ FSLAPI u64 fsl_buf_write_len_i16(u8 *dst, i16 *src, u64 len);
  *
  *  @return length written, in bytes.
  */
-FSLAPI u64 fsl_buf_write_len_u32(u8 *dst, u32 *src, u64 len);
+FSLAPI u64 fsl_buf_write_len_u32(u8 *dst, const u32 *src, u64 len);
 
 /**
  *  @brief write a signed 32-bit integer buffer into a byte buffer, in
@@ -283,7 +283,7 @@ FSLAPI u64 fsl_buf_write_len_u32(u8 *dst, u32 *src, u64 len);
  *
  *  @return length written, in bytes.
  */
-FSLAPI u64 fsl_buf_write_len_i32(u8 *dst, i32 *src, u64 len);
+FSLAPI u64 fsl_buf_write_len_i32(u8 *dst, const i32 *src, u64 len);
 
 /**
  *  @brief write a 32-bit float buffer into a byte buffer, in little-endian
@@ -295,7 +295,7 @@ FSLAPI u64 fsl_buf_write_len_i32(u8 *dst, i32 *src, u64 len);
  *
  *  @return length written, in bytes.
  */
-FSLAPI u64 fsl_buf_write_len_f32(u8 *dst, f32 *src, u64 len);
+FSLAPI u64 fsl_buf_write_len_f32(u8 *dst, const f32 *src, u64 len);
 
 /**
  *  @brief write an unsigned 64-bit integer buffer into a byte buffer, in
@@ -307,7 +307,7 @@ FSLAPI u64 fsl_buf_write_len_f32(u8 *dst, f32 *src, u64 len);
  *
  *  @return length written, in bytes.
  */
-FSLAPI u64 fsl_buf_write_len_u64(u8 *dst, u64 *src, u64 len);
+FSLAPI u64 fsl_buf_write_len_u64(u8 *dst, const u64 *src, u64 len);
 
 /**
  *  @brief write a signed 64-bit integer buffer into a byte buffer, in
@@ -319,7 +319,7 @@ FSLAPI u64 fsl_buf_write_len_u64(u8 *dst, u64 *src, u64 len);
  *
  *  @return length written, in bytes.
  */
-FSLAPI u64 fsl_buf_write_len_i64(u8 *dst, i64 *src, u64 len);
+FSLAPI u64 fsl_buf_write_len_i64(u8 *dst, const i64 *src, u64 len);
 
 /**
  *  @brief write a 64-bit float buffer into a byte buffer, in little-endian
@@ -331,7 +331,7 @@ FSLAPI u64 fsl_buf_write_len_i64(u8 *dst, i64 *src, u64 len);
  *
  *  @return length written, in bytes.
  */
-FSLAPI u64 fsl_buf_write_len_f64(u8 *dst, f64 *src, u64 len);
+FSLAPI u64 fsl_buf_write_len_f64(u8 *dst, const f64 *src, u64 len);
 
 /**
  *  @brief read a byte buffer into an unsigned 8-bit integer buffer, in
@@ -343,7 +343,7 @@ FSLAPI u64 fsl_buf_write_len_f64(u8 *dst, f64 *src, u64 len);
  *
  *  @return length written, in bytes.
  */
-FSLAPI u64 fsl_buf_read_len_u8(u8 *dst, u8 *src, u64 len);
+FSLAPI u64 fsl_buf_read_len_u8(u8 *dst, const u8 *src, u64 len);
 
 /**
  *  @brief read a byte buffer into a signed 8-bit integer buffer, in
@@ -355,7 +355,7 @@ FSLAPI u64 fsl_buf_read_len_u8(u8 *dst, u8 *src, u64 len);
  *
  *  @return length written, in bytes.
  */
-FSLAPI u64 fsl_buf_read_len_i8(i8 *dst, u8 *src, u64 len);
+FSLAPI u64 fsl_buf_read_len_i8(i8 *dst, const u8 *src, u64 len);
 
 /**
  *  @brief read a byte buffer into an unsigned 16-bit integer buffer, in
@@ -367,7 +367,7 @@ FSLAPI u64 fsl_buf_read_len_i8(i8 *dst, u8 *src, u64 len);
  *
  *  @return length written, in bytes.
  */
-FSLAPI u64 fsl_buf_read_len_u16(u16 *dst, u8 *src, u64 len);
+FSLAPI u64 fsl_buf_read_len_u16(u16 *dst, const u8 *src, u64 len);
 
 /**
  *  @brief read a byte buffer into a signed 16-bit integer buffer, in
@@ -379,7 +379,7 @@ FSLAPI u64 fsl_buf_read_len_u16(u16 *dst, u8 *src, u64 len);
  *
  *  @return length written, in bytes.
  */
-FSLAPI u64 fsl_buf_read_len_i16(i16 *dst, u8 *src, u64 len);
+FSLAPI u64 fsl_buf_read_len_i16(i16 *dst, const u8 *src, u64 len);
 
 /**
  *  @brief read a byte buffer into an unsigned 32-bit integer buffer, in
@@ -391,7 +391,7 @@ FSLAPI u64 fsl_buf_read_len_i16(i16 *dst, u8 *src, u64 len);
  *
  *  @return length written, in bytes.
  */
-FSLAPI u64 fsl_buf_read_len_u32(u32 *dst, u8 *src, u64 len);
+FSLAPI u64 fsl_buf_read_len_u32(u32 *dst, const u8 *src, u64 len);
 
 /**
  *  @brief read a byte buffer into a signed 32-bit integer buffer, in
@@ -403,7 +403,7 @@ FSLAPI u64 fsl_buf_read_len_u32(u32 *dst, u8 *src, u64 len);
  *
  *  @return length written, in bytes.
  */
-FSLAPI u64 fsl_buf_read_len_i32(i32 *dst, u8 *src, u64 len);
+FSLAPI u64 fsl_buf_read_len_i32(i32 *dst, const u8 *src, u64 len);
 
 /**
  *  @brief read a byte buffer into a 32-bit float buffer, in little-endian
@@ -415,7 +415,7 @@ FSLAPI u64 fsl_buf_read_len_i32(i32 *dst, u8 *src, u64 len);
  *
  *  @return length written, in bytes.
  */
-FSLAPI u64 fsl_buf_read_len_f32(f32 *dst, u8 *src, u64 len);
+FSLAPI u64 fsl_buf_read_len_f32(f32 *dst, const u8 *src, u64 len);
 
 /**
  *  @brief read a byte buffer into an unsigned 64-bit integer buffer, in
@@ -427,7 +427,7 @@ FSLAPI u64 fsl_buf_read_len_f32(f32 *dst, u8 *src, u64 len);
  *
  *  @return length written, in bytes.
  */
-FSLAPI u64 fsl_buf_read_len_u64(u64 *dst, u8 *src, u64 len);
+FSLAPI u64 fsl_buf_read_len_u64(u64 *dst, const u8 *src, u64 len);
 
 /**
  *  @brief read a byte buffer into a signed 64-bit integer buffer, in
@@ -439,7 +439,7 @@ FSLAPI u64 fsl_buf_read_len_u64(u64 *dst, u8 *src, u64 len);
  *
  *  @return length written, in bytes.
  */
-FSLAPI u64 fsl_buf_read_len_i64(i64 *dst, u8 *src, u64 len);
+FSLAPI u64 fsl_buf_read_len_i64(i64 *dst, const u8 *src, u64 len);
 
 /**
  *  @brief read a byte buffer into a 64-bit float buffer, in little-endian
@@ -451,6 +451,6 @@ FSLAPI u64 fsl_buf_read_len_i64(i64 *dst, u8 *src, u64 len);
  *
  *  @return length written, in bytes.
  */
-FSLAPI u64 fsl_buf_read_len_f64(f64 *dst, u8 *src, u64 len);
+FSLAPI u64 fsl_buf_read_len_f64(f64 *dst, const u8 *src, u64 len);
 
 #endif /* FSL_SERIALIZATION_H */

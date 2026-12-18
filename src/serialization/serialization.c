@@ -26,7 +26,7 @@
 
 #define BUF_WRITE_FUNC_IMPL(src, len) \
 { \
-    u32 i = 0; \
+    u64 i = 0; \
     for (; i < len; ++dst, ++i) \
         *dst = src; \
     return len; \
@@ -34,7 +34,7 @@
 
 #define BUF_WRITE_F_FUNC_IMPL(cast, len) \
 { \
-    u32 i = 0; \
+    u64 i = 0; \
     for (; i < len; ++dst, ++i) \
         *dst = (u8)(*(cast*)&src >> ((len - 1 - i) << 3)); \
     return len; \
@@ -60,7 +60,10 @@
 
 #define BUF_READ_FUNC_IMPL(len) \
 { \
-    memcpy(dst, src, len); \
+    u8 *d = (u8*)dst; \
+    const u8 *end = (const u8 *)d + len; \
+    for (; d < end; ++src, ++d) \
+        *d = *src; \
     return len; \
 }
 
@@ -75,35 +78,35 @@ u64 fsl_buf_write_u64(u8 *dst, u64 src) BUF_WRITE_FUNC_IMPL((u8)(src >> (i << 3)
 u64 fsl_buf_write_i64(u8 *dst, i64 src) BUF_WRITE_FUNC_IMPL((u8)(src >> (i << 3)), 8)
 u64 fsl_buf_write_f64(u8 *dst, f64 src) BUF_WRITE_F_FUNC_IMPL(u64, 8)
 
-u64 fsl_buf_read_u8(u8 *dst, u8 *src) BUF_READ_FUNC_IMPL(1)
-u64 fsl_buf_read_i8(i8 *dst, u8 *src) BUF_READ_FUNC_IMPL(1)
-u64 fsl_buf_read_u16(u16 *dst, u8 *src) BUF_READ_FUNC_IMPL(2)
-u64 fsl_buf_read_i16(i16 *dst, u8 *src) BUF_READ_FUNC_IMPL(2)
-u64 fsl_buf_read_u32(u32 *dst, u8 *src) BUF_READ_FUNC_IMPL(4)
-u64 fsl_buf_read_i32(i32 *dst, u8 *src) BUF_READ_FUNC_IMPL(4)
-u64 fsl_buf_read_f32(f32 *dst, u8 *src) BUF_READ_FUNC_IMPL(4)
-u64 fsl_buf_read_u64(u64 *dst, u8 *src) BUF_READ_FUNC_IMPL(8)
-u64 fsl_buf_read_i64(i64 *dst, u8 *src) BUF_READ_FUNC_IMPL(8)
-u64 fsl_buf_read_f64(f64 *dst, u8 *src) BUF_READ_FUNC_IMPL(8)
+u64 fsl_buf_read_u8(u8 *dst, const u8 *src) BUF_READ_FUNC_IMPL(1)
+u64 fsl_buf_read_i8(i8 *dst, const u8 *src) BUF_READ_FUNC_IMPL(1)
+u64 fsl_buf_read_u16(u16 *dst, const u8 *src) BUF_READ_FUNC_IMPL(2)
+u64 fsl_buf_read_i16(i16 *dst, const u8 *src) BUF_READ_FUNC_IMPL(2)
+u64 fsl_buf_read_u32(u32 *dst, const u8 *src) BUF_READ_FUNC_IMPL(4)
+u64 fsl_buf_read_i32(i32 *dst, const u8 *src) BUF_READ_FUNC_IMPL(4)
+u64 fsl_buf_read_f32(f32 *dst, const u8 *src) BUF_READ_FUNC_IMPL(4)
+u64 fsl_buf_read_u64(u64 *dst, const u8 *src) BUF_READ_FUNC_IMPL(8)
+u64 fsl_buf_read_i64(i64 *dst, const u8 *src) BUF_READ_FUNC_IMPL(8)
+u64 fsl_buf_read_f64(f64 *dst, const u8 *src) BUF_READ_FUNC_IMPL(8)
 
-u64 fsl_buf_write_len_u8(u8 *dst, u8 *src, u64 len) BUF_WRITE_LEN_FUNC_IMPL(u8, 1, len)
-u64 fsl_buf_write_len_i8(u8 *dst, i8 *src, u64 len) BUF_WRITE_LEN_FUNC_IMPL(i8, 1, len)
-u64 fsl_buf_write_len_u16(u8 *dst, u16 *src, u64 len) BUF_WRITE_LEN_FUNC_IMPL(u16, 2, len)
-u64 fsl_buf_write_len_i16(u8 *dst, i16 *src, u64 len) BUF_WRITE_LEN_FUNC_IMPL(i16, 2, len)
-u64 fsl_buf_write_len_u32(u8 *dst, u32 *src, u64 len) BUF_WRITE_LEN_FUNC_IMPL(u32, 4, len)
-u64 fsl_buf_write_len_i32(u8 *dst, i32 *src, u64 len) BUF_WRITE_LEN_FUNC_IMPL(i32, 4, len)
-u64 fsl_buf_write_len_f32(u8 *dst, f32 *src, u64 len) BUF_WRITE_LEN_F_FUNC_IMPL(f32, u32, 4, len)
-u64 fsl_buf_write_len_u64(u8 *dst, u64 *src, u64 len) BUF_WRITE_LEN_FUNC_IMPL(u64, 8, len)
-u64 fsl_buf_write_len_i64(u8 *dst, i64 *src, u64 len) BUF_WRITE_LEN_FUNC_IMPL(i64, 8, len)
-u64 fsl_buf_write_len_f64(u8 *dst, f64 *src, u64 len) BUF_WRITE_LEN_F_FUNC_IMPL(f64, u64, 8, len)
+u64 fsl_buf_write_len_u8(u8 *dst, const u8 *src, u64 len) BUF_WRITE_LEN_FUNC_IMPL(u8, 1, len)
+u64 fsl_buf_write_len_i8(u8 *dst, const i8 *src, u64 len) BUF_WRITE_LEN_FUNC_IMPL(i8, 1, len)
+u64 fsl_buf_write_len_u16(u8 *dst, const u16 *src, u64 len) BUF_WRITE_LEN_FUNC_IMPL(u16, 2, len)
+u64 fsl_buf_write_len_i16(u8 *dst, const i16 *src, u64 len) BUF_WRITE_LEN_FUNC_IMPL(i16, 2, len)
+u64 fsl_buf_write_len_u32(u8 *dst, const u32 *src, u64 len) BUF_WRITE_LEN_FUNC_IMPL(u32, 4, len)
+u64 fsl_buf_write_len_i32(u8 *dst, const i32 *src, u64 len) BUF_WRITE_LEN_FUNC_IMPL(i32, 4, len)
+u64 fsl_buf_write_len_f32(u8 *dst, const f32 *src, u64 len) BUF_WRITE_LEN_F_FUNC_IMPL(f32, u32, 4, len)
+u64 fsl_buf_write_len_u64(u8 *dst, const u64 *src, u64 len) BUF_WRITE_LEN_FUNC_IMPL(u64, 8, len)
+u64 fsl_buf_write_len_i64(u8 *dst, const i64 *src, u64 len) BUF_WRITE_LEN_FUNC_IMPL(i64, 8, len)
+u64 fsl_buf_write_len_f64(u8 *dst, const f64 *src, u64 len) BUF_WRITE_LEN_F_FUNC_IMPL(f64, u64, 8, len)
 
-u64 fsl_buf_read_len_u8(u8 *dst, u8 *src, u64 len) BUF_READ_FUNC_IMPL(len)
-u64 fsl_buf_read_len_i8(i8 *dst, u8 *src, u64 len) BUF_READ_FUNC_IMPL(len)
-u64 fsl_buf_read_len_u16(u16 *dst, u8 *src, u64 len) BUF_READ_FUNC_IMPL(len)
-u64 fsl_buf_read_len_i16(i16 *dst, u8 *src, u64 len) BUF_READ_FUNC_IMPL(len)
-u64 fsl_buf_read_len_u32(u32 *dst, u8 *src, u64 len) BUF_READ_FUNC_IMPL(len)
-u64 fsl_buf_read_len_i32(i32 *dst, u8 *src, u64 len) BUF_READ_FUNC_IMPL(len)
-u64 fsl_buf_read_len_f32(f32 *dst, u8 *src, u64 len) BUF_READ_FUNC_IMPL(len)
-u64 fsl_buf_read_len_u64(u64 *dst, u8 *src, u64 len) BUF_READ_FUNC_IMPL(len)
-u64 fsl_buf_read_len_i64(i64 *dst, u8 *src, u64 len) BUF_READ_FUNC_IMPL(len)
-u64 fsl_buf_read_len_f64(f64 *dst, u8 *src, u64 len) BUF_READ_FUNC_IMPL(len)
+u64 fsl_buf_read_len_u8(u8 *dst, const u8 *src, u64 len) BUF_READ_FUNC_IMPL(len)
+u64 fsl_buf_read_len_i8(i8 *dst, const u8 *src, u64 len) BUF_READ_FUNC_IMPL(len)
+u64 fsl_buf_read_len_u16(u16 *dst, const u8 *src, u64 len) BUF_READ_FUNC_IMPL(len)
+u64 fsl_buf_read_len_i16(i16 *dst, const u8 *src, u64 len) BUF_READ_FUNC_IMPL(len)
+u64 fsl_buf_read_len_u32(u32 *dst, const u8 *src, u64 len) BUF_READ_FUNC_IMPL(len)
+u64 fsl_buf_read_len_i32(i32 *dst, const u8 *src, u64 len) BUF_READ_FUNC_IMPL(len)
+u64 fsl_buf_read_len_f32(f32 *dst, const u8 *src, u64 len) BUF_READ_FUNC_IMPL(len)
+u64 fsl_buf_read_len_u64(u64 *dst, const u8 *src, u64 len) BUF_READ_FUNC_IMPL(len)
+u64 fsl_buf_read_len_i64(i64 *dst, const u8 *src, u64 len) BUF_READ_FUNC_IMPL(len)
+u64 fsl_buf_read_len_f64(f64 *dst, const u8 *src, u64 len) BUF_READ_FUNC_IMPL(len)
