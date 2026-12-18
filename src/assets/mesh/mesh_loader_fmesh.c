@@ -72,7 +72,7 @@ u32 mesh_load_fmesh_internal(const fsl_fs_path *path, fsl_array *vertex_buf, fsl
     if (fsl_err != FSL_ERR_SUCCESS || !data)
         return fsl_err;
 
-    cursor += fsl_buf_read_u64(&file_format.asset_type, data + cursor);
+    cursor += fsl_write_le_buf_u64(&file_format.asset_type, data + cursor, 1);
     if (file_format.asset_type != FSL_ASSET_MESH)
     {
         LOGERROR(FSL_ERR_FILE_FORMAT_INVALID,
@@ -81,7 +81,7 @@ u32 mesh_load_fmesh_internal(const fsl_fs_path *path, fsl_array *vertex_buf, fsl
         goto cleanup;
     }
 
-    cursor += fsl_buf_read_u64(&file_format.magic, data + cursor);
+    cursor += fsl_write_le_buf_u64(&file_format.magic, data + cursor, 1);
 
     if (file_format.magic != MESH_FILE_MAGIC)
     {
@@ -92,11 +92,11 @@ u32 mesh_load_fmesh_internal(const fsl_fs_path *path, fsl_array *vertex_buf, fsl
     }
 
     hash_start = cursor;
-    cursor += fsl_buf_read_u64(&file_format.vertex_size, data + cursor);
-    cursor += fsl_buf_read_u64(&file_format.vertex_len, data + cursor);
-    cursor += fsl_buf_read_u64(&file_format.index_size, data + cursor);
-    cursor += fsl_buf_read_u64(&file_format.index_len, data + cursor);
-    cursor += fsl_buf_read_u64(&file_format.hash, data + cursor);
+    cursor += fsl_write_le_buf_u64(&file_format.vertex_size, data + cursor, 1);
+    cursor += fsl_write_le_buf_u64(&file_format.vertex_len, data + cursor, 1);
+    cursor += fsl_write_le_buf_u64(&file_format.index_size, data + cursor, 1);
+    cursor += fsl_write_le_buf_u64(&file_format.index_len, data + cursor, 1);
+    cursor += fsl_write_le_buf_u64(&file_format.hash, data + cursor, 1);
     vertex_pos = cursor;
     index_pos = vertex_pos + file_format.vertex_size * file_format.vertex_len;
     if (file_format.hash != fsl_hash_fnv1a_u64(data + hash_start, 4 * sizeof(u64)))
@@ -179,17 +179,17 @@ u32 mesh_export_fmesh_internal(const fsl_fs_path *path, fsl_array vertex_buf, fs
     file_format.index_size = sizeof(u64);
     file_format.index_len = index_buf.cursor / sizeof(u64);
 
-    cursor += fsl_buf_write_u64(data + cursor, file_format.asset_type);
-    cursor += fsl_buf_write_u64(data + cursor, file_format.magic);
+    cursor += fsl_write_le_u64(data + cursor, file_format.asset_type);
+    cursor += fsl_write_le_u64(data + cursor, file_format.magic);
     hash_start = cursor;
-    cursor += fsl_buf_write_u64(data + cursor, file_format.vertex_size);
-    cursor += fsl_buf_write_u64(data + cursor, file_format.vertex_len);
-    cursor += fsl_buf_write_u64(data + cursor, file_format.index_size);
-    cursor += fsl_buf_write_u64(data + cursor, file_format.index_len);
+    cursor += fsl_write_le_u64(data + cursor, file_format.vertex_size);
+    cursor += fsl_write_le_u64(data + cursor, file_format.vertex_len);
+    cursor += fsl_write_le_u64(data + cursor, file_format.index_size);
+    cursor += fsl_write_le_u64(data + cursor, file_format.index_len);
     file_format.hash = fsl_hash_fnv1a_u64(data + hash_start, 4 * sizeof(u64));
-    cursor += fsl_buf_write_u64(data + cursor, file_format.hash);
-    cursor += fsl_buf_write_len_f32(data + cursor, vertex_buf.buf, vertex_buf.cursor / sizeof(f32));
-    cursor += fsl_buf_write_len_f32(data + cursor, index_buf.buf, index_buf.cursor / sizeof(f32));
+    cursor += fsl_write_le_u64(data + cursor, file_format.hash);
+    cursor += fsl_write_le_buf_f32(data + cursor, vertex_buf.buf, vertex_buf.cursor / sizeof(f32));
+    cursor += fsl_write_le_buf_f32(data + cursor, index_buf.buf, index_buf.cursor / sizeof(f32));
 
     if (fsl_file_write(path_temp, cursor, data, FALSE, FALSE) != FSL_ERR_SUCCESS)
         goto cleanup;

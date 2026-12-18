@@ -66,11 +66,11 @@ u32 fsl_file_is_exists(const fsl_fs_path *path, b8 log)
 
     if (fsl_stat(path, &stats) == 0)
     {
-#ifdef FSL_PLATFORM_WIN
+#if FSL_PLATFORM_WIN
         if (S_ISREG(stats.st_mode))
 #else
         if (S_ISREG(stats.st_mode) || S_ISLNK(stats.st_mode))
-#endif /* FSL_PLATFORM */
+#endif /* FSL_PLATFORM_WIN */
             fsl_err = FSL_ERR_SUCCESS;
         else
         {
@@ -182,7 +182,7 @@ u32 fsl_file_type_get(const fsl_fs_path *path, u32 *type)
     {
         if (S_ISREG(stats.st_mode))
             *type = FSL_FILE_TYPE_REG;
-#ifdef FSL_PLATFORM_LINUX
+#if FSL_PLATFORM_LINUX
         else if (S_ISLNK(stats.st_mode))
             *type = FSL_FILE_TYPE_LNK;
 #endif /* FSL_PLATFORM_LINUX */

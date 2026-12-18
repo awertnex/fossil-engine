@@ -22,20 +22,28 @@
 #ifndef FSL_TYPES_H
 #define FSL_TYPES_H
 
-#if (defined(WIN32) || defined(_WIN32) || defined(__WIN32__) || defined(__CYGWIN__) || defined(__MINGW32__)) && !defined(_WIN64)
-#	error "64-bit is Required on Windows"
-#endif /* _WIN64 */
+#include "platform.h"
 
 #include "../debug/debug_static_assert.h"
 
 #include <float.h>
 
+#if FSL_PLATFORM_WIN
+typedef unsigned long long fsl_u64;
+typedef signed long long fsl_i64;
+#elif FSL_PLATFORM_LINUX
+typedef unsigned long fsl_u64;
+typedef signed long fsl_i64;
+#endif /* FSL_PLATFORM */
+
+#define FSL_NULL ((void*)0)
+
 #ifndef TRUE
-#   define TRUE     1
+#   define TRUE 1
 #endif /* TRUE */
 
 #ifndef FALSE
-#   define FALSE    0
+#   define FALSE 0
 #endif /* FALSE */
 
 /* ---- data types ---------------------------------------------------------- */
@@ -43,11 +51,11 @@
 typedef unsigned char       u8;
 typedef unsigned short      u16;
 typedef unsigned int        u32;
-typedef unsigned long int   u64;
+typedef fsl_u64             u64;
 typedef signed char         i8;
 typedef signed short        i16;
 typedef signed int          i32;
-typedef signed long int     i64;
+typedef fsl_i64             i64;
 typedef float               f32;
 typedef double              f64;
 typedef char                str;
