@@ -1,4 +1,3 @@
-#include "deps/fossil/common/common_values.h"
 #include "deps/fossil/common/config.h"
 #include "deps/fossil/common/diagnostics.h"
 #include "deps/fossil/common/engine_info.h"
