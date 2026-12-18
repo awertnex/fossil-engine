@@ -29,7 +29,7 @@
 #		error "64-bit is Required on Windows"
 #	endif /* _WIN64 */
 
-#   define FSL_PLATFORM_WIN
+#   define FSL_PLATFORM_WIN 1
 #   define FSL_PLATFORM             "windows"
 #   define FSL_FILE_NAME_LIB        "fossil.dll"
 #   define FSL_EXE                  ".exe"
@@ -44,7 +44,7 @@
 #       define _GNU_SOURCE
 #   endif /* _GNU_SOURCE */
 
-#   define FSL_PLATFORM_LINUX
+#   define FSL_PLATFORM_LINUX 1
 #   define FSL_PLATFORM             "linux"
 #   define FSL_FILE_NAME_LIB        "libfossil.so"
 #   define FSL_EXE                  ""

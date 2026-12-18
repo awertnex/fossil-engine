@@ -498,7 +498,7 @@ void ssao_kernel_samples_generate(u32 count)
 
     printf("%s\n\n", ");");
 
-    LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE, "SSAO Kernel Samples Generated, Copy and Paste Code to SSAO Fragment Shader!\n");
+    LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE, "SSAO Kernel Samples Generated, Copy and Paste Code to SSAO Fragment Shader!");
 }
 
 u32 block_texture_init(u32 index, const fsl_name *name, const fsl_name_id *name_id, const fsl_file *file)

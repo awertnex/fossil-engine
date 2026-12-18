@@ -48,7 +48,7 @@ void resize(fsl_ui_event event, void *data)
 {
     (void)data;
     fsl_ui_element_scale_set(event.caller, scale.x, scale.y);
-    LOGSUCCESS(0, "ENTER\n");
+    LOGSUCCESS(0, "ENTER");
 }
 
 void move(fsl_ui_event event, void *data)
@@ -67,7 +67,7 @@ void reset(fsl_ui_event event, void *data)
     (void)data;
     fsl_ui_element_position_set(event.caller, 0, 0, 0, 0, 0, 0);
 
-    LOGSUCCESS(0, "LEAVE: 0\n");
+    LOGSUCCESS(0, "LEAVE: 0");
 }
 
 void fuck(fsl_ui_event event, void *data)
@@ -75,7 +75,7 @@ void fuck(fsl_ui_event event, void *data)
     v2f64 pos = *(v2f64*)data;
     fsl_ui_element_position_set(event.caller, pos.x, pos.y, 0, 0, 0, 0);
 
-    LOGSUCCESS(0, "CLICK\n");
+    LOGSUCCESS(0, "CLICK");
 }
 
 void enter(fsl_ui_event event, void *data)

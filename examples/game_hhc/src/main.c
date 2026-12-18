@@ -13,7 +13,6 @@
 #include "deps/fossil/math/matrix.h"
 #include "deps/fossil/math/noise.h"
 #include "deps/fossil/math/vector.h"
-#include "deps/fossil/serialization/serialization.h"
 #include "deps/fossil/shaders/shader_types.h"
 #include "deps/fossil/string/string.h"
 #include "deps/fossil/time/time.h"

@@ -701,10 +701,10 @@ void player_toggle_cinematic_motion(hhc_player *p)
 
     if (p->flag & FLAG_PLAYER_CINEMATIC_MOTION)
         LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
-                "Cinematic Motion Toggled On\n");
+                "Cinematic Motion Toggled On");
     else
         LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
-                "Cinematic Motion Toggled Off\n");
+                "Cinematic Motion Toggled Off");
 
     if (p->flag & FLAG_PLAYER_FLYING)
     {

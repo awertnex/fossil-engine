@@ -61,7 +61,7 @@ u32 world_dir_init(const str *world_name)
     {
         LOGERROR(FSL_ERR_POINTER_NULL,
                 FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
-                "World Name Cannot Be Empty\n");
+                "World Name Cannot Be Empty");
         return *GAME_ERR;
     }
 
@@ -129,7 +129,7 @@ u32 world_load(world_info *world, const str *world_name, u64 seed)
     {
         LOGERROR(FSL_ERR_POINTER_NULL,
                 FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
-                "Failed to Load World, World Name Empty\n");
+                "Failed to Load World, World Name Empty");
         return *GAME_ERR;
     }
 

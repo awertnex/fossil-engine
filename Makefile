@@ -117,6 +117,7 @@ package: link
 	@cp -p	$(DIR_SRC)/physics/physics_types.h		fossil/deps/fossil/physics/
 	@cp -p	$(DIR_SRC)/process/process.h			fossil/deps/fossil/process/
 	@cp -p	$(DIR_SRC)/serialization/serialization.h	fossil/deps/fossil/serialization/
+	@cp -p	$(DIR_SRC)/serialization/serialization_endianness.h	fossil/deps/fossil/serialization/
 	@cp -p	$(DIR_SRC)/shaders/shader_types.h		fossil/deps/fossil/shaders/
 	@cp -p	$(DIR_SRC)/shaders/shaders.h			fossil/deps/fossil/shaders/
 	@cp -p	$(DIR_SRC)/string/string.h				fossil/deps/fossil/string/

@@ -755,7 +755,7 @@ static void gui_menu_stack_pop_internal(void)
     {
         LOGERROR(FSL_ERR_BUFFER_EMPTY,
                 0,
-                "Failed to Pop Menu Stack, Buffer Empty\n");
+                "Failed to Pop Menu Stack, Buffer Empty");
         menu_stack_internal.i = 0;
         return;
     }
