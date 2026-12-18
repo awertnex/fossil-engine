@@ -36,9 +36,7 @@ typedef unsigned long fsl_u64;
 typedef signed long fsl_i64;
 #endif /* FSL_PLATFORM */
 
-#ifndef NULL
-#   define FSL_NULL ((void*)0)
-#endif /* NULL */
+#define FSL_NULL ((void*)0)
 
 #ifndef TRUE
 #   define TRUE 1

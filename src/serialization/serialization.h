@@ -17,8 +17,7 @@
 /**
  *  @file serialization.h
  *
- *  @brief write data to and read data from byte buffers in a predictable byte
- *  order.
+ *  @brief write data to and read data from buffers in an explicit byte-order.
  */
 
 #ifndef FSL_SERIALIZATION_H
@@ -31,426 +30,456 @@
  *  @brief write an unsigned 8-bit integer into a byte buffer, in little-endian
  *  byte-order.
  *
+ *  @param dst buffer to write to.
+ *  @param src value to write.
+ *
  *  @return length written, in bytes.
  */
-FSLAPI u64 fsl_buf_write_u8(u8 *dst, u8 src);
+FSLAPI u64 fsl_write_le_u8(void *dst, u8 src);
 
 /**
  *  @brief write a signed 8-bit integer into a byte buffer, in little-endian
  *  byte-order.
  *
+ *  @param dst buffer to write to.
+ *  @param src value to write.
+ *
  *  @return length written, in bytes.
  */
-FSLAPI u64 fsl_buf_write_i8(u8 *dst, i8 src);
+FSLAPI u64 fsl_write_le_i8(void *dst, i8 src);
 
 /**
  *  @brief write an unsigned 16-bit integer into a byte buffer, in little-endian
  *  byte-order.
  *
+ *  @param dst buffer to write to.
+ *  @param src value to write.
+ *
  *  @return length written, in bytes.
  */
-FSLAPI u64 fsl_buf_write_u16(u8 *dst, u16 src);
+FSLAPI u64 fsl_write_le_u16(void *dst, u16 src);
 
 /**
  *  @brief write a signed 16-bit integer into a byte buffer, in little-endian
  *  byte-order.
  *
+ *  @param dst buffer to write to.
+ *  @param src value to write.
+ *
  *  @return length written, in bytes.
  */
-FSLAPI u64 fsl_buf_write_i16(u8 *dst, i16 src);
+FSLAPI u64 fsl_write_le_i16(void *dst, i16 src);
 
 /**
  *  @brief write an unsigned 32-bit integer into a byte buffer, in little-endian
  *  byte-order.
  *
+ *  @param dst buffer to write to.
+ *  @param src value to write.
+ *
  *  @return length written, in bytes.
  */
-FSLAPI u64 fsl_buf_write_u32(u8 *dst, u32 src);
+FSLAPI u64 fsl_write_le_u32(void *dst, u32 src);
 
 /**
  *  @brief write a signed 32-bit integer into a byte buffer, in little-endian
  *  byte-order.
  *
+ *  @param dst buffer to write to.
+ *  @param src value to write.
+ *
  *  @return length written, in bytes.
  */
-FSLAPI u64 fsl_buf_write_i32(u8 *dst, i32 src);
+FSLAPI u64 fsl_write_le_i32(void *dst, i32 src);
 
 /**
  *  @brief write a 32-bit float into a byte buffer, in little-endian byte-order.
  *
+ *  @param dst buffer to write to.
+ *  @param src value to write.
+ *
  *  @return length written, in bytes.
  */
-FSLAPI u64 fsl_buf_write_f32(u8 *dst, f32 src);
+FSLAPI u64 fsl_write_le_f32(void *dst, f32 src);
 
 /**
  *  @brief write an unsigned 64-bit integer into a byte buffer, in little-endian
  *  byte-order.
  *
+ *  @param dst buffer to write to.
+ *  @param src value to write.
+ *
  *  @return length written, in bytes.
  */
-FSLAPI u64 fsl_buf_write_u64(u8 *dst, u64 src);
+FSLAPI u64 fsl_write_le_u64(void *dst, u64 src);
 
 /**
  *  @brief write a signed 64-bit integer into a byte buffer, in little-endian
  *  byte-order.
  *
+ *  @param dst buffer to write to.
+ *  @param src value to write.
+ *
  *  @return length written, in bytes.
  */
-FSLAPI u64 fsl_buf_write_i64(u8 *dst, i64 src);
+FSLAPI u64 fsl_write_le_i64(void *dst, i64 src);
 
 /**
  *  @brief write a 64-bit float into a byte buffer, in little-endian byte-order.
  *
- *  @return length written, in bytes.
- */
-FSLAPI u64 fsl_buf_write_f64(u8 *dst, f64 src);
-
-/**
- *  @brief read an unsigned 8-bit integer from a byte buffer, in little-endian
- *  byte-order.
- *
- *  @param src buffer to read from.
  *  @param dst buffer to write to.
+ *  @param src value to write.
  *
  *  @return length written, in bytes.
  */
-FSLAPI u64 fsl_buf_read_u8(u8 *dst, const u8 *src);
-
-/**
- *  @brief read a signed 8-bit integer from a byte buffer, in little-endian
- *  byte-order.
- *
- *  @param src buffer to read from.
- *  @param dst buffer to write to.
- *
- *  @return length written, in bytes.
- */
-FSLAPI u64 fsl_buf_read_i8(i8 *dst, const u8 *src);
-
-/**
- *  @brief read an unsigned 16-bit integer from a byte buffer, in little-endian
- *  byte-order.
- *
- *  @param src buffer to read from.
- *  @param dst buffer to write to.
- *
- *  @return length written, in bytes.
- */
-FSLAPI u64 fsl_buf_read_u16(u16 *dst, const u8 *src);
-
-/**
- *  @brief read a signed 16-bit integer from a byte buffer, in little-endian
- *  byte-order.
- *
- *  @param src buffer to read from.
- *  @param dst buffer to write to.
- *
- *  @return length written, in bytes.
- */
-FSLAPI u64 fsl_buf_read_i16(i16 *dst, const u8 *src);
-
-/**
- *  @brief read an unsigned 32-bit integer from a byte buffer, in little-endian
- *  byte-order.
- *
- *  @param src buffer to read from.
- *  @param dst buffer to write to.
- *
- *  @return length written, in bytes.
- */
-FSLAPI u64 fsl_buf_read_u32(u32 *dst, const u8 *src);
-
-/**
- *  @brief read a signed 32-bit integer from a byte buffer, in little-endian
- *  byte-order.
- *
- *  @param src buffer to read from.
- *  @param dst buffer to write to.
- *
- *  @return length written, in bytes.
- */
-FSLAPI u64 fsl_buf_read_i32(i32 *dst, const u8 *src);
-
-/**
- *  @brief read a 32-bit float from a byte buffer, in little-endian byte-order.
- *
- *  @param src buffer to read from.
- *  @param dst buffer to write to.
- *
- *  @return length written, in bytes.
- */
-FSLAPI u64 fsl_buf_read_f32(f32 *dst, const u8 *src);
-
-/**
- *  @brief read an unsigned 64-bit integer from a byte buffer, in little-endian
- *  byte-order.
- *
- *  @param src buffer to read from.
- *  @param dst buffer to write to.
- *
- *  @return length written, in bytes.
- */
-FSLAPI u64 fsl_buf_read_u64(u64 *dst, const u8 *src);
-
-/**
- *  @brief read a signed 64-bit integer from a byte buffer, in little-endian
- *  byte-order.
- *
- *  @param src buffer to read from.
- *  @param dst buffer to write to.
- *
- *  @return length written, in bytes.
- */
-FSLAPI u64 fsl_buf_read_i64(i64 *dst, const u8 *src);
-
-/**
- *  @brief read a 64-bit float from a byte buffer, in little-endian byte-order.
- *
- *  @param src buffer to read from.
- *  @param dst buffer to write to.
- *
- *  @return length written, in bytes.
- */
-FSLAPI u64 fsl_buf_read_f64(f64 *dst, const u8 *src);
+FSLAPI u64 fsl_write_le_f64(void *dst, f64 src);
 
 /**
  *  @brief write an unsigned 8-bit integer buffer into a byte buffer, in
  *  little-endian byte-order.
  *
- *  @param src buffer to read from.
  *  @param dst buffer to write to.
- *  @param len number of elements in `src`, not number of bytes.
+ *  @param src buffer to read from.
+ *  @param len number of elements in `src`.
  *
  *  @return length written, in bytes.
  */
-FSLAPI u64 fsl_buf_write_len_u8(u8 *dst, const u8 *src, u64 len);
+FSLAPI u64 fsl_write_le_buf_u8(void *dst, const void *src, u64 len);
 
 /**
  *  @brief write a signed 8-bit integer buffer into a byte buffer, in
  *  little-endian byte-order.
  *
- *  @param src buffer to read from.
  *  @param dst buffer to write to.
- *  @param len number of elements in `src`, not number of bytes.
+ *  @param src buffer to read from.
+ *  @param len number of elements in `src`.
  *
  *  @return length written, in bytes.
  */
-FSLAPI u64 fsl_buf_write_len_i8(u8 *dst, const i8 *src, u64 len);
+FSLAPI u64 fsl_write_le_buf_i8(void *dst, const void *src, u64 len);
 
 /**
  *  @brief write an unsigned 16-bit integer buffer into a byte buffer, in
  *  little-endian byte-order.
  *
- *  @param src buffer to read from.
  *  @param dst buffer to write to.
- *  @param len number of elements in `src`, not number of bytes.
+ *  @param src buffer to read from.
+ *  @param len number of elements in `src`.
  *
  *  @return length written, in bytes.
  */
-FSLAPI u64 fsl_buf_write_len_u16(u8 *dst, const u16 *src, u64 len);
+FSLAPI u64 fsl_write_le_buf_u16(void *dst, const void *src, u64 len);
 
 /**
  *  @brief write a signed 16-bit integer buffer into a byte buffer, in
  *  little-endian byte-order.
  *
- *  @param src buffer to read from.
  *  @param dst buffer to write to.
- *  @param len number of elements in `src`, not number of bytes.
+ *  @param src buffer to read from.
+ *  @param len number of elements in `src`.
  *
  *  @return length written, in bytes.
  */
-FSLAPI u64 fsl_buf_write_len_i16(u8 *dst, const i16 *src, u64 len);
+FSLAPI u64 fsl_write_le_buf_i16(void *dst, const void *src, u64 len);
 
 /**
  *  @brief write an unsigned 32-bit integer buffer into a byte buffer, in
  *  little-endian byte-order.
  *
- *  @param src buffer to read from.
  *  @param dst buffer to write to.
- *  @param len number of elements in `src`, not number of bytes.
+ *  @param src buffer to read from.
+ *  @param len number of elements in `src`.
  *
  *  @return length written, in bytes.
  */
-FSLAPI u64 fsl_buf_write_len_u32(u8 *dst, const u32 *src, u64 len);
+FSLAPI u64 fsl_write_le_buf_u32(void *dst, const void *src, u64 len);
 
 /**
  *  @brief write a signed 32-bit integer buffer into a byte buffer, in
  *  little-endian byte-order.
  *
- *  @param src buffer to read from.
  *  @param dst buffer to write to.
- *  @param len number of elements in `src`, not number of bytes.
+ *  @param src buffer to read from.
+ *  @param len number of elements in `src`.
  *
  *  @return length written, in bytes.
  */
-FSLAPI u64 fsl_buf_write_len_i32(u8 *dst, const i32 *src, u64 len);
+FSLAPI u64 fsl_write_le_buf_i32(void *dst, const void *src, u64 len);
 
 /**
  *  @brief write a 32-bit float buffer into a byte buffer, in little-endian
  *  byte-order.
  *
- *  @param src buffer to read from.
  *  @param dst buffer to write to.
- *  @param len number of elements in `src`, not number of bytes.
+ *  @param src buffer to read from.
+ *  @param len number of elements in `src`.
  *
  *  @return length written, in bytes.
  */
-FSLAPI u64 fsl_buf_write_len_f32(u8 *dst, const f32 *src, u64 len);
+FSLAPI u64 fsl_write_le_buf_f32(void *dst, const void *src, u64 len);
 
 /**
  *  @brief write an unsigned 64-bit integer buffer into a byte buffer, in
  *  little-endian byte-order.
  *
- *  @param src buffer to read from.
  *  @param dst buffer to write to.
- *  @param len number of elements in `src`, not number of bytes.
+ *  @param src buffer to read from.
+ *  @param len number of elements in `src`.
  *
  *  @return length written, in bytes.
  */
-FSLAPI u64 fsl_buf_write_len_u64(u8 *dst, const u64 *src, u64 len);
+FSLAPI u64 fsl_write_le_buf_u64(void *dst, const void *src, u64 len);
 
 /**
  *  @brief write a signed 64-bit integer buffer into a byte buffer, in
  *  little-endian byte-order.
  *
- *  @param src buffer to read from.
  *  @param dst buffer to write to.
- *  @param len number of elements in `src`, not number of bytes.
+ *  @param src buffer to read from.
+ *  @param len number of elements in `src`.
  *
  *  @return length written, in bytes.
  */
-FSLAPI u64 fsl_buf_write_len_i64(u8 *dst, const i64 *src, u64 len);
+FSLAPI u64 fsl_write_le_buf_i64(void *dst, const void *src, u64 len);
 
 /**
  *  @brief write a 64-bit float buffer into a byte buffer, in little-endian
  *  byte-order.
  *
- *  @param src buffer to read from.
  *  @param dst buffer to write to.
- *  @param len number of elements in `src`, not number of bytes.
+ *  @param src buffer to read from.
+ *  @param len number of elements in `src`.
  *
  *  @return length written, in bytes.
  */
-FSLAPI u64 fsl_buf_write_len_f64(u8 *dst, const f64 *src, u64 len);
+FSLAPI u64 fsl_write_le_buf_f64(void *dst, const void *src, u64 len);
 
 /**
- *  @brief read a byte buffer into an unsigned 8-bit integer buffer, in
- *  little-endian byte-order.
- *
- *  @param src buffer to read from.
- *  @param dst buffer to write to.
- *  @param len number of elements in `dst`, not number of bytes.
- *
- *  @return length written, in bytes.
- */
-FSLAPI u64 fsl_buf_read_len_u8(u8 *dst, const u8 *src, u64 len);
-
-/**
- *  @brief read a byte buffer into a signed 8-bit integer buffer, in
- *  little-endian byte-order.
- *
- *  @param src buffer to read from.
- *  @param dst buffer to write to.
- *  @param len number of elements in `dst`, not number of bytes.
- *
- *  @return length written, in bytes.
- */
-FSLAPI u64 fsl_buf_read_len_i8(i8 *dst, const u8 *src, u64 len);
-
-/**
- *  @brief read a byte buffer into an unsigned 16-bit integer buffer, in
- *  little-endian byte-order.
- *
- *  @param src buffer to read from.
- *  @param dst buffer to write to.
- *  @param len number of elements in `dst`, not number of bytes.
- *
- *  @return length written, in bytes.
- */
-FSLAPI u64 fsl_buf_read_len_u16(u16 *dst, const u8 *src, u64 len);
-
-/**
- *  @brief read a byte buffer into a signed 16-bit integer buffer, in
- *  little-endian byte-order.
- *
- *  @param src buffer to read from.
- *  @param dst buffer to write to.
- *  @param len number of elements in `dst`, not number of bytes.
- *
- *  @return length written, in bytes.
- */
-FSLAPI u64 fsl_buf_read_len_i16(i16 *dst, const u8 *src, u64 len);
-
-/**
- *  @brief read a byte buffer into an unsigned 32-bit integer buffer, in
- *  little-endian byte-order.
- *
- *  @param src buffer to read from.
- *  @param dst buffer to write to.
- *  @param len number of elements in `dst`, not number of bytes.
- *
- *  @return length written, in bytes.
- */
-FSLAPI u64 fsl_buf_read_len_u32(u32 *dst, const u8 *src, u64 len);
-
-/**
- *  @brief read a byte buffer into a signed 32-bit integer buffer, in
- *  little-endian byte-order.
- *
- *  @param src buffer to read from.
- *  @param dst buffer to write to.
- *  @param len number of elements in `dst`, not number of bytes.
- *
- *  @return length written, in bytes.
- */
-FSLAPI u64 fsl_buf_read_len_i32(i32 *dst, const u8 *src, u64 len);
-
-/**
- *  @brief read a byte buffer into a 32-bit float buffer, in little-endian
+ *  @brief write an unsigned 8-bit integer into a byte buffer, in big-endian
  *  byte-order.
  *
- *  @param src buffer to read from.
  *  @param dst buffer to write to.
- *  @param len number of elements in `dst`, not number of bytes.
+ *  @param src value to write.
  *
  *  @return length written, in bytes.
  */
-FSLAPI u64 fsl_buf_read_len_f32(f32 *dst, const u8 *src, u64 len);
+FSLAPI u64 fsl_write_be_u8(void *dst, u8 src);
 
 /**
- *  @brief read a byte buffer into an unsigned 64-bit integer buffer, in
- *  little-endian byte-order.
- *
- *  @param src buffer to read from.
- *  @param dst buffer to write to.
- *  @param len number of elements in `dst`, not number of bytes.
- *
- *  @return length written, in bytes.
- */
-FSLAPI u64 fsl_buf_read_len_u64(u64 *dst, const u8 *src, u64 len);
-
-/**
- *  @brief read a byte buffer into a signed 64-bit integer buffer, in
- *  little-endian byte-order.
- *
- *  @param src buffer to read from.
- *  @param dst buffer to write to.
- *  @param len number of elements in `dst`, not number of bytes.
- *
- *  @return length written, in bytes.
- */
-FSLAPI u64 fsl_buf_read_len_i64(i64 *dst, const u8 *src, u64 len);
-
-/**
- *  @brief read a byte buffer into a 64-bit float buffer, in little-endian
+ *  @brief write a signed 8-bit integer into a byte buffer, in big-endian
  *  byte-order.
  *
- *  @param src buffer to read from.
  *  @param dst buffer to write to.
- *  @param len number of elements in `dst`, not number of bytes.
+ *  @param src value to write.
  *
  *  @return length written, in bytes.
  */
-FSLAPI u64 fsl_buf_read_len_f64(f64 *dst, const u8 *src, u64 len);
+FSLAPI u64 fsl_write_be_i8(void *dst, i8 src);
+
+/**
+ *  @brief write an unsigned 16-bit integer into a byte buffer, in big-endian
+ *  byte-order.
+ *
+ *  @param dst buffer to write to.
+ *  @param src value to write.
+ *
+ *  @return length written, in bytes.
+ */
+FSLAPI u64 fsl_write_be_u16(void *dst, u16 src);
+
+/**
+ *  @brief write a signed 16-bit integer into a byte buffer, in big-endian
+ *  byte-order.
+ *
+ *  @param dst buffer to write to.
+ *  @param src value to write.
+ *
+ *  @return length written, in bytes.
+ */
+FSLAPI u64 fsl_write_be_i16(void *dst, i16 src);
+
+/**
+ *  @brief write an unsigned 32-bit integer into a byte buffer, in big-endian
+ *  byte-order.
+ *
+ *  @param dst buffer to write to.
+ *  @param src value to write.
+ *
+ *  @return length written, in bytes.
+ */
+FSLAPI u64 fsl_write_be_u32(void *dst, u32 src);
+
+/**
+ *  @brief write a signed 32-bit integer into a byte buffer, in big-endian
+ *  byte-order.
+ *
+ *  @param dst buffer to write to.
+ *  @param src value to write.
+ *
+ *  @return length written, in bytes.
+ */
+FSLAPI u64 fsl_write_be_i32(void *dst, i32 src);
+
+/**
+ *  @brief write a 32-bit float into a byte buffer, in big-endian byte-order.
+ *
+ *  @param dst buffer to write to.
+ *  @param src value to write.
+ *
+ *  @return length written, in bytes.
+ */
+FSLAPI u64 fsl_write_be_f32(void *dst, f32 src);
+
+/**
+ *  @brief write an unsigned 64-bit integer into a byte buffer, in big-endian
+ *  byte-order.
+ *
+ *  @param dst buffer to write to.
+ *  @param src value to write.
+ *
+ *  @return length written, in bytes.
+ */
+FSLAPI u64 fsl_write_be_u64(void *dst, u64 src);
+
+/**
+ *  @brief write a signed 64-bit integer into a byte buffer, in big-endian
+ *  byte-order.
+ *
+ *  @param dst buffer to write to.
+ *  @param src value to write.
+ *
+ *  @return length written, in bytes.
+ */
+FSLAPI u64 fsl_write_be_i64(void *dst, i64 src);
+
+/**
+ *  @brief write a 64-bit float into a byte buffer, in big-endian byte-order.
+ *
+ *  @param dst buffer to write to.
+ *  @param src value to write.
+ *
+ *  @return length written, in bytes.
+ */
+FSLAPI u64 fsl_write_be_f64(void *dst, f64 src);
+
+/**
+ *  @brief write an unsigned 8-bit integer buffer into a byte buffer, in
+ *  big-endian byte-order.
+ *
+ *  @param dst buffer to write to.
+ *  @param src buffer to read from.
+ *  @param len number of elements in `src`.
+ *
+ *  @return length written, in bytes.
+ */
+FSLAPI u64 fsl_write_be_buf_u8(void *dst, const void *src, u64 len);
+
+/**
+ *  @brief write a signed 8-bit integer buffer into a byte buffer, in big-endian
+ *  byte-order.
+ *
+ *  @param dst buffer to write to.
+ *  @param src buffer to read from.
+ *  @param len number of elements in `src`.
+ *
+ *  @return length written, in bytes.
+ */
+FSLAPI u64 fsl_write_be_buf_i8(void *dst, const void *src, u64 len);
+
+/**
+ *  @brief write an unsigned 16-bit integer buffer into a byte buffer, in
+ *  big-endian byte-order.
+ *
+ *  @param dst buffer to write to.
+ *  @param src buffer to read from.
+ *  @param len number of elements in `src`.
+ *
+ *  @return length written, in bytes.
+ */
+FSLAPI u64 fsl_write_be_buf_u16(void *dst, const void *src, u64 len);
+
+/**
+ *  @brief write a signed 16-bit integer buffer into a byte buffer, in
+ *  big-endian byte-order.
+ *
+ *  @param dst buffer to write to.
+ *  @param src buffer to read from.
+ *  @param len number of elements in `src`.
+ *
+ *  @return length written, in bytes.
+ */
+FSLAPI u64 fsl_write_be_buf_i16(void *dst, const void *src, u64 len);
+
+/**
+ *  @brief write an unsigned 32-bit integer buffer into a byte buffer, in
+ *  big-endian byte-order.
+ *
+ *  @param dst buffer to write to.
+ *  @param src buffer to read from.
+ *  @param len number of elements in `src`.
+ *
+ *  @return length written, in bytes.
+ */
+FSLAPI u64 fsl_write_be_buf_u32(void *dst, const void *src, u64 len);
+
+/**
+ *  @brief write a signed 32-bit integer buffer into a byte buffer, in
+ *  big-endian byte-order.
+ *
+ *  @param dst buffer to write to.
+ *  @param src buffer to read from.
+ *  @param len number of elements in `src`.
+ *
+ *  @return length written, in bytes.
+ */
+FSLAPI u64 fsl_write_be_buf_i32(void *dst, const void *src, u64 len);
+
+/**
+ *  @brief write a 32-bit float buffer into a byte buffer, in big-endian
+ *  byte-order.
+ *
+ *  @param dst buffer to write to.
+ *  @param src buffer to read from.
+ *  @param len number of elements in `src`.
+ *
+ *  @return length written, in bytes.
+ */
+FSLAPI u64 fsl_write_be_buf_f32(void *dst, const void *src, u64 len);
+
+/**
+ *  @brief write an unsigned 64-bit integer buffer into a byte buffer, in
+ *  big-endian byte-order.
+ *
+ *  @param dst buffer to write to.
+ *  @param src buffer to read from.
+ *  @param len number of elements in `src`.
+ *
+ *  @return length written, in bytes.
+ */
+FSLAPI u64 fsl_write_be_buf_u64(void *dst, const void *src, u64 len);
+
+/**
+ *  @brief write a signed 64-bit integer buffer into a byte buffer, in
+ *  big-endian byte-order.
+ *
+ *  @param dst buffer to write to.
+ *  @param src buffer to read from.
+ *  @param len number of elements in `src`.
+ *
+ *  @return length written, in bytes.
+ */
+FSLAPI u64 fsl_write_be_buf_i64(void *dst, const void *src, u64 len);
+
+/**
+ *  @brief write a 64-bit float buffer into a byte buffer, in big-endian
+ *  byte-order.
+ *
+ *  @param dst buffer to write to.
+ *  @param src buffer to read from.
+ *  @param len number of elements in `src`.
+ *
+ *  @return length written, in bytes.
+ */
+FSLAPI u64 fsl_write_be_buf_f64(void *dst, const void *src, u64 len);
 
 #endif /* FSL_SERIALIZATION_H */

@@ -23,7 +23,7 @@
 #ifndef FSL_PLATFORM_H
 #define FSL_PLATFORM_H
 
-#if defined(WIN32) || defined(_WIN32) || defined(__WIN32__) || defined(__CYGWIN__) || defined(__MINGW32__)
+#if defined(WIN32) || defined(_WIN32) || defined(__CYGWIN__) || defined(__MINGW32__)
 #   ifndef _WIN64
 #       error "64-bit is Required on Windows"
 #   endif /* _WIN64 */
