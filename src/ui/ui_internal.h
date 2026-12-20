@@ -75,7 +75,7 @@ extern fsl_texture ui_texture_blank_internal;
  *
  *  @internal
  */
-extern str str_element_type_name_internal[FSL_UI_ELEMENT_TYPE_COUNT][FSL_ID_CAP];
+extern str ui_element_type_name_internal[FSL_UI_ELEMENT_TYPE_COUNT][FSL_ID_CAP];
 
 /**
  *  @internal
@@ -90,6 +90,17 @@ extern u64 ui_element_memory_size_internal[FSL_UI_ELEMENT_TYPE_COUNT];
 extern u64 ui_element_capability_def_internal[FSL_UI_ELEMENT_TYPE_COUNT];
 
 /* ---- section: signatures: ui element ------------------------------------- */
+
+#ifdef FSL_DEBUG_DISABLE_ASSERTIONS
+#   define ui_dispatch_assert_internal()
+#else
+#   define ui_dispatch_assert_internal() ui_dispatch_assert_func()
+
+/**
+ *  @internal
+ */
+void ui_dispatch_assert_func(void);
+#endif /* FSL_DEBUG_DISABLE_ASSERTIONS */
 
 /**
  *  @brief get UI element struct size.

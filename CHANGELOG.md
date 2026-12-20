@@ -14,6 +14,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
    here at engine version `v0.3.3-beta` (2026-01-24), which makes `v0.3.4-beta`
    the first version of the engine as standalone in this repo.
 
+## unreleased
+
+#### added
+- add return values to all UI element setter functions, and bake and draw
+  functions.
+- add debug assertions for UI dispatch arrays.
+
+#### changed
+- change return type of function `fsl_ui_element_text_string_set()` from text
+  length to error code, and add parameter `len` to write text length to.
+- move bake and draw dispatch from 'src/ui/ui.c' to 'src/ui/ui.h'.
+
+#### security
+- the function `fsl_projection_perspective_update()` has gimbal lock.
+- UI elements bake every time you call a modification function on it. (e.g.,
+  calling `fsl_ui_element_position_set()`.)
+- the 'obj' loader possibly has a bug due to hash-table collisions:
+    - sometimes faces disappear when ordered in specific ways in the obj file.
+- the 'obj' loader does not handle concave faces smartly, just loads them as
+  they are.
+- function `fsl_mem_arena_pop()` does not use arena's freelist properly yet.
+  (adds handles to freelist linearly, but no free-region merging or sorting)
+- graph UI elements don't have zoom yet.
+
 ## [0.28.1-beta] - 2026-12-18
 
 #### added
