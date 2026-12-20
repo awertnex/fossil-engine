@@ -22,9 +22,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - add debug assertions for UI dispatch arrays.
 - add new header 'src/common/feature_macros.h': define system header features
   required for engine internals.
-- add new macro `FSL_MATH_INCLUDE_ALL` to include '<math.h> in the math module's
-  header before the macro definitions, also because some files need the engine's
-  math header but not the system's math header.
+- add new macro `FSL_MATH_INCLUDE_ALL` to include '<math.h>' in the math
+  module's header before the macro definitions, also because some files need the
+  engine's math header but not the system's math header.
 
 #### changed
 - change return type of function `fsl_ui_element_text_string_set()` from text
