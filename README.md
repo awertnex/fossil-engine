@@ -176,7 +176,7 @@ cleanup:
 
 ## Dependencies (already bundled)
 
-- [buildtool](https://github.com/awertnex/buildtool) (v1.11.2): build tool used
+- [buildtool](https://github.com/awertnex/buildtool) (v1.11.3): build tool used
   to build the engine (optional, you can use make instead)
 - [glfw](https://github.com/glfw/glfw) (v3.4): platform-independent windowing
   (headers modified)

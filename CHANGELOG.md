@@ -25,6 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - change return type of function `fsl_ui_element_text_string_set()` from text
   length to error code, and add parameter `len` to write text length to.
 - move bake and draw dispatch from 'src/ui/ui.c' to 'src/ui/ui.h'.
+- update buildtool version to v1.11.3.
 
 #### security
 - the function `fsl_projection_perspective_update()` has gimbal lock.

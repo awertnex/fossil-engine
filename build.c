@@ -127,6 +127,7 @@ static str *str_copy_operations[][48] =
     {DIR_SRC"assets/assets.h",              DIR_DST DIR_DEPS DIR_DST"assets/"},
     {DIR_SRC"assets/mesh/mesh.h",           DIR_DST DIR_DEPS DIR_DST"assets/mesh/"},
     {DIR_SRC"debug/debug_assert.h",         DIR_DST DIR_DEPS DIR_DST"debug/"},
+    {DIR_SRC"debug/debug_static_assert.h",  DIR_DST DIR_DEPS DIR_DST"debug/"},
     {DIR_SRC"engine/engine.h",              DIR_DST DIR_DEPS DIR_DST"engine/"},
     {DIR_SRC"engine/engine_assets.h",       DIR_DST DIR_DEPS DIR_DST"engine/"},
     {DIR_SRC"file_io/file_io.h",            DIR_DST DIR_DEPS DIR_DST"file_io/"},
