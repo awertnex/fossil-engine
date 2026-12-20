@@ -68,6 +68,7 @@ ifeq ($(filter release,$(MAKECMDGOALS)),release)
 				  -DFSL_DEBUG_DISABLE_DEBUG_STATIC_ASSERTIONS \
 				  -DFSL_DEBUG_DISABLE_DEBUG_LOGS \
 				  -DFSL_DEBUG_DISABLE_TRACE_LOGS
+	DEP_CFLAGS += -Ofast
 else
 	BUILD_TYPE = Debug
 	DIR_OBJ_BUILD = $(DIR_OBJ)/debug
@@ -88,6 +89,6 @@ LDLIBS += -lm -lglfw
 FSL_CFLAGS += -fPIC -fvisibility=hidden -DGLAD_API_CALL_EXPORT -DGLAD_API_CALL_EXPORT_BUILD
 FSL_LDFLAGS += -L$(FSL_DIR_OUT) -shared
 
-DEP_CFLAGS += -I../../fossil/ -Ofast
+DEP_CFLAGS += -I../../$(FSL_NAME)
 DEP_LDFLAGS += -L../../$(FSL_DIR_OUT)
-DEP_LDLIBS += -lfossil
+DEP_LDLIBS += -l$(FSL_NAME)

@@ -33,6 +33,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - update buildtool version to v1.11.3.
 - finalize time functions for windows, apparently the same linux time functions
   worked fine on a windows machine.
+- change name of release-build deployment directory to include version and
+  platform.
 
 #### removed
 - remove `-D_GNU_SOURCE` from Makefile for building the engine, because it's

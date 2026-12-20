@@ -3,7 +3,7 @@
 OUT0 = lib$(FSL_NAME).so
 OUT1 = lib$(FSL_NAME).so.$(FSL_ENGINE_VERSION_MAJOR)
 OUT2 = lib$(FSL_NAME).so.$(FSL_ENGINE_VERSION_MAJOR).$(FSL_ENGINE_VERSION_MINOR).$(FSL_ENGINE_VERSION_PATCH)
-ARCHIVE = fossil-engine-$(FSL_ENGINE_VERSION)-$(PLATFORM_FULL)
+DEPLOYMENT = $(FSL_NAME)-engine-$(FSL_ENGINE_VERSION)-$(PLATFORM_FULL)
 
 SRC = external/glad/gl.c \
 	  assets/assets.c \
@@ -60,88 +60,90 @@ package: link
 	@ln -sf $(OUT2) $(FSL_DIR_OUT)/$(OUT1)
 	@ln -sf $(OUT1) $(FSL_DIR_OUT)/$(OUT0)
 	@mkdir -p \
-		fossil/deps/fossil/assets/mesh/ \
-		fossil/deps/fossil/common/ \
-		fossil/deps/fossil/debug/ \
-		fossil/deps/fossil/engine/ \
-		fossil/deps/fossil/file_io/ \
-		fossil/deps/fossil/input/ \
-		fossil/deps/fossil/external/glad/ \
-		fossil/deps/fossil/logger/ \
-		fossil/deps/fossil/math/ \
-		fossil/deps/fossil/memory/ \
-		fossil/deps/fossil/physics/ \
-		fossil/deps/fossil/process/ \
-		fossil/deps/fossil/serialization/ \
-		fossil/deps/fossil/shaders/ \
-		fossil/deps/fossil/string/ \
-		fossil/deps/fossil/time/ \
-		fossil/deps/fossil/ui/ \
-		fossil/fossil/fossil/logs/ \
-		fossil/deps/fossil/plugins/fsl_native/big_num_separator/ \
-		fossil/deps/fossil/plugins/fsl_native/torus_noise/ \
-		fossil/$(FSL_DIR_OUT)/
-	@cp -p 	README.md								fossil/
-	@cp -p 	LICENSE version.txt						fossil/deps/fossil/
-	@cp -p 	LICENSE version.txt						fossil/fossil/fossil/
-	@cp -pr assets/									fossil/fossil/fossil/
-	@cp -pr $(FSL_DIR_OUT)/*						fossil/$(FSL_DIR_OUT)/
-	@cp -pr $(FSL_DIR_OUT)/*						fossil/fossil/
-	@cp -pr $(DIR_SRC)/common/						fossil/deps/fossil/
-	@cp -pr $(DIR_SRC)/debug/						fossil/deps/fossil/
-	@cp -pr $(DIR_SRC)/external/buildtool/			fossil/deps/fossil/external/
-	@cp -p	$(DIR_SRC)/external/glfw3.h				fossil/deps/fossil/external/
-	@cp -p	$(DIR_SRC)/external/glad/gl.h			fossil/deps/fossil/external/glad/
-	@cp -p	$(DIR_SRC)/external/glad/khrplatform.h	fossil/deps/fossil/external/glad/
-	@cp -p	$(DIR_SRC)/assets/asset_types.h			fossil/deps/fossil/assets/
-	@cp -p	$(DIR_SRC)/assets/assets.h				fossil/deps/fossil/assets/
-	@cp -p	$(DIR_SRC)/assets/mesh/mesh.h			fossil/deps/fossil/assets/mesh/
-	@cp -p	$(DIR_SRC)/engine/engine.h				fossil/deps/fossil/engine/
-	@cp -p	$(DIR_SRC)/engine/engine_assets.h		fossil/deps/fossil/engine/
-	@cp -p	$(DIR_SRC)/file_io/file_io.h			fossil/deps/fossil/file_io/
-	@cp -p	$(DIR_SRC)/input/input.h				fossil/deps/fossil/input/
-	@cp -p	$(DIR_SRC)/input/input_key_codes.h		fossil/deps/fossil/input/
-	@cp -p	$(DIR_SRC)/logger/logger.h				fossil/deps/fossil/logger/
+		$(FSL_NAME)/deps/$(FSL_NAME)/assets/mesh/ \
+		$(FSL_NAME)/deps/$(FSL_NAME)/common/ \
+		$(FSL_NAME)/deps/$(FSL_NAME)/debug/ \
+		$(FSL_NAME)/deps/$(FSL_NAME)/engine/ \
+		$(FSL_NAME)/deps/$(FSL_NAME)/file_io/ \
+		$(FSL_NAME)/deps/$(FSL_NAME)/input/ \
+		$(FSL_NAME)/deps/$(FSL_NAME)/external/glad/ \
+		$(FSL_NAME)/deps/$(FSL_NAME)/logger/ \
+		$(FSL_NAME)/deps/$(FSL_NAME)/math/ \
+		$(FSL_NAME)/deps/$(FSL_NAME)/memory/ \
+		$(FSL_NAME)/deps/$(FSL_NAME)/physics/ \
+		$(FSL_NAME)/deps/$(FSL_NAME)/process/ \
+		$(FSL_NAME)/deps/$(FSL_NAME)/serialization/ \
+		$(FSL_NAME)/deps/$(FSL_NAME)/shaders/ \
+		$(FSL_NAME)/deps/$(FSL_NAME)/string/ \
+		$(FSL_NAME)/deps/$(FSL_NAME)/time/ \
+		$(FSL_NAME)/deps/$(FSL_NAME)/ui/ \
+		$(FSL_NAME)/$(FSL_NAME)/$(FSL_NAME)/logs/ \
+		$(FSL_NAME)/deps/$(FSL_NAME)/plugins/fsl_native/big_num_separator/ \
+		$(FSL_NAME)/deps/$(FSL_NAME)/plugins/fsl_native/torus_noise/ \
+		$(FSL_NAME)/$(FSL_DIR_OUT)/
+	@cp -p 	README.md								$(FSL_NAME)/
+	@cp -p 	LICENSE version.txt						$(FSL_NAME)/deps/$(FSL_NAME)/
+	@cp -p 	LICENSE version.txt						$(FSL_NAME)/$(FSL_NAME)/$(FSL_NAME)/
+	@cp -pr assets/									$(FSL_NAME)/$(FSL_NAME)/$(FSL_NAME)/
+	@cp -pr $(FSL_DIR_OUT)/*						$(FSL_NAME)/$(FSL_DIR_OUT)/
+	@cp -pr $(FSL_DIR_OUT)/*						$(FSL_NAME)/$(FSL_NAME)/
+	@cp -pr $(DIR_SRC)/common/						$(FSL_NAME)/deps/$(FSL_NAME)/
+	@cp -pr $(DIR_SRC)/debug/						$(FSL_NAME)/deps/$(FSL_NAME)/
+	@cp -pr $(DIR_SRC)/external/buildtool/			$(FSL_NAME)/deps/$(FSL_NAME)/external/
+	@cp -p	$(DIR_SRC)/external/glfw3.h				$(FSL_NAME)/deps/$(FSL_NAME)/external/
+	@cp -p	$(DIR_SRC)/external/glad/gl.h			$(FSL_NAME)/deps/$(FSL_NAME)/external/glad/
+	@cp -p	$(DIR_SRC)/external/glad/khrplatform.h	$(FSL_NAME)/deps/$(FSL_NAME)/external/glad/
+	@cp -p	$(DIR_SRC)/assets/asset_types.h			$(FSL_NAME)/deps/$(FSL_NAME)/assets/
+	@cp -p	$(DIR_SRC)/assets/assets.h				$(FSL_NAME)/deps/$(FSL_NAME)/assets/
+	@cp -p	$(DIR_SRC)/assets/mesh/mesh.h			$(FSL_NAME)/deps/$(FSL_NAME)/assets/mesh/
+	@cp -p	$(DIR_SRC)/engine/engine.h				$(FSL_NAME)/deps/$(FSL_NAME)/engine/
+	@cp -p	$(DIR_SRC)/engine/engine_assets.h		$(FSL_NAME)/deps/$(FSL_NAME)/engine/
+	@cp -p	$(DIR_SRC)/file_io/file_io.h			$(FSL_NAME)/deps/$(FSL_NAME)/file_io/
+	@cp -p	$(DIR_SRC)/input/input.h				$(FSL_NAME)/deps/$(FSL_NAME)/input/
+	@cp -p	$(DIR_SRC)/input/input_key_codes.h		$(FSL_NAME)/deps/$(FSL_NAME)/input/
+	@cp -p	$(DIR_SRC)/logger/logger.h				$(FSL_NAME)/deps/$(FSL_NAME)/logger/
 	@cp -p \
 		$(DIR_SRC)/math/math.h \
 		$(DIR_SRC)/math/matrix.h \
 		$(DIR_SRC)/math/noise.h \
 		$(DIR_SRC)/math/trigonometry.h \
 		$(DIR_SRC)/math/vector.h \
-		fossil/deps/fossil/math/
-	@cp -p	$(DIR_SRC)/memory/memory.h				fossil/deps/fossil/memory/
-	@cp -p	$(DIR_SRC)/memory/memory_types.h		fossil/deps/fossil/memory/
-	@cp -p	$(DIR_SRC)/physics/collision.h			fossil/deps/fossil/physics/
-	@cp -p	$(DIR_SRC)/physics/transform.h			fossil/deps/fossil/physics/
-	@cp -p	$(DIR_SRC)/physics/physics_types.h		fossil/deps/fossil/physics/
-	@cp -p	$(DIR_SRC)/process/process.h			fossil/deps/fossil/process/
-	@cp -p	$(DIR_SRC)/serialization/serialization.h	fossil/deps/fossil/serialization/
-	@cp -p	$(DIR_SRC)/serialization/serialization_endianness.h	fossil/deps/fossil/serialization/
-	@cp -p	$(DIR_SRC)/shaders/shader_types.h		fossil/deps/fossil/shaders/
-	@cp -p	$(DIR_SRC)/shaders/shaders.h			fossil/deps/fossil/shaders/
-	@cp -p	$(DIR_SRC)/string/string.h				fossil/deps/fossil/string/
-	@cp -p	$(DIR_SRC)/time/time.h					fossil/deps/fossil/time/
+		$(FSL_NAME)/deps/$(FSL_NAME)/math/
+	@cp -p	$(DIR_SRC)/memory/memory.h				$(FSL_NAME)/deps/$(FSL_NAME)/memory/
+	@cp -p	$(DIR_SRC)/memory/memory_types.h		$(FSL_NAME)/deps/$(FSL_NAME)/memory/
+	@cp -p	$(DIR_SRC)/physics/collision.h			$(FSL_NAME)/deps/$(FSL_NAME)/physics/
+	@cp -p	$(DIR_SRC)/physics/transform.h			$(FSL_NAME)/deps/$(FSL_NAME)/physics/
+	@cp -p	$(DIR_SRC)/physics/physics_types.h		$(FSL_NAME)/deps/$(FSL_NAME)/physics/
+	@cp -p	$(DIR_SRC)/process/process.h			$(FSL_NAME)/deps/$(FSL_NAME)/process/
+	@cp -p	$(DIR_SRC)/serialization/serialization.h	$(FSL_NAME)/deps/$(FSL_NAME)/serialization/
+	@cp -p	$(DIR_SRC)/serialization/serialization_endianness.h	$(FSL_NAME)/deps/$(FSL_NAME)/serialization/
+	@cp -p	$(DIR_SRC)/shaders/shader_types.h		$(FSL_NAME)/deps/$(FSL_NAME)/shaders/
+	@cp -p	$(DIR_SRC)/shaders/shaders.h			$(FSL_NAME)/deps/$(FSL_NAME)/shaders/
+	@cp -p	$(DIR_SRC)/string/string.h				$(FSL_NAME)/deps/$(FSL_NAME)/string/
+	@cp -p	$(DIR_SRC)/time/time.h					$(FSL_NAME)/deps/$(FSL_NAME)/time/
 	@cp -p \
 		$(DIR_SRC)/ui/ui.h \
 		$(DIR_SRC)/ui/ui_config.h \
 		$(DIR_SRC)/ui/ui_element.h \
 		$(DIR_SRC)/ui/ui_event.h \
 		$(DIR_SRC)/ui/ui_types.h \
-		fossil/deps/fossil/ui/
-	@cp -p	$(DIR_SRC)/buildtool_config.h			fossil/deps/fossil/
-	@cp -p	$(DIR_SRC)/fossil_engine.h				fossil/deps/fossil/
+		$(FSL_NAME)/deps/$(FSL_NAME)/ui/
+	@cp -p	$(DIR_SRC)/buildtool_config.h			$(FSL_NAME)/deps/$(FSL_NAME)/
+	@cp -p	$(DIR_SRC)/fossil_engine.h				$(FSL_NAME)/deps/$(FSL_NAME)/
 	@cp -p	$(DIR_SRC)/plugins/fsl_native/big_num_separator/big_num_separator.h \
-		fossil/deps/fossil/plugins/fsl_native/big_num_separator/
+		$(FSL_NAME)/deps/$(FSL_NAME)/plugins/fsl_native/big_num_separator/
 	@cp -p 	$(DIR_SRC)/plugins/fsl_native/torus_noise/torus_noise.h \
-		fossil/deps/fossil/plugins/fsl_native/torus_noise/
+		$(FSL_NAME)/deps/$(FSL_NAME)/plugins/fsl_native/torus_noise/
 	@cp -p 	$(DIR_SRC)/plugins/fsl_native/torus_noise/torus_sample.h \
-		fossil/deps/fossil/plugins/fsl_native/torus_noise/
+		$(FSL_NAME)/deps/$(FSL_NAME)/plugins/fsl_native/torus_noise/
 
 archive-windows: package
+	@cp -pr $(FSL_NAME) $(DEPLOYMENT)
 
 archive-linux: package
-	@tar -cf - $(ARCHIVE).tar $(FSL_NAME) | gzip -c > $(ARCHIVE).tar.gz
-	@zip -ry $(ARCHIVE).zip $(FSL_NAME)
+	@cp -pr $(FSL_NAME) $(DEPLOYMENT)
+	@tar -cf - $(DEPLOYMENT).tar $(FSL_NAME) | gzip -c > $(DEPLOYMENT).tar.gz
+	@zip -ry $(DEPLOYMENT).zip $(FSL_NAME)
 
 notify: package
 	@echo Fossil Engine $(BUILD_TYPE) Build: $(FSL_ENGINE_VERSION) - $(PLATFORM_FULL) - $(shell date +"%F %a %T")
@@ -150,5 +152,5 @@ examples: notify
 	$(MAKE) -C examples/
 
 clean:
-	rm -rf $(DIR_OBJ) $(FSL_DIR_OUT)/$(OUT0)* $(FSL_NAME) $(ARCHIVE)*
+	rm -rf $(DIR_OBJ) $(FSL_DIR_OUT)/$(OUT0)* $(FSL_NAME) $(DEPLOYMENT)*
 	$(MAKE) -C examples clean

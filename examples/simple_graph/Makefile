@@ -17,4 +17,4 @@ link: $(OBJ)
 	$(CC) $(LDFLAGS) $(DEP_LDFLAGS) $^ -o $(DIR_OUT)/graph $(LDLIBS) $(DEP_LDLIBS)
 
 package: link
-	@cp -rp	../../fossil/fossil/* $(DIR_OUT)/
+	@cp -pr	../../$(FSL_NAME)/$(FSL_NAME)/* $(DIR_OUT)/
