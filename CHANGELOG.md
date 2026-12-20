@@ -31,6 +31,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   length to error code, and add parameter `len` to write text length to.
 - move bake and draw dispatch from 'src/ui/ui.c' to 'src/ui/ui.h'.
 - update buildtool version to v1.11.3.
+- finalize time functions for windows, apparently the same linux time functions
+  worked fine on a windows machine.
 
 #### removed
 - remove `-D_GNU_SOURCE` from Makefile for building the engine, because it's

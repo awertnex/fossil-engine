@@ -593,15 +593,14 @@ angle_f64 fsl_angle_f64(f64 n)
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wshift-count-overflow"
-
 u32 fsl_rand_u32(u32 n)
 {
     const u32 S = 32;
     u32 a = n + 234678493574;
     u32 b = n - 879763936541;
-    a *= 3284157443;
+    a *= 3284157443ul;
     b ^= a << S | a >> S;
-    b *= 1911520717;
+    b *= 1911520717ul;
     a ^= b << S | b >> S;
     return a * 2048419325;
 }
@@ -609,13 +608,12 @@ u32 fsl_rand_u32(u32 n)
 u64 fsl_rand_u64(u64 n)
 {
     const u64 S = 64;
-    u64 a = n + 234678493574;
-    u64 b = n - 879763936541;
-    a *= 3284157443;
+    u64 a = n + 234678493574ul;
+    u64 b = n - 879763936541ul;
+    a *= 3284157443ul;
     b ^= a << S | a >> S;
-    b *= 1911520717;
+    b *= 1911520717ul;
     a ^= b << S | b >> S;
-    return a * 2048419325;
+    return a * 2048419325ul;
 }
-
 #pragma GCC diagnostic pop /* ignored "-Wshift-count-overflow" */

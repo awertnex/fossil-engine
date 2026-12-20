@@ -61,7 +61,6 @@ static str str_files[][CMD_SIZE] =
     DIR_SRC"shaders/shader_pre_processor.c",
     DIR_SRC"string/string.c",
     DIR_SRC"time/time.c",
-    DIR_SRC"time/time_"FSL_PLATFORM".c",
     DIR_SRC"ui/ui.c",
     DIR_SRC"ui/ui_element.c",
     DIR_SRC"ui/ui_event.c"

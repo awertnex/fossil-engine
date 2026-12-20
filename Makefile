@@ -32,7 +32,6 @@ SRC = external/glad/gl.c \
 	  shaders/shader_pre_processor.c \
 	  string/string.c \
 	  time/time.c \
-	  time/time_$(PLATFORM).c \
 	  ui/ui.c \
 	  ui/ui_element.c \
 	  ui/ui_event.c \
