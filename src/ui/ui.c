@@ -20,6 +20,7 @@
  *  @brief initializing UI module and drawing things on screen.
  */
 
+#include "../common/feature_macros.h"
 #include "../common/common.h"
 #include "../common/config.h"
 #include "../common/diagnostics.h"
@@ -34,6 +35,7 @@
 #include "../logger/logger.h"
 #include "../logger/logger_messages_internal.h"
 #include "../memory/memory.h"
+#define FSL_MATH_INCLUDE_ALL
 #include "../math/math.h"
 #include "../math/vector.h"
 
@@ -42,7 +44,6 @@
 #include "ui_types.h"
 
 #include <string.h>
-#include <math.h>
 
 /* ---- section: declarations ----------------------------------------------- */
 

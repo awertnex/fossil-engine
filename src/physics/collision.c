@@ -20,12 +20,11 @@
  *  @brief collision detection.
  */
 
+#define FSL_MATH_INCLUDE_ALL
 #include "../math/math.h"
 #include "../math/vector.h"
 
 #include "collision.h"
-
-#include <math.h>
 
 b8 fsl_is_intersect_aabb(fsl_bounding_box a, fsl_bounding_box b)
 {

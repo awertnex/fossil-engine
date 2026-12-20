@@ -20,10 +20,10 @@
  *  @brief perlin noise functions and gradient samplers.
  */
 
+#include "../common/feature_macros.h"
+#define FSL_MATH_INCLUDE_ALL
 #include "math.h"
 #include "noise.h"
-
-#include <math.h>
 
 /**
  *  @remark these constants are the result of the mathematical expression

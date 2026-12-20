@@ -21,6 +21,7 @@
  *  assets.
  */
 
+#include "../common/feature_macros.h"
 #include "../common/engine_info.h"
 #include "../common/common_values.h"
 #include "../common/config.h"
@@ -171,6 +172,8 @@ u32 fsl_engine_init(int argc, char **argv, const str *title,
         i32 size_x, i32 size_y, u64 flags)
 {
     b8 is_release = flags & FSL_FLAG_RELEASE_BUILD;
+
+    input_key_code_assert_internal();
 
     fsl_core.flag.active = TRUE;
 

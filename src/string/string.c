@@ -20,6 +20,7 @@
  *  @brief string parsing, token searching.
  */
 
+#include "../common/feature_macros.h"
 #include "../common/diagnostics.h"
 #include "../common/limits.h"
 

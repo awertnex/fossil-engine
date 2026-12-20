@@ -20,6 +20,7 @@
  *  @brief math stuff.
  */
 
+#include "../common/feature_macros.h"
 #include "../common/config.h"
 #include "../common/diagnostics.h"
 #include "../common/limits.h"
@@ -27,6 +28,7 @@
 #include "../file_io/file_io.h"
 #include "../memory/memory.h"
 
+#define FSL_MATH_INCLUDE_ALL
 #include "math.h"
 #include "math_implementation_internal.h"
 #include "math_internal.h"
@@ -36,8 +38,6 @@
 #include "vector.h"
 
 #include <stdio.h>
-
-#include <math.h>
 
 f32 *fsl_rand_tab = NULL;
 

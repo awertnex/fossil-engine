@@ -85,7 +85,7 @@ CFLAGS += -ffile-prefix-map=$(CURDIR)= -std=c89 -MMD -MP
 LDFLAGS += -Wl,-rpath,'$(RPATH)'
 LDLIBS += -lm -lglfw
 
-FSL_CFLAGS += -fPIC -fvisibility=hidden -D_GNU_SOURCE -DGLAD_API_CALL_EXPORT -DGLAD_API_CALL_EXPORT_BUILD
+FSL_CFLAGS += -fPIC -fvisibility=hidden -DGLAD_API_CALL_EXPORT -DGLAD_API_CALL_EXPORT_BUILD
 FSL_LDFLAGS += -L$(FSL_DIR_OUT) -shared
 
 DEP_CFLAGS += -I../../fossil/ -Ofast

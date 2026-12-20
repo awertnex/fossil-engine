@@ -22,6 +22,7 @@
  *  @remark code specific to the platform: linux.
  */
 
+#include "../common/feature_macros.h"
 #include "../common/limits.h"
 
 #include "time.h"

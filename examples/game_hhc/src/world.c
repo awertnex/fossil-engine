@@ -1,8 +1,10 @@
+#include "deps/fossil/common/feature_macros.h"
 #include "deps/fossil/common/session.h"
 #include "deps/fossil/common/limits.h"
 #include "deps/fossil/assets/assets.h"
 #include "deps/fossil/file_io/file_io.h"
 #include "deps/fossil/logger/logger.h"
+#define FSL_MATH_INCLUDE_ALL
 #include "deps/fossil/math/math.h"
 #include "deps/fossil/memory/memory.h"
 #include "deps/fossil/physics/transform.h"
@@ -22,7 +24,6 @@
 
 #include <stdio.h>
 #include <string.h>
-#include <math.h>
 
 world_info world = {0};
 

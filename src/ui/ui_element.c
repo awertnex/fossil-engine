@@ -21,6 +21,7 @@
  *  elements.
  */
 
+#include "../common/feature_macros.h"
 #include "../common/config.h"
 
 #include "../debug/debug_assert.h"
@@ -42,7 +43,7 @@
 
 /* ---- section: dispatch --------------------------------------------------- */
 
-str ui_element_type_name_internal[FSL_UI_ELEMENT_TYPE_COUNT][FSL_ID_CAP] =
+str *ui_element_type_name_internal[FSL_UI_ELEMENT_TYPE_COUNT] =
 {
     "none",
     "container",

@@ -20,6 +20,7 @@
  *  @brief mesh loading, generating, unloading and mesh file formats.
  */
 
+#include "../../common/feature_macros.h"
 #include "../../common/config.h"
 #include "../../common/diagnostics.h"
 #include "../../common/types.h"
@@ -28,6 +29,7 @@
 #include "../../file_io/file_io.h"
 #include "../../logger/logger.h"
 #include "../../logger/logger_messages_internal.h"
+#define FSL_MATH_INCLUDE_ALL
 #include "../../math/math.h"
 #include "../../math/vector.h"
 #include "../../memory/memory.h"
@@ -39,10 +41,8 @@
 #include "mesh.h"
 #include "mesh_loader_internal.h"
 
-#include <stdio.h>
 #include <string.h>
 #include <ctype.h>
-#include <math.h>
 
 /* ---- section: signatures ------------------------------------------------- */
 

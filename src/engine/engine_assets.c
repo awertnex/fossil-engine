@@ -31,8 +31,6 @@
 
 #include "engine_assets.h"
 
-#include <stdio.h>
-
 /* ---- section: declarations ----------------------------------------------- */
 
 /**
@@ -70,10 +68,10 @@ static fsl_mem_handle handle_font_internal = {0};
  */
 static fsl_mem_handle handle_mesh_internal = {0};
 
-fsl_texture *fsl_texture_buf = NULL;
-fsl_shader_program *fsl_shader_buf = NULL;
-fsl_font *fsl_font_buf = NULL;
-fsl_mesh *fsl_mesh_buf = NULL;
+fsl_texture *fsl_texture_buf = FSL_NULL;
+fsl_shader_program *fsl_shader_buf = FSL_NULL;
+fsl_font *fsl_font_buf = FSL_NULL;
+fsl_mesh *fsl_mesh_buf = FSL_NULL;
 fsl_mesh fsl_mesh_unit_quad = {0};
 
 /* ---- section: signatures ------------------------------------------------- */
@@ -92,7 +90,7 @@ u32 engine_assets_init_internal(void)
         return fsl_err;
 
     if (fsl_mem_arena_callback_remap_set(&mem_arena_engine_assets_internal,
-                engine_assets_mem_arena_callback_remap_func, NULL,
+                engine_assets_mem_arena_callback_remap_func, FSL_NULL,
                 "engine_assets_init_internal().mem_arena_engine_assets_internal") != FSL_ERR_SUCCESS)
         goto cleanup;
 
@@ -162,33 +160,33 @@ u32 engine_assets_init_internal(void)
         goto cleanup;
 
     if (fsl_asset_metadata_set(&fsl_mesh_unit_quad.asset, FSL_ASSET_MESH,
-                "Unit Quad", "unit_quad", NULL, NULL) != FSL_ERR_SUCCESS)
+                "Unit Quad", "unit_quad", FSL_NULL, FSL_NULL) != FSL_ERR_SUCCESS)
         goto cleanup;
 
     /* ---- engine shaders -------------------------------------------------- */
 
     if (fsl_shader_program_init_ex(&fsl_shader_buf[FSL_SHADER_INDEX_UNIT_QUAD],
-                "Unit Quad", "unit_quad", "unit_quad.vert", NULL, "unit_quad.frag",
+                "Unit Quad", "unit_quad", "unit_quad.vert", FSL_NULL, "unit_quad.frag",
                 FSL_DIR_NAME_SHADERS) != FSL_ERR_SUCCESS)
         goto cleanup;
 
     if (fsl_shader_program_init_ex(&fsl_shader_buf[FSL_SHADER_INDEX_TEXT],
-                "Text", "text", "text.vert", NULL, "text.frag",
+                "Text", "text", "text.vert", FSL_NULL, "text.frag",
                 FSL_DIR_NAME_SHADERS) != FSL_ERR_SUCCESS)
         goto cleanup;
 
     if (fsl_shader_program_init_ex(&fsl_shader_buf[FSL_SHADER_INDEX_UI],
-                "UI", "ui", "ui.vert", NULL, "ui.frag",
+                "UI", "ui", "ui.vert", FSL_NULL, "ui.frag",
                 FSL_DIR_NAME_SHADERS) != FSL_ERR_SUCCESS)
         goto cleanup;
 
     if (fsl_shader_program_init_ex(&fsl_shader_buf[FSL_SHADER_INDEX_GRAPH],
-                "Graph", "graph", "graph.vert", NULL, "graph.frag",
+                "Graph", "graph", "graph.vert", FSL_NULL, "graph.frag",
                 FSL_DIR_NAME_SHADERS) != FSL_ERR_SUCCESS)
         goto cleanup;
 
     if (fsl_shader_program_init_ex(&fsl_shader_buf[FSL_SHADER_INDEX_OBJECT],
-                "Object", "object", "object.vert", NULL, "object.frag",
+                "Object", "object", "object.vert", FSL_NULL, "object.frag",
                 FSL_DIR_NAME_SHADERS) != FSL_ERR_SUCCESS)
         goto cleanup;
 

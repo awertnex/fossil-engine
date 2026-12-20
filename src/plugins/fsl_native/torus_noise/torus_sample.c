@@ -20,11 +20,10 @@
  *  @brief general noise functions used to parse samples.
  */
 
+#define FSL_MATH_INCLUDE_ALL
 #include "../../../math/noise.h"
 
 #include "torus_sample.h"
-
-#include <math.h>
 
 /**
  *  @remark these constants are the result of the mathematical expression
