@@ -76,6 +76,8 @@ else
 			  -Wextra \
 			  -Wpedantic \
 			  -Wformat-truncation=0 \
+			  -Werror=implicit-function-declaration \
+			  -Wno-long-long \
 			  -O0 \
 			  -ggdb
 endif

@@ -142,8 +142,8 @@ archive-windows: package
 
 archive-linux: package
 	@cp -pr $(FSL_NAME) $(DEPLOYMENT)
-	@tar -cf - $(DEPLOYMENT).tar $(FSL_NAME) | gzip -c > $(DEPLOYMENT).tar.gz
-	@zip -ry $(DEPLOYMENT).zip $(FSL_NAME)
+	@tar -cf - $(DEPLOYMENT).tar $(DEPLOYMENT) | gzip -c > $(DEPLOYMENT).tar.gz
+	@zip -ry $(DEPLOYMENT).zip $(DEPLOYMENT)
 
 notify: package
 	@echo Fossil Engine $(BUILD_TYPE) Build: $(FSL_ENGINE_VERSION) - $(PLATFORM_FULL) - $(shell date +"%F %a %T")

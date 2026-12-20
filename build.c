@@ -15,9 +15,17 @@ static str str_cflags[][CMD_SIZE] =
     "-fPIC",
     "-fvisibility=hidden",
     "-std="FSL_ENGINE_C_STD,
-    "-D_GNU_SOURCE",
-    "-DGLAD_GLAPI_EXPORT",
-    "-DGLAD_GLAPI_EXPORT_BUILD",
+    "-DGLAD_API_CALL_EXPORT",
+    "-DGLAD_API_CALL_EXPORT_BUILD"
+};
+
+static str str_cflags_release[][CMD_SIZE] =
+{
+    "-DFOSSIL_RELEASE_BUILD",
+    "-DFSL_DEBUG_DISABLE_ASSERTIONS",
+    "-DFSL_DEBUG_DISABLE_DEBUG_STATIC_ASSERTIONS",
+    "-DFSL_DEBUG_DISABLE_DEBUG_LOGS",
+    "-DFSL_DEBUG_DISABLE_TRACE_LOGS",
     "-Ofast"
 };
 
@@ -29,6 +37,7 @@ static str str_cflags_debug[][CMD_SIZE] =
     "-Wformat-truncation=0",
     "-Werror=implicit-function-declaration",
     "-Wno-long-long",
+    "-O0",
     "-ggdb"
 };
 
@@ -170,14 +179,19 @@ static str *str_copy_operations_plugins[][48] =
 };
 
 static str str_out[CMD_SIZE] = {0};
+static str str_depl[CMD_SIZE] = {0};
 static str str_link_operations[2][2][CMD_SIZE] = {0};
 
 int main(int argc, char **argv)
 {
     u32 i = 0;
+    b8 is_release = FALSE;
 
     /* if error, will fail and exit */
     build_init(argc, argv, "build.c", "build"EXE);
+
+    if (find_token("release", argc, argv))
+        is_release = TRUE;
 
 #ifdef PLATFORM_WIN
     snprintf(str_out, CMD_SIZE, "lib/"FSL_PLATFORM"/"FSL_FILE_NAME_LIB);
@@ -196,6 +210,12 @@ int main(int argc, char **argv)
             FSL_ENGINE_VERSION_MAJOR);
     snprintf(str_link_operations[1][1], CMD_SIZE, "lib/"FSL_PLATFORM"/%s", FSL_FILE_NAME_LIB);
 #endif /* PLATFORM_WIN */
+
+    snprintf(str_depl, CMD_SIZE, "fossil-engine-v%u.%u.%u%s-"FSL_DEPLOYMENT,
+            FSL_ENGINE_VERSION_MAJOR,
+            FSL_ENGINE_VERSION_MINOR,
+            FSL_ENGINE_VERSION_PATCH,
+            FSL_ENGINE_VERSION_BUILD);
 
     /* ---- building directories -------------------------------------------- */
 
@@ -220,14 +240,11 @@ int main(int argc, char **argv)
 
     cmd_push(&cmd, COMPILER);
 
-    if (find_token("release", argc, argv))
+    if (is_release)
     {
         LOGINFO(FALSE, "Building Fossil Engine For Release..\n");
-        cmd_push(&cmd, "-DFOSSIL_RELEASE_BUILD");
-        cmd_push(&cmd, "-DFSL_DEBUG_DISABLE_ASSERTIONS");
-        cmd_push(&cmd, "-DFSL_DEBUG_DISABLE_DEBUG_STATIC_ASSERTIONS");
-        cmd_push(&cmd, "-DFSL_DEBUG_DISABLE_DEBUG_LOGS");
-        cmd_push(&cmd, "-DFSL_DEBUG_DISABLE_TRACE_LOGS");
+        for (i = 0; i < arr_len(str_cflags_release); ++i)
+            cmd_push(&cmd, str_cflags_release[i]);
     }
     else
     {
@@ -236,8 +253,6 @@ int main(int argc, char **argv)
             cmd_push(&cmd, str_cflags_debug[i]);
     }
 
-    cmd_push(&cmd, "-DGLAD_API_CALL_EXPORT");
-    cmd_push(&cmd, "-DGLAD_API_CALL_EXPORT_BUILD");
     cmd_push(&cmd, stringf("-ffile-prefix-map=%s=", DIR_BUILDTOOL_BIN_ROOT));
     for (i = 0; i < arr_len(str_cflags); ++i)
         cmd_push(&cmd, str_cflags[i]);
@@ -285,6 +300,9 @@ int main(int argc, char **argv)
     for (i = 0; i < arr_len(str_copy_operations_plugins); ++i)
         if (copy_file(str_copy_operations_plugins[i][0], str_copy_operations_plugins[i][1]) != ERR_SUCCESS)
             cmd_fail(&cmd);
+
+    if (is_release && copy_dir(DIR_DST, str_depl, FALSE) != ERR_SUCCESS)
+        cmd_fail(&cmd);
 
     return ERR_SUCCESS;
 }
