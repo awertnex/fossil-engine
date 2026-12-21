@@ -20,6 +20,7 @@
  *  @brief logger.
  */
 
+#include "../common/feature_macros.h"
 #include "../common/diagnostics.h"
 #include "../common/common_values.h"
 #include "../common/config.h"

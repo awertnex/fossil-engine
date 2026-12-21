@@ -1,6 +1,8 @@
+#include "deps/fossil/common/feature_macros.h"
 #include "deps/fossil/common/config.h"
 #include "deps/fossil/assets/assets.h"
 #include "deps/fossil/logger/logger.h"
+#define FSL_MATH_INCLUDE_ALL
 #include "deps/fossil/math/math.h"
 #include "deps/fossil/math/vector.h"
 #include "deps/fossil/physics/collision.h"
@@ -18,7 +20,6 @@
 #include "h/world.h"
 
 #include <stdio.h>
-#include <math.h>
 
 /**
  *  @internal

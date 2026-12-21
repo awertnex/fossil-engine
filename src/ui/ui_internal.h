@@ -25,7 +25,6 @@
 #ifndef FSL_UI_INTERNAL_H
 #define FSL_UI_INTERNAL_H
 
-#include "../common/limits.h"
 #include "../common/types.h"
 
 #include "ui_element.h"
@@ -75,7 +74,7 @@ extern fsl_texture ui_texture_blank_internal;
  *
  *  @internal
  */
-extern str str_element_type_name_internal[FSL_UI_ELEMENT_TYPE_COUNT][FSL_ID_CAP];
+extern str *ui_element_type_name_internal[FSL_UI_ELEMENT_TYPE_COUNT];
 
 /**
  *  @internal
@@ -385,5 +384,27 @@ void ui_element_custom_draw_func(fsl_ui_element *element);
  *  @internal
  */
 void ui_event_init_internal(void);
+
+/* ---- section: defaults --------------------------------------------------- */
+
+void ui_panel_default_active_make_internal(v4u8 *buf, i32 size_x, i32 size_y);
+void ui_panel_default_inactive_make_internal(v4u8 *buf, i32 size_x, i32 size_y);
+void ui_button_default_active_make_internal(v4u8 *buf, i32 size_x, i32 size_y);
+void ui_button_default_inactive_make_internal(v4u8 *buf, i32 size_x, i32 size_y);
+void ui_button_default_pressed_make_internal(v4u8 *buf, i32 size_x, i32 size_y);
+void ui_button_default_selected_make_internal(v4u8 *buf, i32 size_x, i32 size_y);
+
+/* ---- section: assertions ------------------------------------------------- */
+
+#ifdef FSL_DEBUG_DISABLE_ASSERTIONS
+#   define ui_dispatch_assert_internal()
+#else
+#   define ui_dispatch_assert_internal() ui_dispatch_assert_func()
+
+/**
+ *  @internal
+ */
+void ui_dispatch_assert_func(void);
+#endif /* FSL_DEBUG_DISABLE_ASSERTIONS */
 
 #endif /* FSL_UI_INTERNAL_H */

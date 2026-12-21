@@ -100,4 +100,17 @@ void input_mouse_movement_update_internal(void);
  */
 void input_events_update_internal(void);
 
+/* ---- section: assertions ------------------------------------------------- */
+
+#ifdef FSL_DEBUG_DISABLE_ASSERTIONS
+#   define input_key_code_assert_internal()
+#else
+#   define input_key_code_assert_internal() input_key_code_assert_func()
+
+/**
+ *  @internal
+ */
+void input_key_code_assert_func(void);
+#endif /* FSL_DEBUG_DISABLE_ASSERTIONS */
+
 #endif /* FSL_INPUT_INTERNAL_H */

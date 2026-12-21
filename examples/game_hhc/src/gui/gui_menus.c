@@ -469,7 +469,7 @@ void ui_button_label_init(fsl_ui_element *element, fsl_ui_element *button,
             FSL_TEXT_OFFSET_SHADOW, FSL_TEXT_OFFSET_SHADOW, 0, 0);
     fsl_ui_element_text_shadow_tint_hex_set(element,
             UI_TINT_TEXT_BUTTON_SHADOW);
-    fsl_ui_element_text_string_set(element, string);
+    fsl_ui_element_text_string_set(element, string, NULL);
     fsl_ui_element_flags_add(element, FSL_FLAG_UI_CENTER_X | FSL_FLAG_UI_CENTER_Y);
 
     if (button)

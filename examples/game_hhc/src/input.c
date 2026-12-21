@@ -1,6 +1,7 @@
 #include "deps/fossil/common/diagnostics.h"
 #include "deps/fossil/input/input.h"
 #include "deps/fossil/logger/logger.h"
+#define FSL_MATH_INCLUDE_ALL
 #include "deps/fossil/math/math.h"
 #include "deps/fossil/shaders/shaders.h"
 #include "deps/fossil/shaders/shader_types.h"
@@ -14,8 +15,6 @@
 #include "h/input.h"
 #include "h/player.h"
 #include "h/world.h"
-
-#include <math.h>
 
 /* ---- movement ------------------------------------------------------------ */
 

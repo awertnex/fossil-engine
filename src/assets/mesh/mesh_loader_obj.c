@@ -20,6 +20,7 @@
  *  @brief Wavefront OBJ (.obj) mesh file parsing and loading.
  */
 
+#include "../../common/feature_macros.h"
 #include "../../common/diagnostics.h"
 #include "../../common/limits.h"
 #include "../../common/types.h"

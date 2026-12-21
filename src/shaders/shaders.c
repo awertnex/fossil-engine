@@ -20,6 +20,7 @@
  *  @brief loading and unloading glsl shaders.
  */
 
+#include "../common/feature_macros.h"
 #include "../common/diagnostics.h"
 #include "../common/limits.h"
 

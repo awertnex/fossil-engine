@@ -20,6 +20,7 @@
  *  @brief memory management.
  */
 
+#include "../common/feature_macros.h"
 #include "../common/diagnostics.h"
 #include "../common/limits.h"
 

@@ -26,8 +26,6 @@
 
 #include "assets.h"
 
-#include <stddef.h>
-
 void fsl_model_draw(const fsl_model *model, const fsl_camera *camera,
         GLuint texture_id)
 {
