@@ -39,7 +39,7 @@ void fsl_model_draw(const fsl_model *model, const fsl_camera *camera,
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, texture_id);
     glBindVertexArray(model->mesh.vao);
-    glDrawElementsInstanced(GL_TRIANGLES, model->mesh.index_buf.len, GL_UNSIGNED_INT, FSL_NULL, 1);
+    glDrawElementsInstanced(GL_TRIANGLES, model->mesh.index_buf.len, GL_UNSIGNED_INT, NULL, 1);
 
     glBindVertexArray(0);
     glBindTexture(GL_TEXTURE_2D, 0);

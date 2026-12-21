@@ -76,7 +76,7 @@ chunk_work_cost sampler_noise_axis_update_2d(fsl_torus_sampler_context *ctx, u8 
     u32 j = 0;
     u64 noise_count = ctx->sampler->torus_buf.noise_len;
     u32 sample_count = ctx->sample_count;
-    fsl_torus_sample *sample_src_buf = FSL_NULL;
+    fsl_torus_sample *sample_src_buf = NULL;
 
     for (i = 0; i < noise_count; ++i)
     {
@@ -98,8 +98,8 @@ chunk_work_cost sampler_noise_bake(fsl_torus_sampler_context *ctx)
     fsl_torus_buffer *noise_buf = &ctx->sampler->torus_buf;
     u64 noise_count = noise_buf->noise_len;
     u64 sample_count = ctx->sample_count;
-    fsl_torus_sample *sample_src_buf = FSL_NULL;
-    f64 *sample_dst_buf = FSL_NULL;
+    fsl_torus_sample *sample_src_buf = NULL;
+    f64 *sample_dst_buf = NULL;
     f64 *noise_dst_buf = noise_buf->noise_dst_buf;
     f64 *t = ctx->t;
 

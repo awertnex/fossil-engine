@@ -391,7 +391,7 @@ u32 fsl_ui_element_init_func(fsl_ui_element *element, fsl_ui_element_type type)
             fsl_ui_element_uv_set(element, 0, 0,
                     fsl_texture_buf[FSL_TEXTURE_INDEX_PANEL_INACTIVE].size.x,
                     fsl_texture_buf[FSL_TEXTURE_INDEX_PANEL_INACTIVE].size.y);
-            fsl_ui_element_tint_hex_set(element, 0xffffffff);
+            fsl_ui_element_tint_hex_set(element, 0xffffffb0);
             break;
 
         case FSL_UI_ELEMENT_TYPE_BUTTON:

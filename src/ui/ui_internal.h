@@ -385,6 +385,15 @@ void ui_element_custom_draw_func(fsl_ui_element *element);
  */
 void ui_event_init_internal(void);
 
+/* ---- section: defaults --------------------------------------------------- */
+
+void ui_panel_default_active_make_internal(v4u8 *buf, i32 size_x, i32 size_y);
+void ui_panel_default_inactive_make_internal(v4u8 *buf, i32 size_x, i32 size_y);
+void ui_button_default_active_make_internal(v4u8 *buf, i32 size_x, i32 size_y);
+void ui_button_default_inactive_make_internal(v4u8 *buf, i32 size_x, i32 size_y);
+void ui_button_default_pressed_make_internal(v4u8 *buf, i32 size_x, i32 size_y);
+void ui_button_default_selected_make_internal(v4u8 *buf, i32 size_x, i32 size_y);
+
 /* ---- section: assertions ------------------------------------------------- */
 
 #ifdef FSL_DEBUG_DISABLE_ASSERTIONS

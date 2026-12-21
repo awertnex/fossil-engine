@@ -25,9 +25,11 @@
 #include "../common/types.h"
 
 #include "../assets/assets.h"
+#include "../assets/assets_internal.h"
 #include "../memory/memory.h"
 #include "../shaders/shader_types.h"
 #include "../shaders/shaders.h"
+#include "../ui/ui_internal.h"
 
 #include "engine_assets.h"
 
@@ -68,10 +70,10 @@ static fsl_mem_handle handle_font_internal = {0};
  */
 static fsl_mem_handle handle_mesh_internal = {0};
 
-fsl_texture *fsl_texture_buf = FSL_NULL;
-fsl_shader_program *fsl_shader_buf = FSL_NULL;
-fsl_font *fsl_font_buf = FSL_NULL;
-fsl_mesh *fsl_mesh_buf = FSL_NULL;
+fsl_texture *fsl_texture_buf = NULL;
+fsl_shader_program *fsl_shader_buf = NULL;
+fsl_font *fsl_font_buf = NULL;
+fsl_mesh *fsl_mesh_buf = NULL;
 fsl_mesh fsl_mesh_unit_quad = {0};
 
 /* ---- section: signatures ------------------------------------------------- */
@@ -85,12 +87,14 @@ static void engine_assets_mem_arena_callback_remap_func(fsl_mem_arena *x, void *
 
 u32 engine_assets_init_internal(void)
 {
+    v4u8 buf[16 * 16] = {0};
+
     if (fsl_mem_arena_init(&mem_arena_engine_assets_internal,
                 "engine_assets_init_internal().mem_arena_engine_assets_internal") != FSL_ERR_SUCCESS)
         return fsl_err;
 
     if (fsl_mem_arena_callback_remap_set(&mem_arena_engine_assets_internal,
-                engine_assets_mem_arena_callback_remap_func, FSL_NULL,
+                engine_assets_mem_arena_callback_remap_func, NULL,
                 "engine_assets_init_internal().mem_arena_engine_assets_internal") != FSL_ERR_SUCCESS)
         goto cleanup;
 
@@ -116,14 +120,16 @@ u32 engine_assets_init_internal(void)
 
     /* ---- engine textures ------------------------------------------------- */
 
-    if (fsl_texture_init(&fsl_texture_buf[FSL_TEXTURE_INDEX_PANEL_ACTIVE],
-                "Panel Active", "panel_active", "panel_active.png", FSL_DIR_NAME_TEXTURES,
-                GL_RGBA, GL_NEAREST, FSL_COLOR_CHANNELS_RGBA, FALSE, FALSE) != FSL_ERR_SUCCESS)
+    ui_panel_default_active_make_internal(buf, 16, 16);
+    if (texture_init_internal(&fsl_texture_buf[FSL_TEXTURE_INDEX_PANEL_ACTIVE],
+                (u8*)buf, 16, 16, "Panel Active", "panel_active", NULL, NULL,
+                GL_RGBA, GL_NEAREST, FALSE, FALSE) != FSL_ERR_SUCCESS)
         goto cleanup;
 
-    if (fsl_texture_init(&fsl_texture_buf[FSL_TEXTURE_INDEX_PANEL_INACTIVE],
-                "Panel Inactive", "panel_inactive", "panel_inactive.png", FSL_DIR_NAME_TEXTURES,
-                GL_RGBA, GL_NEAREST, FSL_COLOR_CHANNELS_RGBA, FALSE, FALSE) != FSL_ERR_SUCCESS)
+    ui_panel_default_inactive_make_internal(buf, 16, 16);
+    if (texture_init_internal(&fsl_texture_buf[FSL_TEXTURE_INDEX_PANEL_INACTIVE],
+                (u8*)buf, 16, 16, "Panel Inactive", "panel_inactive", NULL, NULL,
+                GL_RGBA, GL_NEAREST, FALSE, FALSE) != FSL_ERR_SUCCESS)
         goto cleanup;
 
     if (fsl_texture_init(&fsl_texture_buf[FSL_TEXTURE_INDEX_PANEL_DEBUG_NINE_SLICE],
@@ -131,24 +137,28 @@ u32 engine_assets_init_internal(void)
                 GL_RGB, GL_NEAREST, FSL_COLOR_CHANNELS_RGB, FALSE, FALSE) != FSL_ERR_SUCCESS)
         goto cleanup;
 
-    if (fsl_texture_init(&fsl_texture_buf[FSL_TEXTURE_INDEX_BUTTON_ACTIVE],
-                "Button Active", "button_active", "button_active.png", FSL_DIR_NAME_TEXTURES,
-                GL_RGBA, GL_NEAREST, FSL_COLOR_CHANNELS_RGBA, FALSE, FALSE) != FSL_ERR_SUCCESS)
+    ui_button_default_active_make_internal(buf, 16, 16);
+    if (texture_init_internal(&fsl_texture_buf[FSL_TEXTURE_INDEX_BUTTON_ACTIVE],
+                (u8*)buf, 16, 16, "Button Active", "button_active", NULL, NULL,
+                GL_RGBA, GL_NEAREST, FALSE, FALSE) != FSL_ERR_SUCCESS)
         goto cleanup;
 
-    if (fsl_texture_init(&fsl_texture_buf[FSL_TEXTURE_INDEX_BUTTON_INACTIVE],
-                "Button Inactive", "button_inactive", "button_inactive.png", FSL_DIR_NAME_TEXTURES,
-                GL_RGBA, GL_NEAREST, FSL_COLOR_CHANNELS_RGBA, FALSE, FALSE) != FSL_ERR_SUCCESS)
+    ui_button_default_inactive_make_internal(buf, 16, 16);
+    if (texture_init_internal(&fsl_texture_buf[FSL_TEXTURE_INDEX_BUTTON_INACTIVE],
+                (u8*)buf, 16, 16, "Button Inactive", "button_inactive", NULL, NULL,
+                GL_RGBA, GL_NEAREST, FALSE, FALSE) != FSL_ERR_SUCCESS)
         goto cleanup;
 
-    if (fsl_texture_init(&fsl_texture_buf[FSL_TEXTURE_INDEX_BUTTON_SELECTED],
-                "Button Selected", "button_selected", "button_selected.png", FSL_DIR_NAME_TEXTURES,
-                GL_RGBA, GL_NEAREST, FSL_COLOR_CHANNELS_RGBA, FALSE, FALSE) != FSL_ERR_SUCCESS)
+    ui_button_default_selected_make_internal(buf, 16, 16);
+    if (texture_init_internal(&fsl_texture_buf[FSL_TEXTURE_INDEX_BUTTON_SELECTED],
+                (u8*)buf, 16, 16, "Button Selected", "button_selected", NULL, NULL,
+                GL_RGBA, GL_NEAREST, FALSE, FALSE) != FSL_ERR_SUCCESS)
         goto cleanup;
 
-    if (fsl_texture_init(&fsl_texture_buf[FSL_TEXTURE_INDEX_BUTTON_PRESSED],
-                "Button Pressed", "button_pressed", "button_pressed.png", FSL_DIR_NAME_TEXTURES,
-                GL_RGBA, GL_NEAREST, FSL_COLOR_CHANNELS_RGBA, FALSE, FALSE) != FSL_ERR_SUCCESS)
+    ui_button_default_pressed_make_internal(buf, 16, 16);
+    if (texture_init_internal(&fsl_texture_buf[FSL_TEXTURE_INDEX_BUTTON_PRESSED],
+                (u8*)buf, 16, 16, "Button Pressed", "button_pressed", NULL, NULL,
+                GL_RGBA, GL_NEAREST, FALSE, FALSE) != FSL_ERR_SUCCESS)
         goto cleanup;
 
     /* ---- engine meshes --------------------------------------------------- */
@@ -160,33 +170,33 @@ u32 engine_assets_init_internal(void)
         goto cleanup;
 
     if (fsl_asset_metadata_set(&fsl_mesh_unit_quad.asset, FSL_ASSET_MESH,
-                "Unit Quad", "unit_quad", FSL_NULL, FSL_NULL) != FSL_ERR_SUCCESS)
+                "Unit Quad", "unit_quad", NULL, NULL) != FSL_ERR_SUCCESS)
         goto cleanup;
 
     /* ---- engine shaders -------------------------------------------------- */
 
     if (fsl_shader_program_init_ex(&fsl_shader_buf[FSL_SHADER_INDEX_UNIT_QUAD],
-                "Unit Quad", "unit_quad", "unit_quad.vert", FSL_NULL, "unit_quad.frag",
+                "Unit Quad", "unit_quad", "unit_quad.vert", NULL, "unit_quad.frag",
                 FSL_DIR_NAME_SHADERS) != FSL_ERR_SUCCESS)
         goto cleanup;
 
     if (fsl_shader_program_init_ex(&fsl_shader_buf[FSL_SHADER_INDEX_TEXT],
-                "Text", "text", "text.vert", FSL_NULL, "text.frag",
+                "Text", "text", "text.vert", NULL, "text.frag",
                 FSL_DIR_NAME_SHADERS) != FSL_ERR_SUCCESS)
         goto cleanup;
 
     if (fsl_shader_program_init_ex(&fsl_shader_buf[FSL_SHADER_INDEX_UI],
-                "UI", "ui", "ui.vert", FSL_NULL, "ui.frag",
+                "UI", "ui", "ui.vert", NULL, "ui.frag",
                 FSL_DIR_NAME_SHADERS) != FSL_ERR_SUCCESS)
         goto cleanup;
 
     if (fsl_shader_program_init_ex(&fsl_shader_buf[FSL_SHADER_INDEX_GRAPH],
-                "Graph", "graph", "graph.vert", FSL_NULL, "graph.frag",
+                "Graph", "graph", "graph.vert", NULL, "graph.frag",
                 FSL_DIR_NAME_SHADERS) != FSL_ERR_SUCCESS)
         goto cleanup;
 
     if (fsl_shader_program_init_ex(&fsl_shader_buf[FSL_SHADER_INDEX_OBJECT],
-                "Object", "object", "object.vert", FSL_NULL, "object.frag",
+                "Object", "object", "object.vert", NULL, "object.frag",
                 FSL_DIR_NAME_SHADERS) != FSL_ERR_SUCCESS)
         goto cleanup;
 

@@ -1474,3 +1474,133 @@ void fsl_ui_draw(fsl_texture *texture, i32 pos_x, i32 pos_y,
     glBindTexture(GL_TEXTURE_2D, texture->asset.id);
     glDrawArrays(GL_TRIANGLE_FAN, 0, 4);
 }
+
+static void ui_panel_default_make_internal(v4u8 *buf, i32 size_x, i32 size_y, v4u8 palette[3])
+{
+    i32 x = 0;
+    i32 y = 0;
+
+    for (x = 0; x < size_x * size_y; ++x)
+        buf[x] = palette[0];
+
+    for (x = 1; x < size_x - 1; ++x)
+    {
+        buf[x + size_x] = palette[1];
+        buf[size_x * size_y - size_x - x - 1] = palette[1];
+    }
+
+    for (y = 1; y < size_y - 1; ++y)
+    {
+        buf[y * size_x + 1] = palette[1];
+        buf[y * size_x + size_x - 2] = palette[1];
+    }
+
+    for (x = 0; x < size_x; ++x)
+    {
+        buf[x] = palette[2];
+        buf[size_x * size_y - x - 1] = palette[2];
+    }
+
+    for (y = 0; y < size_y; ++y)
+    {
+        buf[y * size_x] = palette[2];
+        buf[y * size_x + size_x - 1] = palette[2];
+    }
+}
+
+static void ui_button_default_make_internal(v4u8 *buf, i32 size_x, i32 size_y, v4u8 palette[3])
+{
+    i32 x = 0;
+    i32 y = 0;
+
+    for (x = 0; x < size_x * size_y; ++x)
+        buf[x] = palette[0];
+
+    for (x = 0; x < size_x; ++x)
+    {
+        buf[x] = palette[1];
+        buf[size_x * size_y - x - 1] = palette[1];
+    }
+
+    for (y = 0; y < size_y; ++y)
+    {
+        buf[y * size_x] = palette[1];
+        buf[y * size_x + size_x - 1] = palette[1];
+    }
+
+    buf[size_x + 1] = palette[1];
+    buf[size_x * 2 - 2] = palette[1];
+    buf[size_x * size_y - size_x * 2 + 1] = palette[1];
+    buf[size_x * size_y - size_x - 2] = palette[1];
+
+    buf[0] = palette[2];
+    buf[size_x - 1] = palette[2];
+    buf[size_x * size_y - size_x] = palette[2];
+    buf[size_x * size_y - 1] = palette[2];
+}
+
+void ui_panel_default_active_make_internal(v4u8 *buf, i32 size_x, i32 size_y)
+{
+    v4u8 palette[3] =
+    {
+        {0x00, 0x00, 0x00, 0xff},
+        {0x0e, 0x0e, 0x0e, 0xff},
+        {0x30, 0x30, 0x30, 0xff}
+    };
+    ui_panel_default_make_internal(buf, size_x, size_y, palette);
+}
+
+void ui_panel_default_inactive_make_internal(v4u8 *buf, i32 size_x, i32 size_y)
+{
+    v4u8 palette[3] =
+    {
+        {0x00, 0x00, 0x00, 0xff},
+        {0x05, 0x05, 0x05, 0xff},
+        {0x19, 0x19, 0x19, 0xff}
+    };
+    ui_panel_default_make_internal(buf, size_x, size_y, palette);
+}
+
+void ui_button_default_active_make_internal(v4u8 *buf, i32 size_x, i32 size_y)
+{
+    v4u8 palette[3] =
+    {
+        {0x5f, 0x5f, 0x5f, 0xff},
+        {0x4b, 0x4b, 0x4b, 0xff},
+        {0x00, 0x00, 0x00, 0x00}
+    };
+    ui_button_default_make_internal(buf, size_x, size_y, palette);
+}
+
+void ui_button_default_inactive_make_internal(v4u8 *buf, i32 size_x, i32 size_y)
+{
+    v4u8 palette[3] =
+    {
+        {0x2c, 0x2c, 0x2c, 0xff},
+        {0x23, 0x23, 0x23, 0xff},
+        {0x00, 0x00, 0x00, 0x00}
+    };
+    ui_button_default_make_internal(buf, size_x, size_y, palette);
+}
+
+void ui_button_default_pressed_make_internal(v4u8 *buf, i32 size_x, i32 size_y)
+{
+    v4u8 palette[3] =
+    {
+        {0x83, 0x95, 0x9f, 0xff},
+        {0x68, 0x75, 0x7d, 0xff},
+        {0x00, 0x00, 0x00, 0x00}
+    };
+    ui_button_default_make_internal(buf, size_x, size_y, palette);
+}
+
+void ui_button_default_selected_make_internal(v4u8 *buf, i32 size_x, i32 size_y)
+{
+    v4u8 palette[3] =
+    {
+        {0x72, 0x81, 0x89, 0xff},
+        {0x5a, 0x65, 0x6c, 0xff},
+        {0x00, 0x00, 0x00, 0x00}
+    };
+    ui_button_default_make_internal(buf, size_x, size_y, palette);
+}

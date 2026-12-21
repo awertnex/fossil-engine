@@ -40,6 +40,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - remove `-D_GNU_SOURCE` from Makefile for building the engine, because it's
   now defined explicitly per file using the header
   'src/common/feature_macros.h'.
+- remove textures of panels and buttons on disk, because they're now generated
+  from source since they're a default fallback.
 
 #### security
 - the function `fsl_projection_perspective_update()` has gimbal lock.
