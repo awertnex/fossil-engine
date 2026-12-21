@@ -54,6 +54,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - function `fsl_mem_arena_pop()` does not use arena's freelist properly yet.
   (adds handles to freelist linearly, but no free-region merging or sorting)
 - graph UI elements don't have zoom yet.
+- the graph's panel in example 'game_hhc' draws fine on linux but disappears
+  when you enter world on windows, not sure what's up with that.
 
 ## [0.28.1-beta] - 2026-12-18
 
