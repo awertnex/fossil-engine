@@ -8,7 +8,7 @@ FSL_ENGINE_VERSION_ALPHA = 	-alpha
 FSL_ENGINE_VERSION_DEV = 	-dev
 
 FSL_ENGINE_VERSION_MAJOR = 0
-FSL_ENGINE_VERSION_MINOR = 27
+FSL_ENGINE_VERSION_MINOR = 28
 FSL_ENGINE_VERSION_PATCH = 1
 FSL_ENGINE_VERSION_BUILD = $(FSL_ENGINE_VERSION_DEV)
 
@@ -68,6 +68,7 @@ ifeq ($(filter release,$(MAKECMDGOALS)),release)
 				  -DFSL_DEBUG_DISABLE_DEBUG_STATIC_ASSERTIONS \
 				  -DFSL_DEBUG_DISABLE_DEBUG_LOGS \
 				  -DFSL_DEBUG_DISABLE_TRACE_LOGS
+	DEP_CFLAGS += -Ofast
 else
 	BUILD_TYPE = Debug
 	DIR_OBJ_BUILD = $(DIR_OBJ)/debug
@@ -75,6 +76,8 @@ else
 			  -Wextra \
 			  -Wpedantic \
 			  -Wformat-truncation=0 \
+			  -Werror=implicit-function-declaration \
+			  -Wno-long-long \
 			  -O0 \
 			  -ggdb
 endif
@@ -85,9 +88,9 @@ CFLAGS += -ffile-prefix-map=$(CURDIR)= -std=c89 -MMD -MP
 LDFLAGS += -Wl,-rpath,'$(RPATH)'
 LDLIBS += -lm -lglfw
 
-FSL_CFLAGS += -fPIC -fvisibility=hidden -D_GNU_SOURCE -DGLAD_API_CALL_EXPORT -DGLAD_API_CALL_EXPORT_BUILD
+FSL_CFLAGS += -fPIC -fvisibility=hidden -DGLAD_API_CALL_EXPORT -DGLAD_API_CALL_EXPORT_BUILD
 FSL_LDFLAGS += -L$(FSL_DIR_OUT) -shared
 
-DEP_CFLAGS += -I../../fossil/ -Ofast
+DEP_CFLAGS += -I../../$(FSL_NAME)
 DEP_LDFLAGS += -L../../$(FSL_DIR_OUT)
-DEP_LDLIBS += -lfossil
+DEP_LDLIBS += -l$(FSL_NAME)

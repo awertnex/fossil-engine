@@ -20,6 +20,7 @@
  *  @brief engine's mesh format 'Fossil Mesh' (.fmesh) file parsing and loading.
  */
 
+#include "../../common/feature_macros.h"
 #include "../../common/config.h"
 #include "../../common/diagnostics.h"
 #include "../../common/limits.h"

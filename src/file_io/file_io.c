@@ -20,6 +20,7 @@
  *  @brief directory and file parsing, writing, copying and path resolution.
  */
 
+#include "../common/feature_macros.h"
 #include "../common/diagnostics.h"
 #include "../common/limits.h"
 

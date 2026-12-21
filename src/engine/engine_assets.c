@@ -25,13 +25,13 @@
 #include "../common/types.h"
 
 #include "../assets/assets.h"
+#include "../assets/assets_internal.h"
 #include "../memory/memory.h"
 #include "../shaders/shader_types.h"
 #include "../shaders/shaders.h"
+#include "../ui/ui_internal.h"
 
 #include "engine_assets.h"
-
-#include <stdio.h>
 
 /* ---- section: declarations ----------------------------------------------- */
 
@@ -87,6 +87,8 @@ static void engine_assets_mem_arena_callback_remap_func(fsl_mem_arena *x, void *
 
 u32 engine_assets_init_internal(void)
 {
+    v4u8 buf[16 * 16] = {0};
+
     if (fsl_mem_arena_init(&mem_arena_engine_assets_internal,
                 "engine_assets_init_internal().mem_arena_engine_assets_internal") != FSL_ERR_SUCCESS)
         return fsl_err;
@@ -118,14 +120,16 @@ u32 engine_assets_init_internal(void)
 
     /* ---- engine textures ------------------------------------------------- */
 
-    if (fsl_texture_init(&fsl_texture_buf[FSL_TEXTURE_INDEX_PANEL_ACTIVE],
-                "Panel Active", "panel_active", "panel_active.png", FSL_DIR_NAME_TEXTURES,
-                GL_RGBA, GL_NEAREST, FSL_COLOR_CHANNELS_RGBA, FALSE, FALSE) != FSL_ERR_SUCCESS)
+    ui_panel_default_active_make_internal(buf, 16, 16);
+    if (texture_init_internal(&fsl_texture_buf[FSL_TEXTURE_INDEX_PANEL_ACTIVE],
+                (u8*)buf, 16, 16, "Panel Active", "panel_active", NULL, NULL,
+                GL_RGBA, GL_NEAREST, FALSE, FALSE) != FSL_ERR_SUCCESS)
         goto cleanup;
 
-    if (fsl_texture_init(&fsl_texture_buf[FSL_TEXTURE_INDEX_PANEL_INACTIVE],
-                "Panel Inactive", "panel_inactive", "panel_inactive.png", FSL_DIR_NAME_TEXTURES,
-                GL_RGBA, GL_NEAREST, FSL_COLOR_CHANNELS_RGBA, FALSE, FALSE) != FSL_ERR_SUCCESS)
+    ui_panel_default_inactive_make_internal(buf, 16, 16);
+    if (texture_init_internal(&fsl_texture_buf[FSL_TEXTURE_INDEX_PANEL_INACTIVE],
+                (u8*)buf, 16, 16, "Panel Inactive", "panel_inactive", NULL, NULL,
+                GL_RGBA, GL_NEAREST, FALSE, FALSE) != FSL_ERR_SUCCESS)
         goto cleanup;
 
     if (fsl_texture_init(&fsl_texture_buf[FSL_TEXTURE_INDEX_PANEL_DEBUG_NINE_SLICE],
@@ -133,24 +137,28 @@ u32 engine_assets_init_internal(void)
                 GL_RGB, GL_NEAREST, FSL_COLOR_CHANNELS_RGB, FALSE, FALSE) != FSL_ERR_SUCCESS)
         goto cleanup;
 
-    if (fsl_texture_init(&fsl_texture_buf[FSL_TEXTURE_INDEX_BUTTON_ACTIVE],
-                "Button Active", "button_active", "button_active.png", FSL_DIR_NAME_TEXTURES,
-                GL_RGBA, GL_NEAREST, FSL_COLOR_CHANNELS_RGBA, FALSE, FALSE) != FSL_ERR_SUCCESS)
+    ui_button_default_active_make_internal(buf, 16, 16);
+    if (texture_init_internal(&fsl_texture_buf[FSL_TEXTURE_INDEX_BUTTON_ACTIVE],
+                (u8*)buf, 16, 16, "Button Active", "button_active", NULL, NULL,
+                GL_RGBA, GL_NEAREST, FALSE, FALSE) != FSL_ERR_SUCCESS)
         goto cleanup;
 
-    if (fsl_texture_init(&fsl_texture_buf[FSL_TEXTURE_INDEX_BUTTON_INACTIVE],
-                "Button Inactive", "button_inactive", "button_inactive.png", FSL_DIR_NAME_TEXTURES,
-                GL_RGBA, GL_NEAREST, FSL_COLOR_CHANNELS_RGBA, FALSE, FALSE) != FSL_ERR_SUCCESS)
+    ui_button_default_inactive_make_internal(buf, 16, 16);
+    if (texture_init_internal(&fsl_texture_buf[FSL_TEXTURE_INDEX_BUTTON_INACTIVE],
+                (u8*)buf, 16, 16, "Button Inactive", "button_inactive", NULL, NULL,
+                GL_RGBA, GL_NEAREST, FALSE, FALSE) != FSL_ERR_SUCCESS)
         goto cleanup;
 
-    if (fsl_texture_init(&fsl_texture_buf[FSL_TEXTURE_INDEX_BUTTON_SELECTED],
-                "Button Selected", "button_selected", "button_selected.png", FSL_DIR_NAME_TEXTURES,
-                GL_RGBA, GL_NEAREST, FSL_COLOR_CHANNELS_RGBA, FALSE, FALSE) != FSL_ERR_SUCCESS)
+    ui_button_default_selected_make_internal(buf, 16, 16);
+    if (texture_init_internal(&fsl_texture_buf[FSL_TEXTURE_INDEX_BUTTON_SELECTED],
+                (u8*)buf, 16, 16, "Button Selected", "button_selected", NULL, NULL,
+                GL_RGBA, GL_NEAREST, FALSE, FALSE) != FSL_ERR_SUCCESS)
         goto cleanup;
 
-    if (fsl_texture_init(&fsl_texture_buf[FSL_TEXTURE_INDEX_BUTTON_PRESSED],
-                "Button Pressed", "button_pressed", "button_pressed.png", FSL_DIR_NAME_TEXTURES,
-                GL_RGBA, GL_NEAREST, FSL_COLOR_CHANNELS_RGBA, FALSE, FALSE) != FSL_ERR_SUCCESS)
+    ui_button_default_pressed_make_internal(buf, 16, 16);
+    if (texture_init_internal(&fsl_texture_buf[FSL_TEXTURE_INDEX_BUTTON_PRESSED],
+                (u8*)buf, 16, 16, "Button Pressed", "button_pressed", NULL, NULL,
+                GL_RGBA, GL_NEAREST, FALSE, FALSE) != FSL_ERR_SUCCESS)
         goto cleanup;
 
     /* ---- engine meshes --------------------------------------------------- */

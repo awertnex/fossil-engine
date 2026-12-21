@@ -20,6 +20,7 @@
  *  @brief logger.
  */
 
+#include "../common/feature_macros.h"
 #include "../common/diagnostics.h"
 #include "../common/common_values.h"
 #include "../common/config.h"
@@ -291,8 +292,8 @@ void log_output_func(u32 error_code, u32 flags, const str *src_file, u64 line,
         file_append_internal(path_temp, strnlen(str_out, FSL_LOGGER_STRING_MAX) * sizeof(str), str_out);
     }
 
-	if (level == FSL_LOG_LEVEL_FATAL)
-		fsl_debug_break();
+    if (level == FSL_LOG_LEVEL_FATAL)
+        fsl_debug_break();
 }
 
 static void log_str_get_internal(const str *str_in, str *str_out, u32 flags, b8 verbose,

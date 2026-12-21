@@ -31,7 +31,7 @@
 #elif defined(__linux__) || defined(__linux)
 #   define FSL_PLATFORM_LINUX 1
 #else
-#	error "Unknown Platform"
+#   error "Unknown Platform"
 #endif /* FSL_PLATFORM */
 
 #endif /* FSL_PLATFORM_H */

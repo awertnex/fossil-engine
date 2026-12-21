@@ -77,7 +77,7 @@ void ui_button_click_func_menu_settings_vsync(fsl_ui_event event, void *data)
 
     if (data)
         fsl_ui_element_text_string_set(data,
-                fsl_stringf("VSYNC: %s", settings.vsync ? "ON" : "OFF"));
+                fsl_stringf("VSYNC: %s", settings.vsync ? "ON" : "OFF"), NULL);
 }
 
 void ui_button_click_func_menu_settings_gui_scale(fsl_ui_event event, void *data)
@@ -90,7 +90,7 @@ void ui_button_click_func_menu_settings_gui_scale(fsl_ui_event event, void *data
 
     if (data)
         fsl_ui_element_text_string_set(data,
-                fsl_stringf("GUI Scale: %.1f", settings.gui_scale));
+                fsl_stringf("GUI Scale: %.1f", settings.gui_scale), NULL);
 }
 
 void ui_button_click_func_menu_settings_cancel(fsl_ui_event event, void *data)

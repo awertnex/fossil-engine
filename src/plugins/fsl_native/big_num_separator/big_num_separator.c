@@ -28,7 +28,7 @@
  *  because I had no better name, and I made it just for fun.
  */
 
-#include "../../../common/api.h" /* for _GNU_SOURCE */
+#include "../../../common/feature_macros.h"
 #include "../../../common/limits.h"
 
 #include "big_num_separator.h"

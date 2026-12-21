@@ -20,6 +20,7 @@
  *  @brief asset parsing, loading and unloading.
  */
 
+#include "../common/feature_macros.h"
 #include "../common/config.h"
 #include "../common/diagnostics.h"
 #include "../common/limits.h"
@@ -28,6 +29,7 @@
 #include "../file_io/file_io.h"
 #include "../logger/logger.h"
 #include "../logger/logger_messages_internal.h"
+#define FSL_MATH_INCLUDE_ALL
 #include "../math/math.h"
 #include "../math/matrix.h"
 #include "../math/vector.h"
@@ -41,7 +43,6 @@
 
 #include <stdio.h>
 #include <string.h>
-#include <math.h>
 
 fsl_mem_arena mem_arena_assets_internal = {0};
 

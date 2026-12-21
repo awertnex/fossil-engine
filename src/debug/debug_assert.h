@@ -40,7 +40,7 @@
 #if !defined(fsl_debug_break)
 #   if defined(__clang__) || defined(__gcc__)
 
-/** 
+/**
  *  brief cause a debug breakpoint to be hit.
  */
 #       define fsl_debug_break() __builtin_trap()

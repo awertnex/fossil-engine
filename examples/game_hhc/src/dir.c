@@ -1,3 +1,4 @@
+#include "deps/fossil/common/feature_macros.h"
 #include "deps/fossil/common/limits.h"
 #include "deps/fossil/common/session.h"
 

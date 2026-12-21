@@ -20,6 +20,7 @@
  *  @brief initializing UI module and drawing things on screen.
  */
 
+#include "../common/feature_macros.h"
 #include "../common/common.h"
 #include "../common/config.h"
 #include "../common/diagnostics.h"
@@ -34,6 +35,7 @@
 #include "../logger/logger.h"
 #include "../logger/logger_messages_internal.h"
 #include "../memory/memory.h"
+#define FSL_MATH_INCLUDE_ALL
 #include "../math/math.h"
 #include "../math/vector.h"
 
@@ -42,7 +44,6 @@
 #include "ui_types.h"
 
 #include <string.h>
-#include <math.h>
 
 /* ---- section: declarations ----------------------------------------------- */
 
@@ -118,40 +119,6 @@ static struct ui_core
 } ui_core = {0};
 
 fsl_texture ui_texture_blank_internal = {0};
-
-/**
- *  @internal
- */
-static void (*ui_element_bake_func_internal[FSL_UI_ELEMENT_TYPE_COUNT])(
-        fsl_ui_element *element) =
-{
-    ui_element_none_bake_func,
-    ui_element_container_bake_func,
-    ui_element_rectangle_bake_func,
-    ui_element_sprite_bake_func,
-    ui_element_panel_bake_func,
-    ui_element_button_bake_func,
-    ui_element_label_bake_func,
-    ui_element_graph_bake_func,
-    ui_element_custom_bake_func
-};
-
-/**
- *  @internal
- */
-static void (*ui_element_draw_func_internal[FSL_UI_ELEMENT_TYPE_COUNT])(
-        fsl_ui_element *element) =
-{
-    ui_element_none_draw_func,
-    ui_element_container_draw_func, /* TODO: make function `ui_element_container_draw_func()` */
-    ui_element_rectangle_draw_func,
-    ui_element_sprite_draw_func,
-    ui_element_panel_draw_func,
-    ui_element_button_draw_func,
-    ui_element_label_draw_func,
-    ui_element_graph_draw_func,
-    ui_element_custom_draw_func
-};
 
 /* ---- section: signatures ------------------------------------------------- */
 
@@ -519,6 +486,8 @@ u32 fsl_ui_init(void)
     u32 i = 0;
     u8 ui_texture_blank_buf[FSL_TEXTURE_WIDTH_MIN * FSL_TEXTURE_HEIGHT_MIN * FSL_COLOR_CHANNELS_RGBA] = {0};
 
+    ui_dispatch_assert_internal();
+
     memset(ui_texture_blank_buf, 0xff,
             FSL_TEXTURE_WIDTH_MIN * FSL_TEXTURE_HEIGHT_MIN * FSL_COLOR_CHANNELS_RGBA);
 
@@ -683,7 +652,7 @@ u32 ui_element_push_internal(fsl_ui_element *element, fsl_ui_element_type type)
     {
         LOGERROR(FSL_ERR_POINTER_NULL,
                 FSL_FLAG_LOG_NO_VERBOSE,
-                MSG_UI_ELEMENT_PUSH_ERROR(str_element_type_name_internal[type], element->head.id, element->head.gid));
+                MSG_UI_ELEMENT_PUSH_ERROR(ui_element_type_name_internal[type], element->head.id, element->head.gid));
         return fsl_err;
     }
 
@@ -693,7 +662,7 @@ u32 ui_element_push_internal(fsl_ui_element *element, fsl_ui_element_type type)
     {
         LOGERROR(fsl_err,
                 FSL_FLAG_LOG_NO_VERBOSE,
-                MSG_UI_ELEMENT_PUSH_ERROR(str_element_type_name_internal[type], element->head.id, element->head.gid));
+                MSG_UI_ELEMENT_PUSH_ERROR(ui_element_type_name_internal[type], element->head.id, element->head.gid));
         return fsl_err;
     }
 
@@ -710,7 +679,7 @@ u32 ui_element_push_graph_internal(fsl_ui_element *element, fsl_mem_handle *buf,
     {
         LOGERROR(FSL_ERR_POINTER_NULL,
                 FSL_FLAG_LOG_NO_VERBOSE,
-                MSG_UI_ELEMENT_PUSH_ERROR(str_element_type_name_internal[element->head.type], element->head.id, element->head.gid));
+                MSG_UI_ELEMENT_PUSH_ERROR(ui_element_type_name_internal[element->head.type], element->head.id, element->head.gid));
         return fsl_err;
     }
 
@@ -724,7 +693,7 @@ u32 ui_element_push_graph_internal(fsl_ui_element *element, fsl_mem_handle *buf,
     {
         LOGERROR(fsl_err,
                 FSL_FLAG_LOG_NO_VERBOSE,
-                MSG_UI_ELEMENT_PUSH_ERROR(str_element_type_name_internal[element->head.type], element->head.id, element->head.gid));
+                MSG_UI_ELEMENT_PUSH_ERROR(ui_element_type_name_internal[element->head.type], element->head.id, element->head.gid));
         fsl_err_cache = fsl_err;
         goto cleanup;
     }
@@ -817,7 +786,7 @@ void ui_element_transform_apply_internal(fsl_ui_element *element)
         t->baked.pos.y = t->pos_local.y + pos_delta.y;
 
     LOGTRACE(FSL_FLAG_LOG_NO_VERBOSE,
-            MSG_UI_ELEMENT_TRANSFORM_APPLY(str_element_type_name_internal[element->head.type], element->head.id, element->head.gid, t->baked.pos.x, t->baked.pos.y, t->baked.size.x, t->baked.size.y));
+            MSG_UI_ELEMENT_TRANSFORM_APPLY(ui_element_type_name_internal[element->head.type], element->head.id, element->head.gid, t->baked.pos.x, t->baked.pos.y, t->baked.size.x, t->baked.size.y));
 }
 
 void ui_element_transform_apply_text_internal(fsl_ui_element *element,
@@ -873,7 +842,7 @@ void ui_element_transform_apply_text_internal(fsl_ui_element *element,
         t->baked.pos.y = t->pos_local.y + pos_delta.y;
 
     LOGTRACE(FSL_FLAG_LOG_NO_VERBOSE,
-            MSG_UI_ELEMENT_TRANSFORM_APPLY(str_element_type_name_internal[element->head.type], element->head.id, element->head.gid, t->baked.pos.x, t->baked.pos.y, t->baked.size.x, t->baked.size.y));
+            MSG_UI_ELEMENT_TRANSFORM_APPLY(ui_element_type_name_internal[element->head.type], element->head.id, element->head.gid, t->baked.pos.x, t->baked.pos.y, t->baked.size.x, t->baked.size.y));
 }
 
 void ui_glyph_metrics_bake_internal(const fsl_glyph *src, fsl_glyph_baked *dst,
@@ -888,26 +857,6 @@ void ui_glyph_metrics_bake_internal(const fsl_glyph *src, fsl_glyph_baked *dst,
         dst[i].bearing.y = src[i].bearing.y * scale_y;
         dst[i].advance = src[i].advance * scale_x;
     }
-}
-
-void fsl_ui_element_bake_func(fsl_ui_element *element)
-{
-    if (!ui_element_is_valid_internal(element))
-        return;
-
-    if (ui_element_should_bake_internal(element->parent))
-        fsl_ui_element_bake(element->parent);
-
-    fsl_mem_handle_cache(&element->body);
-
-    element->head.gen.transform_delta = element->head.gen.transform;
-    if (element->parent)
-        element->head.gen.self = element->parent->head.gen.attach;
-    else
-        element->head.gen.self = render_internal.size_gen;
-    ++element->head.gen.attach;
-
-    ui_element_bake_func_internal[element->head.type](element);
 }
 
 void ui_element_none_bake_func(fsl_ui_element *element)
@@ -1337,30 +1286,15 @@ void ui_element_quad_9_slice_make_internal(fsl_ui_element *element,
     quad->quad[8].size.y = size_buf[2].y;
 }
 
-void fsl_ui_element_draw_func(fsl_ui_element *element)
-{
-    if (!ui_element_is_valid_internal(element))
-        return;
-
-    if (element->head.flag & FSL_FLAG_UI_INACTIVE)
-        return;
-
-    if (ui_element_should_bake_internal(element))
-        fsl_ui_element_bake(element);
-
-    ui_element_listen_internal(element, render_internal.mouse_pos, render_internal.mouse_delta);
-
-    glUniform4f(ui_core.uniform.ui.tint, 1.0f, 1.0f, 1.0f, 1.0f);
-    ui_element_draw_func_internal[element->head.type](element);
-}
-
 void ui_element_none_draw_func(fsl_ui_element *element)
 {
+    glUniform4f(ui_core.uniform.ui.tint, 1.0f, 1.0f, 1.0f, 1.0f);
     (void)element;
 }
 
 void ui_element_container_draw_func(fsl_ui_element *element)
 {
+    glUniform4f(ui_core.uniform.ui.tint, 1.0f, 1.0f, 1.0f, 1.0f);
     (void)element;
 }
 
@@ -1503,6 +1437,7 @@ void ui_element_graph_draw_func(fsl_ui_element *element)
 void ui_element_custom_draw_func(fsl_ui_element *element)
 {
     fsl_ui_element_custom *custom = (fsl_ui_element_custom*)element->body.p;
+    glUniform4f(ui_core.uniform.ui.tint, 1.0f, 1.0f, 1.0f, 1.0f);
     if (custom->draw_func.func)
         custom->draw_func.func(element, custom->draw_func.data);
     fsl_ui_start(FALSE);
@@ -1538,4 +1473,134 @@ void fsl_ui_draw(fsl_texture *texture, i32 pos_x, i32 pos_y,
     glBindVertexArray(ui_core.vao);
     glBindTexture(GL_TEXTURE_2D, texture->asset.id);
     glDrawArrays(GL_TRIANGLE_FAN, 0, 4);
+}
+
+static void ui_panel_default_make_internal(v4u8 *buf, i32 size_x, i32 size_y, v4u8 palette[3])
+{
+    i32 x = 0;
+    i32 y = 0;
+
+    for (x = 0; x < size_x * size_y; ++x)
+        buf[x] = palette[0];
+
+    for (x = 1; x < size_x - 1; ++x)
+    {
+        buf[x + size_x] = palette[1];
+        buf[size_x * size_y - size_x - x - 1] = palette[1];
+    }
+
+    for (y = 1; y < size_y - 1; ++y)
+    {
+        buf[y * size_x + 1] = palette[1];
+        buf[y * size_x + size_x - 2] = palette[1];
+    }
+
+    for (x = 0; x < size_x; ++x)
+    {
+        buf[x] = palette[2];
+        buf[size_x * size_y - x - 1] = palette[2];
+    }
+
+    for (y = 0; y < size_y; ++y)
+    {
+        buf[y * size_x] = palette[2];
+        buf[y * size_x + size_x - 1] = palette[2];
+    }
+}
+
+static void ui_button_default_make_internal(v4u8 *buf, i32 size_x, i32 size_y, v4u8 palette[3])
+{
+    i32 x = 0;
+    i32 y = 0;
+
+    for (x = 0; x < size_x * size_y; ++x)
+        buf[x] = palette[0];
+
+    for (x = 0; x < size_x; ++x)
+    {
+        buf[x] = palette[1];
+        buf[size_x * size_y - x - 1] = palette[1];
+    }
+
+    for (y = 0; y < size_y; ++y)
+    {
+        buf[y * size_x] = palette[1];
+        buf[y * size_x + size_x - 1] = palette[1];
+    }
+
+    buf[size_x + 1] = palette[1];
+    buf[size_x * 2 - 2] = palette[1];
+    buf[size_x * size_y - size_x * 2 + 1] = palette[1];
+    buf[size_x * size_y - size_x - 2] = palette[1];
+
+    buf[0] = palette[2];
+    buf[size_x - 1] = palette[2];
+    buf[size_x * size_y - size_x] = palette[2];
+    buf[size_x * size_y - 1] = palette[2];
+}
+
+void ui_panel_default_active_make_internal(v4u8 *buf, i32 size_x, i32 size_y)
+{
+    v4u8 palette[3] =
+    {
+        {0x00, 0x00, 0x00, 0xff},
+        {0x0e, 0x0e, 0x0e, 0xff},
+        {0x30, 0x30, 0x30, 0xff}
+    };
+    ui_panel_default_make_internal(buf, size_x, size_y, palette);
+}
+
+void ui_panel_default_inactive_make_internal(v4u8 *buf, i32 size_x, i32 size_y)
+{
+    v4u8 palette[3] =
+    {
+        {0x00, 0x00, 0x00, 0xff},
+        {0x05, 0x05, 0x05, 0xff},
+        {0x19, 0x19, 0x19, 0xff}
+    };
+    ui_panel_default_make_internal(buf, size_x, size_y, palette);
+}
+
+void ui_button_default_active_make_internal(v4u8 *buf, i32 size_x, i32 size_y)
+{
+    v4u8 palette[3] =
+    {
+        {0x5f, 0x5f, 0x5f, 0xff},
+        {0x4b, 0x4b, 0x4b, 0xff},
+        {0x00, 0x00, 0x00, 0x00}
+    };
+    ui_button_default_make_internal(buf, size_x, size_y, palette);
+}
+
+void ui_button_default_inactive_make_internal(v4u8 *buf, i32 size_x, i32 size_y)
+{
+    v4u8 palette[3] =
+    {
+        {0x2c, 0x2c, 0x2c, 0xff},
+        {0x23, 0x23, 0x23, 0xff},
+        {0x00, 0x00, 0x00, 0x00}
+    };
+    ui_button_default_make_internal(buf, size_x, size_y, palette);
+}
+
+void ui_button_default_pressed_make_internal(v4u8 *buf, i32 size_x, i32 size_y)
+{
+    v4u8 palette[3] =
+    {
+        {0x83, 0x95, 0x9f, 0xff},
+        {0x68, 0x75, 0x7d, 0xff},
+        {0x00, 0x00, 0x00, 0x00}
+    };
+    ui_button_default_make_internal(buf, size_x, size_y, palette);
+}
+
+void ui_button_default_selected_make_internal(v4u8 *buf, i32 size_x, i32 size_y)
+{
+    v4u8 palette[3] =
+    {
+        {0x72, 0x81, 0x89, 0xff},
+        {0x5a, 0x65, 0x6c, 0xff},
+        {0x00, 0x00, 0x00, 0x00}
+    };
+    ui_button_default_make_internal(buf, size_x, size_y, palette);
 }

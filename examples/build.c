@@ -1,3 +1,5 @@
+#include "../fossil/deps/fossil/common/engine_info.h"
+
 #include "../fossil/deps/fossil/external/buildtool/buildtool.h"
 #include "../fossil/deps/fossil/buildtool_config.h"
 
@@ -31,6 +33,28 @@ typedef struct fsl_test_info
 } fsl_test_info;
 
 bt_buf cmd = {0}; /* build cmd */
+
+static str str_cflags_release[][CMD_SIZE] =
+{
+    "-DFOSSIL_RELEASE_BUILD",
+    "-DFSL_DEBUG_DISABLE_ASSERTIONS",
+    "-DFSL_DEBUG_DISABLE_DEBUG_STATIC_ASSERTIONS",
+    "-DFSL_DEBUG_DISABLE_DEBUG_LOGS",
+    "-DFSL_DEBUG_DISABLE_TRACE_LOGS",
+    "-Ofast"
+};
+
+static str str_cflags_debug[][CMD_SIZE] =
+{
+    "-Wall",
+    "-Wextra",
+    "-Wpedantic",
+    "-Wformat-truncation=0",
+    "-Werror=implicit-function-declaration",
+    "-Wno-long-long",
+    "-O0",
+    "-ggdb"
+};
 
 u32 build_game(int argc, char **argv);
 u32 build_text_rendering(int argc, char **argv);
@@ -103,6 +127,7 @@ int main(int argc, char **argv)
 
 u32 build_game(int argc, char **argv)
 {
+    u32 i = 0;
     LOGWARNING(0, FALSE, "THIS VERSION SAVES CHUNKS AS SEPARATE FILES ON DISK, VERY DISK-HEAVY AND PERFORMANCE INTENSIVE\n\n");
 
     if (is_dir_exists(DIR_SRC_GAME, TRUE) != ERR_SUCCESS)
@@ -113,16 +138,11 @@ u32 build_game(int argc, char **argv)
     cmd_push(&cmd, COMPILER);
 
     if (find_token("release", argc, argv))
-        cmd_push(&cmd, "-DHHC_RELEASE_BUILD");
+        for (i = 0; i < arr_len(str_cflags_release); ++i)
+            cmd_push(&cmd, str_cflags_release[i]);
     else
-    {
-        cmd_push(&cmd, "-Wall");
-        cmd_push(&cmd, "-Wextra");
-        cmd_push(&cmd, "-Wformat-truncation=0");
-        cmd_push(&cmd, "-Wpedantic");
-        cmd_push(&cmd, "-Wno-long-long");
-        cmd_push(&cmd, "-ggdb");
-    }
+        for (i = 0; i < arr_len(str_cflags_debug); ++i)
+            cmd_push(&cmd, str_cflags_debug[i]);
 
     cmd_push(&cmd, DIR_SRC_GAME"main.c");
     cmd_push(&cmd, DIR_SRC_GAME"chunking/chunk_draw.c");
@@ -145,7 +165,7 @@ u32 build_game(int argc, char **argv)
     cmd_push(&cmd, DIR_SRC_GAME"player.c");
     cmd_push(&cmd, DIR_SRC_GAME"world.c");
     cmd_push(&cmd, "-I"DIR_DEPS);
-    cmd_push(&cmd, "-std=c89");
+    cmd_push(&cmd, "-std="FSL_ENGINE_C_STD);
     cmd_push(&cmd, "-Ofast");
     cmd_push(&cmd, "-L"DIR_ROOT"lib/"FSL_PLATFORM);
     fsl_engine_runtime_path_set(&cmd);
@@ -168,20 +188,23 @@ u32 build_game(int argc, char **argv)
 
 u32 build_text_rendering(int argc, char **argv)
 {
+    u32 i = 0;
     if (is_dir_exists(DIR_SRC_TEXT_RENDERING, TRUE) != ERR_SUCCESS)
         return build_err;
 
     make_dir(DIR_OUT_TEXT_RENDERING);
 
     cmd_push(&cmd, COMPILER);
-    cmd_push(&cmd, "-Wall");
-    cmd_push(&cmd, "-Wextra");
-    cmd_push(&cmd, "-Wformat-truncation=0");
-    cmd_push(&cmd, "-Wno-long-long");
-    cmd_push(&cmd, "-ggdb");
+
+    if (find_token("release", argc, argv))
+        for (i = 0; i < arr_len(str_cflags_release); ++i)
+            cmd_push(&cmd, str_cflags_release[i]);
+    else
+        for (i = 0; i < arr_len(str_cflags_debug); ++i)
+            cmd_push(&cmd, str_cflags_debug[i]);
+
     cmd_push(&cmd, DIR_SRC_TEXT_RENDERING"main.c");
-    cmd_push(&cmd, "-std=c89");
-    cmd_push(&cmd, "-Ofast");
+    cmd_push(&cmd, "-std="FSL_ENGINE_C_STD);
     cmd_push(&cmd, "-L"DIR_ROOT"lib/"FSL_PLATFORM);
     fsl_engine_libs_link(&cmd);
     fsl_engine_runtime_path_set(&cmd);
@@ -201,20 +224,23 @@ u32 build_text_rendering(int argc, char **argv)
 
 u32 build_composable_ui(int argc, char **argv)
 {
+    u32 i = 0;
     if (is_dir_exists(DIR_SRC_COMPOSABLE_UI, TRUE) != ERR_SUCCESS)
         return build_err;
 
     make_dir(DIR_OUT_COMPOSABLE_UI);
 
     cmd_push(&cmd, COMPILER);
-    cmd_push(&cmd, "-Wall");
-    cmd_push(&cmd, "-Wextra");
-    cmd_push(&cmd, "-Wformat-truncation=0");
-    cmd_push(&cmd, "-Wno-long-long");
-    cmd_push(&cmd, "-ggdb");
+
+    if (find_token("release", argc, argv))
+        for (i = 0; i < arr_len(str_cflags_release); ++i)
+            cmd_push(&cmd, str_cflags_release[i]);
+    else
+        for (i = 0; i < arr_len(str_cflags_debug); ++i)
+            cmd_push(&cmd, str_cflags_debug[i]);
+
     cmd_push(&cmd, DIR_SRC_COMPOSABLE_UI"main.c");
-    cmd_push(&cmd, "-std=c89");
-    cmd_push(&cmd, "-Ofast");
+    cmd_push(&cmd, "-std="FSL_ENGINE_C_STD);
     cmd_push(&cmd, "-L"DIR_ROOT"lib/"FSL_PLATFORM);
     fsl_engine_libs_link(&cmd);
     fsl_engine_runtime_path_set(&cmd);
@@ -236,20 +262,23 @@ u32 build_composable_ui(int argc, char **argv)
 
 u32 build_simple_graph(int argc, char **argv)
 {
+    u32 i = 0;
     if (is_dir_exists(DIR_SRC_SIMPLE_GRAPH, TRUE) != ERR_SUCCESS)
         return build_err;
 
     make_dir(DIR_OUT_SIMPLE_GRAPH);
 
     cmd_push(&cmd, COMPILER);
-    cmd_push(&cmd, "-Wall");
-    cmd_push(&cmd, "-Wextra");
-    cmd_push(&cmd, "-Wformat-truncation=0");
-    cmd_push(&cmd, "-Wno-long-long");
-    cmd_push(&cmd, "-ggdb");
+
+    if (find_token("release", argc, argv))
+        for (i = 0; i < arr_len(str_cflags_release); ++i)
+            cmd_push(&cmd, str_cflags_release[i]);
+    else
+        for (i = 0; i < arr_len(str_cflags_debug); ++i)
+            cmd_push(&cmd, str_cflags_debug[i]);
+
     cmd_push(&cmd, DIR_SRC_SIMPLE_GRAPH"main.c");
-    cmd_push(&cmd, "-std=c89");
-    cmd_push(&cmd, "-Ofast");
+    cmd_push(&cmd, "-std="FSL_ENGINE_C_STD);
     cmd_push(&cmd, "-L"DIR_ROOT"lib/"FSL_PLATFORM);
     fsl_engine_libs_link(&cmd);
     fsl_engine_runtime_path_set(&cmd);

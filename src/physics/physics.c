@@ -20,13 +20,12 @@
  *  @brief physics functions.
  */
 
+#define FSL_MATH_INCLUDE_ALL
 #include "../math/math.h"
 #include "../math/matrix.h"
 
 #include "physics_types.h"
 #include "transform.h"
-
-#include <math.h>
 
 void fsl_position_set(fsl_transform_v3f64 *transform, f64 pos_x, f64 pos_y, f64 pos_z)
 {

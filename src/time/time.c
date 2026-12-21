@@ -20,11 +20,86 @@
  *  @brief limit framerate, set timer and get time window.
  */
 
+#include "../common/feature_macros.h"
 #include "../common/config.h"
+#include "../common/limits.h"
 
 #include "../math/math.h"
 
 #include "time.h"
+
+#include <time.h>
+
+u64 fsl_time_raw_nsec_get(void)
+{
+    struct timespec ts;
+    clock_gettime(CLOCK_REALTIME, &ts);
+    return (u64)ts.tv_sec * FSL_SEC2NSEC + (u64)ts.tv_nsec;
+}
+
+u64 fsl_time_raw_usec_get(void)
+{
+    struct timespec ts;
+    clock_gettime(CLOCK_REALTIME, &ts);
+    return (u64)ts.tv_sec * FSL_SEC2USEC + (u64)ts.tv_nsec * FSL_MSEC2SEC;
+}
+
+u64 fsl_time_raw_msec_get(void)
+{
+    struct timespec ts;
+    clock_gettime(CLOCK_REALTIME, &ts);
+    return (u64)ts.tv_sec * FSL_SEC2MSEC + (u64)ts.tv_nsec * FSL_USEC2SEC;
+}
+
+u64 fsl_time_nsec_get(void)
+{
+    static u64 t = 0;
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    if (!t) t = (u64)ts.tv_sec * FSL_SEC2NSEC + (u64)ts.tv_nsec;
+    return ((u64)ts.tv_sec * FSL_SEC2NSEC + (u64)ts.tv_nsec) - t;
+}
+
+f64 fsl_time_nsecf_get(void)
+{
+    static u64 t = 0;
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    if (!t) t = (u64)ts.tv_sec;
+    return (f64)((u64)ts.tv_sec - t) + (f64)ts.tv_nsec * FSL_NSEC2SEC;
+}
+
+u64 fsl_time_delta_nsec_get(void)
+{
+    static u64 curr = 0;
+    static u64 last = 0;
+    static u64 delta = 0;
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    curr = (u64)ts.tv_sec * FSL_SEC2NSEC + (u64)ts.tv_nsec;
+    if (!last) last = curr;
+    delta = curr - last;
+    last = curr;
+    return delta;
+}
+
+void fsl_time_str_get(str *dst, const str *format)
+{
+    struct timespec ts;
+    struct tm *time_metadata = {0};
+    clock_gettime(CLOCK_REALTIME, &ts);
+    time_metadata = localtime(&ts.tv_sec);
+    strftime(dst, FSL_TIME_STRING_MAX, format, time_metadata);
+}
+
+void fsl_sleep_nsec(u64 nsec)
+{
+    u64 sec = nsec * FSL_NSEC2SEC;
+    struct timespec ts = {0};
+    ts.tv_sec = sec;
+    ts.tv_nsec = nsec - sec * FSL_SEC2NSEC;
+    clock_nanosleep(CLOCK_MONOTONIC, 0, &ts, NULL);
+}
 
 b8 fsl_is_in_time_window(u64 *t, u64 interval, u64 curr)
 {

@@ -37,9 +37,6 @@
 #   define fsl_stat(name, st)       stat(name, st)
 #   define fsl_chmod(name, n)       chmod(name, n)
 #elif FSL_PLATFORM_LINUX
-#   ifndef _GNU_SOURCE
-#       define _GNU_SOURCE
-#   endif /* _GNU_SOURCE */
 #   define FSL_PLATFORM             "linux"
 #   define FSL_FILE_NAME_LIB        "libfossil.so"
 #   define FSL_EXE                  ""
@@ -50,7 +47,7 @@
 #   define fsl_stat(name, st)       lstat(name, st)
 #   define fsl_chmod(name, n)       lchmod(name, n)
 #else
-#	error "Unknown Platform"
+#   error "Unknown Platform"
 #endif /* FSL_PLATFORM */
 
 #if FSL_PLATFORM_WIN

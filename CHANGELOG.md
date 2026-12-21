@@ -17,6 +17,68 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## unreleased
 
 #### added
+- add return values to all UI element setter functions, and bake and draw
+  functions.
+- add debug assertions for UI dispatch arrays.
+- add new header 'src/common/feature_macros.h': define system header features
+  required for engine internals.
+- add new macro `FSL_MATH_INCLUDE_ALL` to include '<math.h>' in the math
+  module's header before the macro definitions, also because some files need the
+  engine's math header but not the system's math header.
+
+#### changed
+- change return type of function `fsl_ui_element_text_string_set()` from text
+  length to error code, and add parameter `len` to write text length to.
+- move bake and draw dispatch from 'src/ui/ui.c' to 'src/ui/ui.h'.
+- update buildtool version to v1.11.3.
+- finalize time functions for windows, apparently the same linux time functions
+  worked fine on a windows machine.
+- change name of release-build deployment directory to include version and
+  platform.
+
+#### removed
+- remove `-D_GNU_SOURCE` from Makefile for building the engine, because it's
+  now defined explicitly per file using the header
+  'src/common/feature_macros.h'.
+- remove textures of panels and buttons on disk, because they're now generated
+  from source since they're a default fallback.
+
+#### security
+- the function `fsl_projection_perspective_update()` has gimbal lock.
+- UI elements bake every time you call a modification function on it. (e.g.,
+  calling `fsl_ui_element_position_set()`.)
+- the 'obj' loader possibly has a bug due to hash-table collisions:
+    - sometimes faces disappear when ordered in specific ways in the obj file.
+- the 'obj' loader does not handle concave faces smartly, just loads them as
+  they are.
+- function `fsl_mem_arena_pop()` does not use arena's freelist properly yet.
+  (adds handles to freelist linearly, but no free-region merging or sorting)
+- graph UI elements don't have zoom yet.
+
+## [0.28.1-beta] - 2026-12-18
+
+#### added
+- add serialization macros for write and read (they're literally the same
+  function, just with the parameters swapped for `src` and `dst`).
+    - I did this because the call site can look spaghettified when using the
+      write function to read from the same buffer for different data
+      destinations.
+
+#### security
+- the function `fsl_projection_perspective_update()` has gimbal lock.
+- UI elements bake every time you call a modification function on it. (e.g.,
+  calling `fsl_ui_element_position_set()`.)
+- the 'obj' loader possibly has a bug due to hash-table collisions:
+    - sometimes faces disappear when ordered in specific ways in the obj file.
+- the 'obj' loader does not handle concave faces smartly, just loads them as
+  they are.
+- function `fsl_mem_arena_pop()` does not use arena's freelist properly yet.
+  (adds handles to freelist linearly, but no free-region merging or sorting)
+- graph UI elements don't have zoom yet.
+
+## [0.28.0-beta] - 2026-12-18
+
+#### added
 - add implicit newline (`\n`) character to function `log_output_func()`.
 - add header and module 'src/debug/debug_assert.h' for assert macros.
 - add header 'src/debug/debug_static_assert.h' for static assert macros.

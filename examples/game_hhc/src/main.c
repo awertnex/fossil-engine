@@ -1,3 +1,4 @@
+#include "deps/fossil/common/feature_macros.h"
 #include "deps/fossil/common/config.h"
 #include "deps/fossil/common/diagnostics.h"
 #include "deps/fossil/common/engine_info.h"
@@ -8,6 +9,7 @@
 #include "deps/fossil/engine/engine.h"
 #include "deps/fossil/engine/engine_assets.h"
 #include "deps/fossil/logger/logger.h"
+#define FSL_MATH_INCLUDE_ALL
 #include "deps/fossil/math/math.h"
 #include "deps/fossil/math/matrix.h"
 #include "deps/fossil/math/noise.h"
@@ -39,9 +41,7 @@
 #include "plugins/chunking_debug_tools/chunking_debug_tools.h"
 #include "plugins/super_debugger/super_debugger.h"
 
-#include <stddef.h>
 #include <inttypes.h>
-#include <math.h>
 
 u32 *const GAME_ERR = (u32*)&fsl_err;
 fsl_render *render = NULL;
