@@ -1,4 +1,4 @@
-# Fossil Engine - v0.28.1-dev
+# Fossil Engine - v0.29.0-beta
 
 **a headless game engine written in C89, with minimal dependencies.**
 
@@ -165,7 +165,7 @@ int main(int argc, char **argv)
 
 cleanup:
 
-    fsl_engine_close(); /* automatically releases the graph buffer */
+    fsl_engine_close(); /* automatically releases graph buffer */
     return 0;
 }
 ```
