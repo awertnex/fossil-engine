@@ -54,9 +54,6 @@ void super_debugger_init(v2i32 render_size)
     fsl_ui_element_event_callback_set(&ui_element_sdb_panel[UI_ELEMENT_SDB_PANEL_LOGGER],
             FSL_UI_EVENT_TYPE_LEAVE, super_debugger_panel_leave_func, NULL);
 
-    for (i = 0; i < UI_ELEMENT_SDB_PANEL_COUNT; ++i)
-        fsl_ui_element_bake(&ui_element_sdb_panel[i]);
-
     super_debugger_button_init(&ui_element_sdb_button[UI_ELEMENT_SDB_TOGGLE_LOGGER],
             &ui_element_sdb_panel[UI_ELEMENT_SDB_PANEL_CONFIG],
             super_debugger_button_click_func_toggle_logger);
@@ -86,7 +83,6 @@ void super_debugger_init(v2i32 render_size)
             super_debugger_button_click_func_cycle_chunk_renderer);
 
     super_debugger_update(render_size);
-    super_debugger_bake();
 }
 
 void super_debugger_button_init_func(fsl_ui_element *button, fsl_ui_element *parent,
@@ -105,8 +101,6 @@ void super_debugger_button_init_func(fsl_ui_element *button, fsl_ui_element *par
 
     if (parent)
         fsl_ui_element_attach(parent, button);
-
-    fsl_ui_element_bake(button);
 }
 
 void super_debugger_button_update_func(fsl_ui_element *button, i32 row)
@@ -144,18 +138,12 @@ void super_debugger_bake(void)
     u32 i = 0;
 
     for (i = 0; i < UI_ELEMENT_SDB_PANEL_COUNT; ++i)
-    {
         fsl_ui_element_scale_set(&ui_element_sdb_panel[i],
                 settings.gui_scale, settings.gui_scale);
-        fsl_ui_element_bake(&ui_element_sdb_panel[i]);
-    }
 
     for (i = 0; i < UI_ELEMENT_SDB_BUTTON_COUNT; ++i)
-    {
         fsl_ui_element_scale_set(&ui_element_sdb_button[i],
                 settings.gui_scale, settings.gui_scale);
-        fsl_ui_element_bake(&ui_element_sdb_button[i]);
-    }
 }
 
 void super_debugger_draw(v2i32 render_size)
