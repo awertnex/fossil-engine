@@ -144,13 +144,25 @@ u32 ui_element_push_graph_internal(fsl_ui_element *element, fsl_mem_handle *buf,
         fsl_mem_handle *buf_baked, fsl_len len);
 
 /**
- *  @brief check whether an element needs baking and notify its children if so.
+ *  @brief check whether an element needs baking, can affect attached children.
  *
  *  @internal
  *
- *  @return FALSE on failure.
+ *  calls both default bake-notify function (if not overridden by user) and
+ *  user-attached callback if provided.
+ *
+ *  @return TRUE if element should bake, FALSE otherwise.
  */
-b8 ui_element_should_bake_internal(fsl_ui_element *element);
+b8 ui_element_bake_notify_func_internal(fsl_ui_element *element, void *data);
+
+/**
+ *  @brief default bake-notify function for an initialized UI element.
+ *
+ *  @internal
+ *
+ *  @return TRUE if element should bake, FALSE otherwise.
+ */
+b8 ui_element_bake_notify_default_func_internal(fsl_ui_element *element, void *data);
 
 /**
  *  @brief check whether a graph element needs baking and notify its children if

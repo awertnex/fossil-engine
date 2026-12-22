@@ -14,6 +14,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
    here at engine version `v0.3.3-beta` (2026-01-24), which makes `v0.3.4-beta`
    the first version of the engine as standalone in this repo.
 
+## unreleased
+
+#### added
+- add bake-notification callback attachments to all UI elements: notify UI
+  that an element needs baking and bake accordingly before drawing.
+- add function `fsl_ui_element_bake_notify_callback_set()`: set a UI element's
+  bake notification callback, with an option to replace the default notification
+  callback or not.
+
 ## [0.29.0-beta] - 2026-12-21
 
 #### added
