@@ -991,7 +991,7 @@ void ui_element_label_bake_func(fsl_ui_element *element)
 
     align_x_func(text, label->buf, (i64)i, cursor, advance, 0.0f);
 
-    line_height_total += (f32)font->fheight * scale.y;
+    line_height_total += (f32)font->ascent * scale.y;
 
     label->label_size.x = label->font_size_baked.x * (advance_best / scale.x / font->fheight);
     label->label_size.y = line_height_total;

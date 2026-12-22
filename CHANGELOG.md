@@ -35,6 +35,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   module's header before the macro definitions, also because some files need the
   engine's math header but not the system's math header.
 
+#### fixed
+- fix font vertical alignment miscalculation.
+
+#### security
+- the function `fsl_projection_perspective_update()` has gimbal lock.
+- UI elements bake every time you call a modification function on them. (e.g.,
+  calling `fsl_ui_element_position_set()`)
+- 'obj' mesh loader:
+    - there's possibly a bug due to hash-table collisions, sometimes faces
+      disappear when ordered in specific ways in the obj file.
+    - concave faces are loaded as they are, no smart subdivision.
+- function `fsl_mem_arena_pop()` does not use arena's freelist properly yet.
+  (adds handles to freelist linearly, but no free-region merging or sorting)
+- graph UI elements don't have zoom yet.
+- the graph's panel in example 'game_hhc' draws fine on linux but disappears
+  when you enter world on windows, not sure what's up with that.
+
 #### changed
 - change return type of function `fsl_ui_element_text_string_set()` from text
   length to error code, and add parameter `len` to write text length to.
