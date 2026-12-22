@@ -17,6 +17,7 @@
 #include "../h/main.h"
 
 #include "gui.h"
+#include "gui_callbacks.h"
 #include "gui_menus.h"
 
 #define UI_ITEM_PITCH -25.0f
@@ -76,22 +77,34 @@ u32 gui_init(v2i32 render_size)
     /* element: test graph panel */
     fsl_ui_element_init(&graph_fps_panel, FSL_UI_ELEMENT_TYPE_PANEL);
     fsl_ui_element_size_set(&graph_fps_panel, 0, 0, 200, 50);
+    fsl_ui_element_scale_set(&graph_fps_panel, settings.gui_scale, settings.gui_scale);
+    fsl_ui_element_bake_notify_callback_set(&graph_fps_panel,
+            gui_bake_notify_func, NULL, FALSE);
 
     /* element: test graph */
     fsl_ui_element_init(&graph_fps, FSL_UI_ELEMENT_TYPE_GRAPH);
     fsl_ui_element_graph_init(&graph_fps, 256, 60);
     fsl_ui_element_flags_add(&graph_fps, FSL_FLAG_UI_EXPAND_X | FSL_FLAG_UI_EXPAND_Y);
     fsl_ui_element_graph_range_set(&graph_fps, 0.0f, 3000.0f);
+    fsl_ui_element_scale_set(&graph_fps, settings.gui_scale, settings.gui_scale);
+    fsl_ui_element_bake_notify_callback_set(&graph_fps,
+            gui_bake_notify_func, NULL, FALSE);
     fsl_ui_element_attach(&graph_fps_panel, &graph_fps);
 
     /* element: crosshair */
     fsl_ui_element_init(&ui_element_sprite[UI_ELEMENT_CROSSHAIR],
             FSL_UI_ELEMENT_TYPE_SPRITE);
+    fsl_ui_element_flags_add(&ui_element_sprite[UI_ELEMENT_CROSSHAIR],
+            FSL_FLAG_UI_CENTER_X | FSL_FLAG_UI_CENTER_Y);
     fsl_ui_element_texture_set(&ui_element_sprite[UI_ELEMENT_CROSSHAIR],
             &hhc_texture_buf[TEXTURE_CROSSHAIR]);
     fsl_ui_element_uv_set(&ui_element_sprite[UI_ELEMENT_CROSSHAIR], 0, 0, 16, 16);
     fsl_ui_element_size_set(&ui_element_sprite[UI_ELEMENT_CROSSHAIR], 0, 0, 8, 8);
+    fsl_ui_element_scale_set(&ui_element_sprite[UI_ELEMENT_CROSSHAIR],
+            settings.gui_scale, settings.gui_scale);
     fsl_ui_element_alignment_set(&ui_element_sprite[UI_ELEMENT_CROSSHAIR], 0, 0);
+    fsl_ui_element_bake_notify_callback_set(&ui_element_sprite[UI_ELEMENT_CROSSHAIR],
+            gui_bake_notify_func, NULL, FALSE);
 
     /* element: hotbar */
     fsl_ui_element_init(&ui_element_sprite[UI_ELEMENT_HOTBAR],
@@ -100,7 +113,11 @@ u32 gui_init(v2i32 render_size)
             &hhc_texture_buf[TEXTURE_HOTBAR]);
     fsl_ui_element_uv_set(&ui_element_sprite[UI_ELEMENT_HOTBAR], 0, 0, 169, 16);
     fsl_ui_element_size_set(&ui_element_sprite[UI_ELEMENT_HOTBAR], 0, 0, 169, 16);
+    fsl_ui_element_scale_set(&ui_element_sprite[UI_ELEMENT_HOTBAR],
+            settings.gui_scale, settings.gui_scale);
     fsl_ui_element_alignment_set(&ui_element_sprite[UI_ELEMENT_HOTBAR], 0, 1);
+    fsl_ui_element_bake_notify_callback_set(&ui_element_sprite[UI_ELEMENT_HOTBAR],
+            gui_bake_notify_func, NULL, FALSE);
 
     /* element: hotbar selected */
     fsl_ui_element_init(&ui_element_sprite[UI_ELEMENT_HOTBAR_SELECTED],
@@ -109,24 +126,33 @@ u32 gui_init(v2i32 render_size)
             &hhc_texture_buf[TEXTURE_HOTBAR]);
     fsl_ui_element_uv_set(&ui_element_sprite[UI_ELEMENT_HOTBAR_SELECTED], 0, 16, 18, 18);
     fsl_ui_element_size_set(&ui_element_sprite[UI_ELEMENT_HOTBAR_SELECTED], 0, 0, 18, 18);
+    fsl_ui_element_scale_set(&ui_element_sprite[UI_ELEMENT_HOTBAR_SELECTED],
+            settings.gui_scale, settings.gui_scale);
     fsl_ui_element_alignment_set(&ui_element_sprite[UI_ELEMENT_HOTBAR_SELECTED], -1, -1);
+    fsl_ui_element_bake_notify_callback_set(&ui_element_sprite[UI_ELEMENT_HOTBAR_SELECTED],
+            gui_bake_notify_func, NULL, FALSE);
     fsl_ui_element_attach(&ui_element_sprite[UI_ELEMENT_HOTBAR],
             &ui_element_sprite[UI_ELEMENT_HOTBAR_SELECTED]);
 
     /* element: container inventory survival */
     fsl_ui_element_init(&ui_element_sprite[UI_ELEMENT_CONTAINER_INVENTORY_SURVIVAL],
             FSL_UI_ELEMENT_TYPE_SPRITE);
+    fsl_ui_element_flags_add(&ui_element_sprite[UI_ELEMENT_CONTAINER_INVENTORY_SURVIVAL],
+            FSL_FLAG_UI_CENTER_X | FSL_FLAG_UI_CENTER_Y);
     fsl_ui_element_texture_set(&ui_element_sprite[UI_ELEMENT_CONTAINER_INVENTORY_SURVIVAL],
             &hhc_texture_buf[TEXTURE_CONTAINER_INVENTORY_SURVIVAL]);
     fsl_ui_element_uv_set(&ui_element_sprite[UI_ELEMENT_CONTAINER_INVENTORY_SURVIVAL],
             0, 0, 177, 177);
     fsl_ui_element_size_set(&ui_element_sprite[UI_ELEMENT_CONTAINER_INVENTORY_SURVIVAL],
             0, 0, 177, 177);
+    fsl_ui_element_scale_set(&ui_element_sprite[UI_ELEMENT_CONTAINER_INVENTORY_SURVIVAL],
+            settings.gui_scale, settings.gui_scale);
     fsl_ui_element_alignment_set(&ui_element_sprite[UI_ELEMENT_CONTAINER_INVENTORY_SURVIVAL],
             0, 0);
+    fsl_ui_element_bake_notify_callback_set(&ui_element_sprite[UI_ELEMENT_CONTAINER_INVENTORY_SURVIVAL],
+            gui_bake_notify_func, NULL, FALSE);
 
     gui_menus_init();
-    gui_update(render_size);
 
     *GAME_ERR = FSL_ERR_SUCCESS;
     return *GAME_ERR;
@@ -141,10 +167,6 @@ void gui_update(v2i32 render_size)
 {
     fsl_ui_element_graph_push(&graph_fps, 1.0f / render->time_delta_f);
 
-    /* element: crosshair */
-    fsl_ui_element_position_set(&ui_element_sprite[UI_ELEMENT_CROSSHAIR],
-            render_size.x / 2, render_size.y / 2, 0, 0, 0, 0);
-
     /* element: hotbar */
     fsl_ui_element_position_set(&ui_element_sprite[UI_ELEMENT_HOTBAR],
             render_size.x / 2, render_size.y, 0, 0, 0, -4);
@@ -152,30 +174,7 @@ void gui_update(v2i32 render_size)
     fsl_ui_element_position_set(&ui_element_sprite[UI_ELEMENT_HOTBAR_SELECTED],
             0, 0, 0, 0, settings.hotbar_slot_selected * 17 - 1, -1);
 
-    /* element: container inventory survival */
-    fsl_ui_element_position_set(&ui_element_sprite[UI_ELEMENT_CONTAINER_INVENTORY_SURVIVAL],
-            render_size.x / 2, render_size.y / 2, 0, 0, 0, 0);
-
-    if (settings.flag.gui_scale_dirty)
-        gui_bake();
-
-    gui_menu_back_request_respond();
     gui_menu_open_request_respond();
-}
-
-void gui_bake(void)
-{
-    u32 i = 0;
-
-    for (i = 0; i < UI_ELEMENT_COUNT; ++i)
-    {
-        fsl_ui_element_scale_set(&ui_element_sprite[i],
-                settings.gui_scale, settings.gui_scale);
-    }
-
-    fsl_ui_element_scale_set(&graph_fps_panel, settings.gui_scale, settings.gui_scale);
-
-    gui_menus_bake();
 }
 
 void gui_free(void)
