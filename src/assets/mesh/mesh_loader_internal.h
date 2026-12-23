@@ -26,11 +26,13 @@
 #define FSL_MESH_LOADER_INTERNAL_H
 
 #include "../../common/types.h"
+#include "../../common/common_macros.h"
 
 #include "../../debug/debug_static_assert.h"
 #include "../../math/vector.h"
 
-#define MESH_FILE_MAGIC 0x4853454d5f4c5346ul /* FSL_MESH */
+#define MESH_FILE_MAGIC \
+    FSL_SUFFIX_CONCAT(0x4853454d5f4c5346, FSL_PLATFORM_SUFFIX_U64) /* FSL_MESH */
 
 typedef struct fsl_file_format_fmesh fsl_file_format_fmesh;
 typedef struct fsl_mesh_vertex fsl_mesh_vertex;

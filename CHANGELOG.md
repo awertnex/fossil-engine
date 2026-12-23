@@ -24,6 +24,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   callback or not.
 - add new serialization functions `fsl_write_data_*()` and `fsl_read_data_*()`:
   read and write data normally, ignoring byte-order.
+- add header 'src/common/common_macros.h' for common macros.
+- add macro `FSL_SUFFIX_CONCAT()` for concatenating a number and a suffix in
+  macro definitions, needed for platform-independent long long.
 
 ## [0.29.0-beta] - 2026-12-21
 

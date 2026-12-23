@@ -184,13 +184,13 @@ u32 fsl_logger_init(int argc, char **argv, u64 flags)
 
     if (argc && argc > 2 && argv)
     {
-        if (strncmp(argv[2], "logfatal", 8ul) == 0)         fsl_log_level_max = FSL_LOG_LEVEL_FATAL;
-        else if (strncmp(argv[2], "logerror", 8ul) == 0)    fsl_log_level_max = FSL_LOG_LEVEL_ERROR;
-        else if (strncmp(argv[2], "logwarn", 7ul) == 0)     fsl_log_level_max = FSL_LOG_LEVEL_WARNING;
-        else if (strncmp(argv[2], "logsuccess", 7ul) == 0)  fsl_log_level_max = FSL_LOG_LEVEL_SUCCESS;
-        else if (strncmp(argv[2], "loginfo", 7ul) == 0)     fsl_log_level_max = FSL_LOG_LEVEL_INFO;
-        else if (strncmp(argv[2], "logdebug", 8ul) == 0)    fsl_log_level_max = FSL_LOG_LEVEL_DEBUG;
-        else if (strncmp(argv[2], "logtrace", 8ul) == 0)    fsl_log_level_max = FSL_LOG_LEVEL_TRACE;
+        if (strncmp(argv[2], "logfatal", 8) == 0)         fsl_log_level_max = FSL_LOG_LEVEL_FATAL;
+        else if (strncmp(argv[2], "logerror", 8) == 0)    fsl_log_level_max = FSL_LOG_LEVEL_ERROR;
+        else if (strncmp(argv[2], "logwarn", 7) == 0)     fsl_log_level_max = FSL_LOG_LEVEL_WARNING;
+        else if (strncmp(argv[2], "logsuccess", 7) == 0)  fsl_log_level_max = FSL_LOG_LEVEL_SUCCESS;
+        else if (strncmp(argv[2], "loginfo", 7) == 0)     fsl_log_level_max = FSL_LOG_LEVEL_INFO;
+        else if (strncmp(argv[2], "logdebug", 8) == 0)    fsl_log_level_max = FSL_LOG_LEVEL_DEBUG;
+        else if (strncmp(argv[2], "logtrace", 8) == 0)    fsl_log_level_max = FSL_LOG_LEVEL_TRACE;
     }
 
     if (fsl_mem_arena_init(&fsl_log_core.arena,

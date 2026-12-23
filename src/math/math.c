@@ -21,9 +21,11 @@
  */
 
 #include "../common/feature_macros.h"
+#include "../common/common_macros.h"
 #include "../common/config.h"
 #include "../common/diagnostics.h"
 #include "../common/limits.h"
+#include "../common/platform.h"
 
 #include "../file_io/file_io.h"
 #include "../memory/memory.h"
@@ -596,24 +598,24 @@ angle_f64 fsl_angle_f64(f64 n)
 u32 fsl_rand_u32(u32 n)
 {
     const u32 S = 32;
-    u32 a = n + 234678493574;
-    u32 b = n - 879763936541;
-    a *= 3284157443ul;
+    u32 a = n + FSL_SUFFIX_CONCAT(234678493574, FSL_PLATFORM_SUFFIX_U64);
+    u32 b = n - FSL_SUFFIX_CONCAT(879763936541, FSL_PLATFORM_SUFFIX_U64);
+    a *= FSL_SUFFIX_CONCAT(3284157443, FSL_PLATFORM_SUFFIX_U64);
     b ^= a << S | a >> S;
-    b *= 1911520717ul;
+    b *= FSL_SUFFIX_CONCAT(1911520717, FSL_PLATFORM_SUFFIX_U64);
     a ^= b << S | b >> S;
-    return a * 2048419325;
+    return a * FSL_SUFFIX_CONCAT(2048419325, FSL_PLATFORM_SUFFIX_U64);
 }
 
 u64 fsl_rand_u64(u64 n)
 {
     const u64 S = 64;
-    u64 a = n + 234678493574ul;
-    u64 b = n - 879763936541ul;
-    a *= 3284157443ul;
+    u64 a = n + FSL_SUFFIX_CONCAT(234678493574, FSL_PLATFORM_SUFFIX_U64);
+    u64 b = n - FSL_SUFFIX_CONCAT(879763936541, FSL_PLATFORM_SUFFIX_U64);
+    a *= FSL_SUFFIX_CONCAT(3284157443, FSL_PLATFORM_SUFFIX_U64);
     b ^= a << S | a >> S;
-    b *= 1911520717ul;
+    b *= FSL_SUFFIX_CONCAT(1911520717, FSL_PLATFORM_SUFFIX_U64);
     a ^= b << S | b >> S;
-    return a * 2048419325ul;
+    return a * FSL_SUFFIX_CONCAT(2048419325, FSL_PLATFORM_SUFFIX_U64);
 }
 #pragma GCC diagnostic pop /* ignored "-Wshift-count-overflow" */

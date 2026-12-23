@@ -21,6 +21,7 @@
  */
 
 #include "../common/feature_macros.h"
+#include "../common/common_macros.h"
 #include "../common/diagnostics.h"
 #include "../common/limits.h"
 
@@ -455,9 +456,9 @@ u64 fsl_hash_fnv1a_u64(const void *data, fsl_cap len)
 {
     const u8 *d = (const u8*)data;
     const u8 *end = d + len;
-    u64 h = 14695981039346656037ul;
+    u64 h = FSL_SUFFIX_CONCAT(14695981039346656037, FSL_PLATFORM_SUFFIX_U64);
     for (; d < end; ++d)
-        h = (h ^ *d) * 1099511628211ul;
+        h = (h ^ *d) * FSL_SUFFIX_CONCAT(1099511628211, FSL_PLATFORM_SUFFIX_U64);
     return h;
 }
 
