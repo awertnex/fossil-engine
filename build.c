@@ -193,9 +193,6 @@ int main(int argc, char **argv)
     /* if error, will fail and exit */
     build_init(argc, argv, "build.c", "build"EXE);
 
-    make_the_fucking_header();
-    make_the_fucking_source();
-
     if (find_token("release", argc, argv))
         is_release = TRUE;
 
@@ -448,6 +445,7 @@ void make_the_fucking_header(void)
 
                     if (strnlen(line_buf, STRING_MAX) > 80)
                     {
+                        line_buf_separator = NULL;
                         for (i = 80; i >= 0; --i)
                             if (line_buf[i] == ' ')
                             {
@@ -457,7 +455,7 @@ void make_the_fucking_header(void)
                         if (line_buf_separator)
                             *line_buf_separator++ = 0;
                         fprintf(file, "%s\n", line_buf);
-                        if (*line_buf_separator)
+                        if (line_buf_separator && *line_buf_separator)
                             fprintf(file, " *  %s\n", line_buf_separator);
                     }
                     else
@@ -546,13 +544,15 @@ void make_the_fucking_source(void)
             },
         },
     };
-    str doc_bswap[2][2][4][8] =
+    str doc_bswap[2][3][4][8] =
     {
         {
+            {"", "", "", ""},
             {"htole8", "htole16", "htole32", "htole64"},
             {"htobe8", "htobe16", "htobe32", "htobe64"},
         },
         {
+            {"", "", "", ""},
             {"le8toh", "le16toh", "le32toh", "le64toh"},
             {"be8toh", "be16toh", "be32toh", "be64toh"},
         }
