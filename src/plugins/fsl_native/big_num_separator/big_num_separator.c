@@ -30,12 +30,12 @@
 
 #include "../../../common/feature_macros.h"
 #include "../../../common/limits.h"
+#include "../../../common/platform.h"
 
 #include "big_num_separator.h"
 
 #include <stdio.h>
 #include <string.h>
-#include <inttypes.h>
 
 str *fsl_big_num_separator_i64(i64 n)
 {
@@ -48,7 +48,7 @@ str *fsl_big_num_separator_i64(i64 n)
     i64 commas = 0;
 
     memset(dst, 0, 256);
-    len = snprintf(src, 256, "%"PRIu64, n);
+    len = snprintf(src, 256, "%"FSL_PRIU64, n);
 
     while (n)
     {

@@ -39,6 +39,7 @@
 #include "ui_internal.h"
 #include "ui_types.h"
 
+#include <stdio.h>
 #include <string.h>
 
 /* ---- section: dispatch --------------------------------------------------- */

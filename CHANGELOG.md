@@ -27,6 +27,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - add header 'src/common/common_macros.h' for common macros.
 - add macro `FSL_SUFFIX_CONCAT()` for concatenating a number and a suffix in
   macro definitions, needed for platform-independent long long.
+- add macros `FSL_PRI*64` for platform-independent long long string suffixes.
+
+#### security
+- the function `fsl_projection_perspective_update()` has gimbal lock.
+- UI elements bake every time you call a modification function on them. (e.g.,
+  calling `fsl_ui_element_position_set()`)
+- 'obj' mesh loader:
+    - there's possibly a bug due to hash-table collisions, sometimes faces
+      disappear when ordered in specific ways in the obj file.
+    - concave faces are loaded as they are, no smart subdivision.
+- function `fsl_mem_arena_pop()` does not use arena's freelist properly yet.
+  (adds handles to freelist linearly, but no free-region merging or sorting)
+- graph UI elements don't have zoom yet.
+- the graph's panel in example 'game_hhc' draws fine on linux but disappears
+  when you enter world on windows, not sure what's up with that.
 
 ## [0.29.0-beta] - 2026-12-21
 
@@ -42,20 +57,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 #### fixed
 - fix font vertical alignment miscalculation.
-
-#### security
-- the function `fsl_projection_perspective_update()` has gimbal lock.
-- UI elements bake every time you call a modification function on them. (e.g.,
-  calling `fsl_ui_element_position_set()`)
-- 'obj' mesh loader:
-    - there's possibly a bug due to hash-table collisions, sometimes faces
-      disappear when ordered in specific ways in the obj file.
-    - concave faces are loaded as they are, no smart subdivision.
-- function `fsl_mem_arena_pop()` does not use arena's freelist properly yet.
-  (adds handles to freelist linearly, but no free-region merging or sorting)
-- graph UI elements don't have zoom yet.
-- the graph's panel in example 'game_hhc' draws fine on linux but disappears
-  when you enter world on windows, not sure what's up with that.
 
 #### changed
 - change return type of function `fsl_ui_element_text_string_set()` from text

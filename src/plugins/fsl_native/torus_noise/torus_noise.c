@@ -31,9 +31,6 @@
 
 #include "torus_noise.h"
 
-#include <stddef.h>
-#include <inttypes.h>
-
 enum fsl_sampler_blend_type
 {
     SAMPLER_BLEND_TYPE_NONE,
@@ -95,7 +92,7 @@ u32 fsl_torus_sampler_init(fsl_torus_sampler *sampler,
 
     sampler->initialized = TRUE;
     LOGTRACE(FSL_FLAG_LOG_NO_VERBOSE,
-            fsl_logger_stringf("Torus Sampler Initialized [noise_count: %"PRIu64"][sample_count: %"PRIu64"]", noise_count, sample_count));
+            fsl_logger_stringf("Torus Sampler Initialized [noise_count: %"FSL_PRIU64"][sample_count: %"FSL_PRIU64"]", noise_count, sample_count));
 
     fsl_err = FSL_ERR_SUCCESS;
     return fsl_err;
