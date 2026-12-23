@@ -14,6 +14,35 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
    here at engine version `v0.3.3-beta` (2026-01-24), which makes `v0.3.4-beta`
    the first version of the engine as standalone in this repo.
 
+## [0.30.0-beta] - 2026-12-23
+
+#### added
+- add bake-notification callback attachments to all UI elements: notify UI
+  that an element needs baking and bake accordingly before drawing.
+- add function `fsl_ui_element_bake_notify_callback_set()`: set a UI element's
+  bake notification callback, with an option to replace the default notification
+  callback or not.
+- add new serialization functions `fsl_write_data_*()` and `fsl_read_data_*()`:
+  read and write data normally, ignoring byte-order.
+- add header 'src/common/common_macros.h' for common macros.
+- add macro `FSL_SUFFIX_CONCAT()` for concatenating a number and a suffix in
+  macro definitions, needed for platform-independent long long.
+- add macros `FSL_PRI*64` for platform-independent long long string suffixes.
+
+#### security
+- the function `fsl_projection_perspective_update()` has gimbal lock.
+- UI elements bake every time you call a modification function on them. (e.g.,
+  calling `fsl_ui_element_position_set()`)
+- 'obj' mesh loader:
+    - there's possibly a bug due to hash-table collisions, sometimes faces
+      disappear when ordered in specific ways in the obj file.
+    - concave faces are loaded as they are, no smart subdivision.
+- function `fsl_mem_arena_pop()` does not use arena's freelist properly yet.
+  (adds handles to freelist linearly, but no free-region merging or sorting)
+- graph UI elements don't have zoom yet.
+- the graph's panel in example 'game_hhc' draws fine on linux but disappears
+  when you enter world on windows, not sure what's up with that.
+
 ## [0.29.0-beta] - 2026-12-21
 
 #### added
@@ -25,6 +54,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - add new macro `FSL_MATH_INCLUDE_ALL` to include '<math.h>' in the math
   module's header before the macro definitions, also because some files need the
   engine's math header but not the system's math header.
+
+#### fixed
+- fix font vertical alignment miscalculation.
 
 #### changed
 - change return type of function `fsl_ui_element_text_string_set()` from text

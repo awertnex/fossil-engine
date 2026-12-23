@@ -41,6 +41,7 @@
 #include "mesh.h"
 #include "mesh_loader_internal.h"
 
+#include <stdio.h>
 #include <string.h>
 #include <ctype.h>
 

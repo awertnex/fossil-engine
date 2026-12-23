@@ -184,13 +184,13 @@ u32 fsl_logger_init(int argc, char **argv, u64 flags)
 
     if (argc && argc > 2 && argv)
     {
-        if (strncmp(argv[2], "logfatal", 8ul) == 0)         fsl_log_level_max = FSL_LOG_LEVEL_FATAL;
-        else if (strncmp(argv[2], "logerror", 8ul) == 0)    fsl_log_level_max = FSL_LOG_LEVEL_ERROR;
-        else if (strncmp(argv[2], "logwarn", 7ul) == 0)     fsl_log_level_max = FSL_LOG_LEVEL_WARNING;
-        else if (strncmp(argv[2], "logsuccess", 7ul) == 0)  fsl_log_level_max = FSL_LOG_LEVEL_SUCCESS;
-        else if (strncmp(argv[2], "loginfo", 7ul) == 0)     fsl_log_level_max = FSL_LOG_LEVEL_INFO;
-        else if (strncmp(argv[2], "logdebug", 8ul) == 0)    fsl_log_level_max = FSL_LOG_LEVEL_DEBUG;
-        else if (strncmp(argv[2], "logtrace", 8ul) == 0)    fsl_log_level_max = FSL_LOG_LEVEL_TRACE;
+        if (strncmp(argv[2], "logfatal", 8) == 0)         fsl_log_level_max = FSL_LOG_LEVEL_FATAL;
+        else if (strncmp(argv[2], "logerror", 8) == 0)    fsl_log_level_max = FSL_LOG_LEVEL_ERROR;
+        else if (strncmp(argv[2], "logwarn", 7) == 0)     fsl_log_level_max = FSL_LOG_LEVEL_WARNING;
+        else if (strncmp(argv[2], "logsuccess", 7) == 0)  fsl_log_level_max = FSL_LOG_LEVEL_SUCCESS;
+        else if (strncmp(argv[2], "loginfo", 7) == 0)     fsl_log_level_max = FSL_LOG_LEVEL_INFO;
+        else if (strncmp(argv[2], "logdebug", 8) == 0)    fsl_log_level_max = FSL_LOG_LEVEL_DEBUG;
+        else if (strncmp(argv[2], "logtrace", 8) == 0)    fsl_log_level_max = FSL_LOG_LEVEL_TRACE;
     }
 
     if (fsl_mem_arena_init(&fsl_log_core.arena,
@@ -318,7 +318,7 @@ static void log_str_get_internal(const str *str_in, str *str_out, u32 flags, b8 
         else if (flags & FSL_FLAG_LOG_TIME)
             time_str_get_internal(str_time, "[%T]");
         if (flags & FSL_FLAG_LOG_TIMESTAMP)
-            snprintf(str_timestamp, FSL_TIME_STRING_MAX, "[%"PRIu64"]", FSL_SESSION.init_time);
+            snprintf(str_timestamp, FSL_TIME_STRING_MAX, "[%"FSL_PRIU64"]", FSL_SESSION.init_time);
 
         snprintf(str_time_full, FSL_TIME_STRING_MAX, "%s%s ", str_timestamp, str_time);
     }
@@ -335,7 +335,7 @@ static void log_str_get_internal(const str *str_in, str *str_out, u32 flags, b8 
         snprintf(str_tag, 24, "[%s] ", log_tag[level]);
 
     if (verbose)
-        snprintf(str_file, FSL_STRING_MAX, "[%s:%"PRIu64"] ", src_file, line);
+        snprintf(str_file, FSL_STRING_MAX, "[%s:%"FSL_PRIU64"] ", src_file, line);
 
     cursor = snprintf(str_out, FSL_LOGGER_STRING_MAX, "%s%s%s%s%s%s",
             str_color, str_time_full, str_tag, str_file, str_in, str_nocolor);

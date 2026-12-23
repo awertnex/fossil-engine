@@ -36,6 +36,7 @@
 #include "input.h"
 #include "input_internal.h"
 
+#include <stdio.h>
 #include <string.h>
 
 /**

@@ -214,6 +214,8 @@ void gui_menus_init(void)
             settings.gui_scale, settings.gui_scale);
     fsl_ui_element_alignment_set(&ui_element_menu_title[UI_ELEMENT_MENU_TITLE_CONTAINER],
             0, 0);
+    fsl_ui_element_bake_notify_callback_set(&ui_element_menu_title[UI_ELEMENT_MENU_TITLE_CONTAINER],
+            gui_bake_notify_func, NULL, FALSE);
 
     /* dim rectangle menu settings */
     fsl_ui_element_init(&ui_element_menu_settings[UI_ELEMENT_MENU_SETTINGS_RECTANGLE_DIM],
@@ -238,6 +240,8 @@ void gui_menus_init(void)
             settings.gui_scale, settings.gui_scale);
     fsl_ui_element_alignment_set(&ui_element_menu_settings[UI_ELEMENT_MENU_SETTINGS_CONTAINER],
             0, 0);
+    fsl_ui_element_bake_notify_callback_set(&ui_element_menu_settings[UI_ELEMENT_MENU_SETTINGS_CONTAINER],
+            gui_bake_notify_func, NULL, FALSE);
 
     /* dim rectangle menu pause */
     fsl_ui_element_init(&ui_element_menu_pause[UI_ELEMENT_MENU_PAUSE_RECTANGLE_DIM],
@@ -262,6 +266,8 @@ void gui_menus_init(void)
             settings.gui_scale, settings.gui_scale);
     fsl_ui_element_alignment_set(&ui_element_menu_pause[UI_ELEMENT_MENU_PAUSE_CONTAINER],
             0, 0);
+    fsl_ui_element_bake_notify_callback_set(&ui_element_menu_pause[UI_ELEMENT_MENU_PAUSE_CONTAINER],
+            gui_bake_notify_func, NULL, FALSE);
 
     /* menu title buttons */
     ui_button_init(&ui_element_menu_title[UI_ELEMENT_MENU_TITLE_BUTTON_SINGLEPLAYER],
@@ -359,60 +365,7 @@ void gui_menus_init(void)
     gui_menu_title_update();
     gui_menu_settings_update();
     gui_menu_pause_update();
-    gui_menus_bake();
     gui_request_menu_open(MENU_ID_TITLE);
-}
-
-void gui_menus_bake(void)
-{
-    u32 i = 0;
-
-    fsl_ui_element_position_set(&ui_element_menu_title[UI_ELEMENT_MENU_TITLE_CONTAINER],
-            render->size.x / 2, render->size.y / 2, 0, 0, 0, 0);
-    fsl_ui_element_position_set(&ui_element_menu_settings[UI_ELEMENT_MENU_SETTINGS_CONTAINER],
-            render->size.x / 2, render->size.y / 2, 0, 0, 0, 0);
-    fsl_ui_element_position_set(&ui_element_menu_pause[UI_ELEMENT_MENU_PAUSE_CONTAINER],
-            render->size.x / 2, render->size.y / 2, 0, 0, 0, 0);
-
-    fsl_ui_element_size_set(&ui_element_menu_title[UI_ELEMENT_MENU_TITLE_RECTANGLE_DIM],
-            render->size.x, render->size.y, 0, 0);
-    fsl_ui_element_size_set(&ui_element_menu_settings[UI_ELEMENT_MENU_SETTINGS_RECTANGLE_DIM],
-            render->size.x, render->size.y, 0, 0);
-    fsl_ui_element_size_set(&ui_element_menu_pause[UI_ELEMENT_MENU_PAUSE_RECTANGLE_DIM],
-            render->size.x, render->size.y, 0, 0);
-
-    gui_menu_title_update();
-    for (i = 0; i < UI_ELEMENT_MENU_TITLE_COUNT; ++i)
-    {
-        fsl_ui_element_scale_set(&ui_element_menu_title[i],
-                settings.gui_scale, settings.gui_scale);
-        fsl_ui_element_bake(&ui_element_menu_title[i]);
-    }
-
-    gui_menu_settings_update();
-    for (i = 0; i < UI_ELEMENT_MENU_SETTINGS_COUNT; ++i)
-    {
-        fsl_ui_element_scale_set(&ui_element_menu_settings[i],
-                settings.gui_scale, settings.gui_scale);
-        fsl_ui_element_bake(&ui_element_menu_settings[i]);
-    }
-
-    gui_menu_pause_update();
-    for (i = 0; i < UI_ELEMENT_MENU_PAUSE_COUNT; ++i)
-    {
-        fsl_ui_element_scale_set(&ui_element_menu_pause[i],
-                settings.gui_scale, settings.gui_scale);
-        fsl_ui_element_bake(&ui_element_menu_pause[i]);
-    }
-
-    for (i = UI_ELEMENT_MENU_TITLE_BUTTON_SINGLEPLAYER_LABEL; i < UI_ELEMENT_MENU_TITLE_COUNT; ++i)
-        ui_button_label_update(&ui_element_menu_title[i]);
-
-    for (i = UI_ELEMENT_MENU_SETTINGS_BUTTON_VSYNC_LABEL; i < UI_ELEMENT_MENU_SETTINGS_COUNT; ++i)
-        ui_button_label_update(&ui_element_menu_settings[i]);
-
-    for (i = UI_ELEMENT_MENU_PAUSE_BUTTON_RESUME_LABEL; i < UI_ELEMENT_MENU_PAUSE_COUNT; ++i)
-        ui_button_label_update(&ui_element_menu_pause[i]);
 }
 
 void ui_button_init(fsl_ui_element *element, fsl_ui_element *parent,
@@ -442,6 +395,8 @@ void ui_button_init(fsl_ui_element *element, fsl_ui_element *parent,
     else
         fsl_ui_element_tint_hex_set(element, UI_TINT_BUTTON_DISABLED);
 
+    fsl_ui_element_bake_notify_callback_set(element, gui_bake_notify_func, NULL, FALSE);
+
     if (parent)
         fsl_ui_element_attach(parent, element);
 }
@@ -452,15 +407,13 @@ void ui_button_update(fsl_ui_element *element, i32 pos_x, i32 pos_y,
     fsl_ui_element_position_set(element, 0, 0, 0, 0, pos_x, pos_y);
     fsl_ui_element_size_set(element, 0, 0, size_x, size_y);
     fsl_ui_element_alignment_set(element, align_x, align_y);
-
-    if (settings.flag.gui_scale_dirty)
-        fsl_ui_element_bake(element);
 }
 
 void ui_button_label_init(fsl_ui_element *element, fsl_ui_element *button,
         const str *string, i32 align_x, i32 align_y)
 {
     fsl_ui_element_init(element, FSL_UI_ELEMENT_TYPE_LABEL);
+    fsl_ui_element_scale_set(element, settings.gui_scale, settings.gui_scale);
     fsl_ui_element_alignment_set(element, align_x, align_y);
     fsl_ui_element_tint_hex_set(element, UI_TINT_TEXT_BUTTON_DEFAULT);
     fsl_ui_element_text_font_set(element, hhc_font_buf[FONT_MONO]);
@@ -493,12 +446,8 @@ void ui_button_label_init(fsl_ui_element *element, fsl_ui_element *button,
     }
     else
         fsl_ui_element_tint_hex_set(element, UI_TINT_TEXT_BUTTON_DISABLED);
-}
 
-void ui_button_label_update(fsl_ui_element *element)
-{
-    if (settings.flag.gui_scale_dirty)
-        fsl_ui_element_bake(element);
+    fsl_ui_element_bake_notify_callback_set(element, gui_bake_notify_func, NULL, FALSE);
 }
 
 void gui_menu_title_update(void)
@@ -542,9 +491,6 @@ void gui_menu_title_update(void)
                 pos[i].x, pos[i].y,
                 size[i].x, size[i].y,
                 align[i].x, align[i].y);
-
-    for (i = UI_ELEMENT_MENU_TITLE_BUTTON_SINGLEPLAYER_LABEL; i < UI_ELEMENT_MENU_TITLE_COUNT; ++i)
-        ui_button_label_update(&ui_element_menu_title[i]);
 }
 
 void gui_menu_settings_update(void)
@@ -594,9 +540,6 @@ void gui_menu_settings_update(void)
                 pos[i].x, pos[i].y,
                 size[i].x, size[i].y,
                 align[i].x, align[i].y);
-
-    for (i = UI_ELEMENT_MENU_SETTINGS_BUTTON_VSYNC_LABEL; i < UI_ELEMENT_MENU_SETTINGS_COUNT; ++i)
-        ui_button_label_update(&ui_element_menu_settings[i]);
 }
 
 void gui_menu_pause_update(void)

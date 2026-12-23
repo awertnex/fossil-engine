@@ -90,6 +90,7 @@ u32 mesh_load_obj_internal(const fsl_fs_path *path, fsl_array *vertex_dst, fsl_a
     str *token_save[1] = {0};
     str delim[] = " ";
     u32 i = 0;
+    u32 err_cache = 0;
 
     fsl_mesh_vertex vertex = {0};
     fsl_mesh_vertex novertex = {0}; /* to zero-out `vertex` */
@@ -261,6 +262,7 @@ cleanup:
 
     if (file)
         fclose(file);
+    err_cache = fsl_err;
     fsl_mem_unmap((void*)&hash_table, HASH_TABLE_MAX * sizeof(hash_node*),
             "mesh_load_obj_internal().hash_table");
     fsl_mem_array_free(vertex_dst);
@@ -268,6 +270,7 @@ cleanup:
     fsl_mem_array_free(&vertex_buf);
     fsl_mem_array_free(&uv_buf);
     fsl_mem_array_free(&normal_buf);
+    fsl_err = err_cache;
     return fsl_err;
 }
 

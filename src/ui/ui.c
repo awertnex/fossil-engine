@@ -711,11 +711,20 @@ cleanup:
     return fsl_err;
 }
 
-b8 ui_element_should_bake_internal(fsl_ui_element *element)
+b8 ui_element_bake_notify_func_internal(fsl_ui_element *element, void *data)
 {
-    if (!element)
-        return FALSE;
+    fsl_ui_bake_notify_callback bn = element->bake_notify_func;
+    b8 result = FALSE;
+    if (!bn.override && ui_element_bake_notify_default_func_internal(element, data))
+        result = TRUE;
+    if (bn.func && bn.func(element, bn.data))
+        result = TRUE;
+    return result;
+}
 
+b8 ui_element_bake_notify_default_func_internal(fsl_ui_element *element, void *data)
+{
+    (void)data;
     if (element->head.gen.transform_delta != element->head.gen.transform)
         return TRUE;
     if (element->parent)
@@ -727,6 +736,7 @@ b8 ui_element_should_bake_internal(fsl_ui_element *element)
         return TRUE;
     return FALSE;
 }
+
 
 void ui_element_transform_apply_internal(fsl_ui_element *element)
 {
@@ -981,7 +991,7 @@ void ui_element_label_bake_func(fsl_ui_element *element)
 
     align_x_func(text, label->buf, (i64)i, cursor, advance, 0.0f);
 
-    line_height_total += (f32)font->fheight * scale.y;
+    line_height_total += (f32)font->ascent * scale.y;
 
     label->label_size.x = label->font_size_baked.x * (advance_best / scale.x / font->fheight);
     label->label_size.y = line_height_total;

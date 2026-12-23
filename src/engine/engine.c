@@ -22,10 +22,10 @@
  */
 
 #include "../common/feature_macros.h"
-#include "../common/engine_info.h"
 #include "../common/common_values.h"
 #include "../common/config.h"
 #include "../common/diagnostics.h"
+#include "../common/engine_info.h"
 #include "../common/limits.h"
 #include "../common/session.h"
 #include "../common/types.h"
@@ -51,8 +51,6 @@
 #include "../external/stb_image_write.h"
 
 #include <stdio.h>
-#include <sys/stat.h>
-#include <inttypes.h>
 
 /* ---- section: declarations ----------------------------------------------- */
 
@@ -693,7 +691,7 @@ static u32 screenshot_take_internal(const str *dir_screenshots, const str *speci
 
     for (i = 0; i < FSL_SCREENSHOT_RATE_MAX; ++i)
     {
-        snprintf(file_name_full, FSL_PATH_CAP, "%s_%"PRIu64"%s.png", file_name, i, str_special_text);
+        snprintf(file_name_full, FSL_PATH_CAP, "%s_%"FSL_PRIU64"%s.png", file_name, i, str_special_text);
         if (fsl_file_is_exists(file_name_full, FALSE) != FSL_ERR_SUCCESS)
         {
             glPixelStorei(GL_PACK_ALIGNMENT, 1);

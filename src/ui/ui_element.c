@@ -39,6 +39,7 @@
 #include "ui_internal.h"
 #include "ui_types.h"
 
+#include <stdio.h>
 #include <string.h>
 
 /* ---- section: dispatch --------------------------------------------------- */
@@ -1214,8 +1215,6 @@ u32 fsl_ui_element_event_callback_set_func(fsl_ui_element *element,
         return fsl_err;
     }
 
-    ++element->head.gen.transform;
-
     element->event_func[event_type].func = func;
     element->event_func[event_type].data = data;
 
@@ -1254,6 +1253,25 @@ u32 fsl_ui_element_draw_callback_set_func(fsl_ui_element *element,
         default:
             break;
     }
+
+    fsl_err = FSL_ERR_SUCCESS;
+    return fsl_err;
+}
+
+u32 fsl_ui_element_bake_notify_callback_set_func(fsl_ui_element *element,
+        fsl_ui_bake_notify_func func, void *data, b8 override)
+{
+    if (!ui_element_is_valid_internal(element))
+    {
+        LOGERROR(fsl_err,
+                FSL_FLAG_LOG_NO_VERBOSE,
+                MSG_ACTION_ERROR("Set UI Element Bake-Notify Callback"));
+        return fsl_err;
+    }
+
+    element->bake_notify_func.func = func;
+    element->bake_notify_func.data = data;
+    element->bake_notify_func.override = override;
 
     fsl_err = FSL_ERR_SUCCESS;
     return fsl_err;
@@ -1325,7 +1343,7 @@ u32 fsl_ui_element_bake_func(fsl_ui_element *element)
     if (!ui_element_is_valid_internal(element))
         return fsl_err;
 
-    if (ui_element_should_bake_internal(element->parent))
+    if (element->parent && ui_element_bake_notify_func_internal(element->parent, NULL))
     {
         if (fsl_ui_element_bake(element->parent) != FSL_ERR_SUCCESS)
             return fsl_err;
@@ -1356,7 +1374,7 @@ u32 fsl_ui_element_draw_func(fsl_ui_element *element)
     if (element->head.flag & FSL_FLAG_UI_INACTIVE)
         return FSL_ERR_SUCCESS;
 
-    if (ui_element_should_bake_internal(element))
+    if (ui_element_bake_notify_func_internal(element, NULL))
     {
         if (fsl_ui_element_bake(element) != FSL_ERR_SUCCESS)
             return fsl_err;
