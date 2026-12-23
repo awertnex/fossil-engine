@@ -22,6 +22,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - add function `fsl_ui_element_bake_notify_callback_set()`: set a UI element's
   bake notification callback, with an option to replace the default notification
   callback or not.
+- add new serialization functions `fsl_write_data_*()` and `fsl_read_data_*()`:
+  read and write data normally, ignoring byte-order.
 
 ## [0.29.0-beta] - 2026-12-21
 

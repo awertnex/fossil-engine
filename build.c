@@ -23,7 +23,7 @@ static str str_cflags_release[][CMD_SIZE] =
 {
     "-DFOSSIL_RELEASE_BUILD",
     "-DFSL_DEBUG_DISABLE_ASSERTIONS",
-    "-DFSL_DEBUG_DISABLE_DEBUG_STATIC_ASSERTIONS",
+    "-DFSL_DEBUG_DISABLE_STATIC_ASSERTIONS",
     "-DFSL_DEBUG_DISABLE_DEBUG_LOGS",
     "-DFSL_DEBUG_DISABLE_TRACE_LOGS",
     "-Ofast"
@@ -182,6 +182,9 @@ static str str_out[CMD_SIZE] = {0};
 static str str_depl[CMD_SIZE] = {0};
 static str str_link_operations[2][2][CMD_SIZE] = {0};
 
+void make_the_fucking_header(void);
+void make_the_fucking_source(void);
+
 int main(int argc, char **argv)
 {
     u32 i = 0;
@@ -189,6 +192,9 @@ int main(int argc, char **argv)
 
     /* if error, will fail and exit */
     build_init(argc, argv, "build.c", "build"EXE);
+
+    make_the_fucking_header();
+    make_the_fucking_source();
 
     if (find_token("release", argc, argv))
         is_release = TRUE;
@@ -312,12 +318,15 @@ int main(int argc, char **argv)
 void make_the_fucking_header(void)
 {
     FILE *file = fopen("serialization.h", "w");
+    str line_buf[STRING_MAX] = {0};
+    str *line_buf_separator = NULL;
+    i32 i = 0;
     u64 i_op = 0;
     u64 i_endian = 0;
     u64 i_len = 0;
     u64 i_type = 0;
     str doc_op[2][8] = {"write", "read"};
-    str doc_endian[2][4] = {"le", "be"};
+    str doc_endian[3][8] = {"data", "le", "be"};
     str doc_len[2][8] = {"", "buf_"};
     str doc_buf[2][2][2][16] =
     {
@@ -375,7 +384,7 @@ void make_the_fucking_header(void)
             "a 64-bit float buffer"
         }
     };
-    str doc_order[2][32] = {"in little-endian byte-order.", "in big-endian byte-order."};
+    str doc_order[3][32] = {".", ", in little-endian byte-order.", ", in big-endian byte-order."};
     str doc_param_1[2][2][40] =
     {
         {" *  @param dst buffer to write to.\n", " *  @param dst buffer to write to.\n"},
@@ -408,7 +417,8 @@ void make_the_fucking_header(void)
             "/**\n"
             " *  @file serialization.h\n"
             " *\n"
-            " *  @brief write data to and read data from buffers in an explicit byte-order.\n"
+            " *  @brief write data to and read data from buffers in an explicit byte-order or\n"
+            " *  ignoring byte-order.\n"
             " */\n"
             "\n"
             "#ifndef FSL_SERIALIZATION_H\n"
@@ -419,14 +429,41 @@ void make_the_fucking_header(void)
             );
 
     for (i_op = 0; i_op < 2; ++i_op)
-        for (i_endian = 0; i_endian < 2; ++i_endian)
+        for (i_endian = 0; i_endian < 3; ++i_endian)
             for (i_len = 0; i_len < 2; ++i_len)
+            {
+                if (i_op == 1 && i_len == 0)
+                    continue;
                 for (i_type = 0; i_type < 10; ++i_type)
                 {
-                    fprintf(file,
+                    fprintf(file, "%s",
                             "\n"
-                            "/**\n"
-                            " *  @brief %s %s into a buffer, %s\n"
+                            "/**\n");
+
+                    snprintf(line_buf, STRING_MAX,
+                            " *  @brief %s %s into a buffer%s",
+                            doc_op[i_op],
+                            doc_desc[i_len][i_type],
+                            doc_order[i_endian]);
+
+                    if (strnlen(line_buf, STRING_MAX) > 80)
+                    {
+                        for (i = 80; i >= 0; --i)
+                            if (line_buf[i] == ' ')
+                            {
+                                line_buf_separator = &line_buf[i];
+                                break;
+                            }
+                        if (line_buf_separator)
+                            *line_buf_separator++ = 0;
+                        fprintf(file, "%s\n", line_buf);
+                        if (*line_buf_separator)
+                            fprintf(file, " *  %s\n", line_buf_separator);
+                    }
+                    else
+                        fprintf(file, "%s\n", line_buf);
+
+                    fprintf(file,
                             " *\n"
                             "%s"
                             "%s"
@@ -437,9 +474,6 @@ void make_the_fucking_header(void)
                             "FSLAPI u64 fsl_%s_%s_%s%s(%s%s, %s%s%s);\n",
 
                             /* documentation */
-                            doc_op[i_op],
-                            doc_desc[i_len][i_type],
-                            doc_order[i_endian],
                             doc_param_1[i_op][i_len],
                             doc_param_2[i_op][i_len],
                             doc_param_3[i_len],
@@ -461,6 +495,7 @@ void make_the_fucking_header(void)
                             /* param 3 */
                             i_len ? ", u64 len" : "");
                 }
+            }
 
     fprintf(file,
             "\n"
@@ -476,7 +511,7 @@ void make_the_fucking_source(void)
     u64 i_len = 0;
     u64 i_type = 0;
     str doc_op[2][8] = {"write", "read"};
-    str doc_endian[2][4] = {"le", "be"};
+    str doc_endian[3][8] = {"data", "le", "be"};
     str doc_len[2][8] = {"", "buf_"};
     str doc_buf[2][2][2][16] =
     {
@@ -525,6 +560,17 @@ void make_the_fucking_source(void)
     i32 doc_type_index[10] = {0, 0, 1, 1, 2, 2, 2, 3, 3, 3};
     str doc_src_type[2][8] = {"&src", "src"};
     u32 doc_data_size[4] = {1, 2, 4, 8};
+    str doc_macro[3][32] =
+    {
+        "SERIALIZE_DATA_FUNC_IMPL",
+        "SERIALIZE_ENDIAN_FUNC_IMPL",
+        "SERIALIZE_ENDIAN_BUF_FUNC_IMPL"
+    };
+    i32 doc_macro_index[2][2][3] =
+    {
+        {{0, 1, 1}, {0, 2, 2}},
+        {{0, 2, 2}, {0, 2, 2}}
+    };
 
     fprintf(file, "%s",
             "/**\n"
@@ -554,7 +600,33 @@ void make_the_fucking_source(void)
             "\n"
             "#include <string.h>\n"
             "\n"
-            "#define SERIALIZE_FUNC_IMPL(func, src, type, size, len) \\\n"
+            );
+
+    fprintf(file,
+            "#define %s(src, size, len) \\\n"
+            "{ \\\n"
+            "    memcpy((void*)dst, (const void *)src, size * len); \\\n"
+            "    return size * len; \\\n"
+            "}\n"
+            "\n",
+            doc_macro[0]
+            );
+
+    fprintf(file,
+            "#define %s(func, src, type, size) \\\n"
+            "{ \\\n"
+            "    type tmp = 0; \\\n"
+            "    memcpy((void*)&tmp, (const void *)src, size); \\\n"
+            "    tmp = func(tmp); \\\n"
+            "    memcpy((void*)dst, (const void *)&tmp, size); \\\n"
+            "    return size; \\\n"
+            "}\n"
+            "\n",
+            doc_macro[1]
+            );
+
+    fprintf(file,
+            "#define %s(func, src, type, size, len) \\\n"
             "{ \\\n"
             "    type b = 0; \\\n"
             "    const type *s = (const type *)src; \\\n"
@@ -568,12 +640,16 @@ void make_the_fucking_source(void)
             "    } \\\n"
             "    return size * len; \\\n"
             "}\n"
+            "\n",
+            doc_macro[2]
             );
 
     for (i_op = 0; i_op < 2; ++i_op)
-        for (i_endian = 0; i_endian < 2; ++i_endian)
+        for (i_endian = 0; i_endian < 3; ++i_endian)
             for (i_len = 0; i_len < 2; ++i_len)
             {
+                if (i_op == 1 && i_len == 0)
+                    continue;
                 fprintf(file, "%s", "\n");
                 for (i_type = 0; i_type < 10; ++i_type)
                 {
@@ -597,14 +673,40 @@ void make_the_fucking_source(void)
                             /* param 3 */
                             i_len ? ", u64 len" : "");
 
-                    fprintf(file,
-                            "SERIALIZE_FUNC_IMPL(fsl_%s, %s, %s, %u, %s)\n",
-                            doc_bswap[i_op][i_endian][doc_type_index[i_type]],
-                            doc_src_type[i_len],
-                            doc_type[1][i_type],
-                            doc_data_size[doc_type_index[i_type]],
-                            i_len ? "len" : "1");
+                    switch (doc_macro_index[i_op][i_len][i_endian])
+                    {
+                        case 0:
+                            fprintf(file,
+                                    "%s(%s, %u, %s)\n",
+                                    doc_macro[doc_macro_index[i_op][i_len][i_endian]],
+                                    doc_src_type[i_len],
+                                    doc_data_size[doc_type_index[i_type]],
+                                    i_len ? "len" : "1");
+                            break;
+
+                        case 1:
+                            fprintf(file,
+                                    "%s(fsl_%s, %s, %s, %u)\n",
+                                    doc_macro[doc_macro_index[i_op][i_len][i_endian]],
+                                    doc_bswap[i_op][i_endian][doc_type_index[i_type]],
+                                    doc_src_type[i_len],
+                                    doc_type[1][i_type],
+                                    doc_data_size[doc_type_index[i_type]]);
+                            break;
+
+                        case 2:
+                            fprintf(file,
+                                    "%s(fsl_%s, %s, %s, %u, %s)\n",
+                                    doc_macro[doc_macro_index[i_op][i_len][i_endian]],
+                                    doc_bswap[i_op][i_endian][doc_type_index[i_type]],
+                                    doc_src_type[i_len],
+                                    doc_type[1][i_type],
+                                    doc_data_size[doc_type_index[i_type]],
+                                    i_len ? "len" : "1");
+                            break;
+                    }
                 }
             }
+
     fclose(file);
 }
