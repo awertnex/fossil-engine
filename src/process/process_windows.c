@@ -30,13 +30,12 @@
 #include "../logger/logger.h"
 #include "../logger/logger_messages_internal.h"
 #include "../memory/memory.h"
-#include "../string/string_internal.h"
 
 #include "process.h"
 
 #include <stdlib.h>
 #include <string.h>
-#include <windows.h>
+#include <process.h>
 
 u32 path_bin_root_get_internal(str *dst)
 {
