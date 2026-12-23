@@ -30,7 +30,6 @@
 #   define FSL_PLATFORM_WIN 1
 #   define FSL_PLATFORM_SUFFIX_U64 ull
 #   define FSL_PLATFORM_SUFFIX_I64 ll
-#   define 
 #elif defined(__linux__) || defined(__linux)
 #   define FSL_PLATFORM_LINUX 1
 #   define FSL_PLATFORM_SUFFIX_U64 ul
