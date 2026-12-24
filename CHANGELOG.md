@@ -14,6 +14,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
    here at engine version `v0.3.3-beta` (2026-01-24), which makes `v0.3.4-beta`
    the first version of the engine as standalone in this repo.
 
+## unreleased
+
+#### fixed
+- fix font texture bug: forgot to bind texture array instead of texture, because
+  the old implementation was a bitmap texture of glyphs, new implementation is a
+  2d array of glyphs.
+
 ## [0.30.0-beta] - 2026-12-23
 
 #### added

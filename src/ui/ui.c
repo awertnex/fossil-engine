@@ -261,7 +261,7 @@ void fsl_text_start(fsl_font *font, f32 size, u64 length, b8 clear)
             text_core.font_size * render_internal.ndc_scale.x,
             text_core.font_size * render_internal.ndc_scale.y);
 
-    glBindTexture(GL_TEXTURE_2D, text_core.font->asset.id);
+    glBindTexture(GL_TEXTURE_2D_ARRAY, text_core.font->asset.id);
     glDisable(GL_DEPTH_TEST);
     if (clear)
         glClear(GL_COLOR_BUFFER_BIT);
@@ -1414,7 +1414,7 @@ void ui_element_label_draw_func(fsl_ui_element *element)
             label->font_size_baked.x * render_internal.ndc_scale.x,
             label->font_size_baked.y * render_internal.ndc_scale.y);
     glActiveTexture(0);
-    glBindTexture(GL_TEXTURE_2D, label->font->asset.id);
+    glBindTexture(GL_TEXTURE_2D_ARRAY, label->font->asset.id);
     glBindVertexArray(label->vao);
 
     if (label->shadow.use)
