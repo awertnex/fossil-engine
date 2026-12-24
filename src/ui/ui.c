@@ -64,6 +64,11 @@ static struct text_core
     GLuint cursor;
 
     /**
+     *  @brief visual cursor position.
+     */
+    u64 cursor_visual;
+
+    /**
      *  @brief glyph buffer, raw glyph data.
      *
      *  stores render data of a text batch.
@@ -261,7 +266,6 @@ void fsl_text_start(fsl_font *font, f32 size, u64 length, b8 clear)
             text_core.font_size * render_internal.ndc_scale.x,
             text_core.font_size * render_internal.ndc_scale.y);
 
-    glBindTexture(GL_TEXTURE_2D_ARRAY, text_core.font->asset.id);
     glDisable(GL_DEPTH_TEST);
     if (clear)
         glClear(GL_COLOR_BUFFER_BIT);
@@ -287,6 +291,10 @@ void fsl_text_push(const str *text, f32 pos_x, f32 pos_y, i8 align_x, i8 align_y
     u64 i = 0;
     u64 len = 0;
     u64 cursor = text_core.cursor;
+    u64 cursor_visual = text_core.cursor_visual;
+
+    if (!text)
+        goto skip_push;
 
     if (!text_core.buf)
     {
@@ -340,7 +348,8 @@ void fsl_text_push(const str *text, f32 pos_x, f32 pos_y, i8 align_x, i8 align_y
 
         if (text[i] == '\t')
         {
-            indent_alignment = FSL_TEXT_TAB_SIZE - (i % FSL_TEXT_TAB_SIZE);
+            indent_alignment = FSL_TEXT_TAB_SIZE - (text_core.cursor_visual % FSL_TEXT_TAB_SIZE);
+            text_core.cursor_visual += indent_alignment;
             text_core.advance += text_core.glyph[' '].advance * (f32)indent_alignment;
             continue;
         }
@@ -350,6 +359,7 @@ void fsl_text_push(const str *text, f32 pos_x, f32 pos_y, i8 align_x, i8 align_y
                     text_core.advance, 0.0f);
             text_core.line_height_total += line_height;
             text_core.advance = 0.0f;
+            text_core.cursor_visual = 0;
             continue;
         }
         else if (text[i] == '\r')
@@ -357,6 +367,7 @@ void fsl_text_push(const str *text, f32 pos_x, f32 pos_y, i8 align_x, i8 align_y
             align_x_func(text, text_core.buf, (i64)i, text_core.cursor,
                     text_core.advance, 0.0f);
             text_core.advance = 0.0f;
+            text_core.cursor_visual = 0;
             continue;
         }
 
@@ -365,8 +376,9 @@ void fsl_text_push(const str *text, f32 pos_x, f32 pos_y, i8 align_x, i8 align_y
             align_x_func(text, text_core.buf, (i64)i, text_core.cursor,
                     text_core.advance, 0.0f);
 
-            text_core.advance = 0.0f;
             text_core.line_height_total += line_height;
+            text_core.advance = 0.0f;
+            text_core.cursor_visual = 0;
         }
 
         text_core.buf[text_core.cursor].pos.x = text_core.advance + g->bearing.x;
@@ -376,17 +388,20 @@ void fsl_text_push(const str *text, f32 pos_x, f32 pos_y, i8 align_x, i8 align_y
         text_core.buf[text_core.cursor].color = color;
 
         ++text_core.cursor;
+        ++text_core.cursor_visual;
         text_core.advance += g->advance;
     }
 
     align_x_func(text, text_core.buf, (i64)i, text_core.cursor, text_core.advance, 0.0f);
 
     if (text_core.line_height_total == 0.0f)
-        text_core.line_height_total = line_height;
+        text_core.line_height_total += (f32)text_core.font->ascent * text_core.text_scale.y;
 
-    if (!text[0])
+skip_push:
+
+    if (!text || !text[0])
     {
-        text_core.line_height_total += (f32)text_core.font->fheight * text_core.text_scale.y;
+        text_core.line_height_total += (f32)text_core.font->ascent * text_core.text_scale.y;
         cursor = 0;
     }
 
@@ -437,8 +452,10 @@ void fsl_text_render(b8 shadow, u32 shadow_color)
     }
 
     glUniform1i(ui_core.uniform.text.draw_shadow, FALSE);
+    glBindTexture(GL_TEXTURE_2D_ARRAY, text_core.font->asset.id);
     glDrawArraysInstanced(GL_TRIANGLE_FAN, 0, 4, text_core.cursor);
 
+    glBindTexture(GL_TEXTURE_2D_ARRAY, 0);
     text_core.cursor = 0;
     text_core.line_height_total = 0;
     text_core.advance = 0.0f;

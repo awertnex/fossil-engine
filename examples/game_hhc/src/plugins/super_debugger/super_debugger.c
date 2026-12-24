@@ -219,7 +219,7 @@ void super_debugger_draw(v2i32 render_size)
 
         /* this "useless" function call aligns all the pushed strings correctly once
          * at the end of the loop, do not touch it. */
-        fsl_text_push("", 0, 0, 0, FSL_TEXT_ALIGN_BOTTOM, 0, 0);
+        fsl_text_push(NULL, 0, 0, 0, FSL_TEXT_ALIGN_BOTTOM, 0, 0);
         fsl_text_render(TRUE, FSL_TEXT_COLOR_SHADOW);
     }
 
