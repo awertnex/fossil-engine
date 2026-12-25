@@ -22,6 +22,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   2d array of glyphs.
 - fix `text_push()` not aligning vertically to text width correctly without a
   newline.
+- fix time-bomb in function `fsl_ui_element_draw()`: not caching memory handle
+  before drawing.
 
 ## [0.30.0-beta] - 2026-12-23
 

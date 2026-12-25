@@ -933,7 +933,7 @@ void ui_element_label_bake_func(fsl_ui_element *element)
     fsl_ui_element_label *label = (fsl_ui_element_label*)element->body.p;
     fsl_font *font = label->font;
     str *text = label->text;
-    u32 len = strlen(text);
+    u32 len = 0;
     fsl_glyph *g_src = font->glyph;
     fsl_glyph_baked *g = NULL;
     v2f32 scale = {0};
@@ -949,6 +949,10 @@ void ui_element_label_bake_func(fsl_ui_element *element)
     i64 cursor = 0;
     ui_text_align_func align_x_func = ui_text_align_x_left_func;
 
+    if (!text)
+        return;
+
+    len = strlen(text);
     if (!len || len > FSL_UI_LABEL_TEXT_CAP || !font)
         return;
 
@@ -1416,15 +1420,17 @@ void ui_element_button_draw_func(fsl_ui_element *element)
 void ui_element_label_draw_func(fsl_ui_element *element)
 {
     fsl_ui_element_label *label = (fsl_ui_element_label*)element->body.p;
-    u32 len = strlen(label->text);
+    u32 len = 0;
 
-    if (!len)
+    if (!label->text[0])
     {
         LOGERROR(FSL_ERR_BUFFER_EMPTY,
                 FSL_FLAG_LOG_NO_VERBOSE,
-                MSG_ACTION_REASON_ERROR("Draw Label", "`label->buf` Empty"));
+                MSG_ACTION_REASON_ERROR("Draw Label", "`label->text` Empty"));
         return;
     }
+
+    len = strlen(label->text);
 
     glUseProgram(fsl_shader_buf[FSL_SHADER_INDEX_TEXT].asset.id);
     glUniform2f(ui_core.uniform.text.font_size,

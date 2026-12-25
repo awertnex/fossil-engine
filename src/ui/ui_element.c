@@ -920,8 +920,8 @@ u32 fsl_ui_element_text_shadow_tint_set_func(fsl_ui_element* element,
 u32 fsl_ui_element_text_string_set_func(fsl_ui_element* element,
         const str *string, i32 *len)
 {
-    i32 len_default = 0;
-    i32 *p = &len_default;
+    i32 len_decoy = 0;
+    i32 *p = &len_decoy;
 
     if (!ui_element_is_valid_internal(element))
     {
@@ -949,8 +949,15 @@ u32 fsl_ui_element_text_string_set_func(fsl_ui_element* element,
     switch (element->head.type)
     {
         case FSL_UI_ELEMENT_TYPE_LABEL:
-            *p = snprintf(((fsl_ui_element_label*)element->body.p)->text, FSL_UI_LABEL_TEXT_CAP,
-                    "%s", string);
+            if (!string)
+            {
+                memset(((fsl_ui_element_label*)element->body.p)->text, 0,
+                        FSL_UI_LABEL_TEXT_CAP);
+                *p = 0;
+            }
+            else
+                *p = snprintf(((fsl_ui_element_label*)element->body.p)->text,
+                        FSL_UI_LABEL_TEXT_CAP, "%s", string);
             break;
 
         default:
@@ -1380,6 +1387,7 @@ u32 fsl_ui_element_draw_func(fsl_ui_element *element)
             return fsl_err;
     }
 
+    fsl_mem_handle_cache(&element->body);
     ui_element_listen_internal(element, render_internal.mouse_pos, render_internal.mouse_delta);
     ui_element_draw_func_internal[element->head.type](element);
     fsl_err = FSL_ERR_SUCCESS;
