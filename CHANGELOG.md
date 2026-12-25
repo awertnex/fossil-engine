@@ -24,6 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   newline.
 - fix time-bomb in function `fsl_ui_element_draw()`: not caching memory handle
   before drawing.
+- fix tab-alignment for text rendering and UI labels to follow a visual cursor.
 
 ## [0.30.0-beta] - 2026-12-23
 

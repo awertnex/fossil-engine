@@ -291,7 +291,6 @@ void fsl_text_push(const str *text, f32 pos_x, f32 pos_y, i8 align_x, i8 align_y
     u64 i = 0;
     u64 len = 0;
     u64 cursor = text_core.cursor;
-    u64 cursor_visual = text_core.cursor_visual;
 
     if (!text)
         goto skip_push;
@@ -349,8 +348,8 @@ void fsl_text_push(const str *text, f32 pos_x, f32 pos_y, i8 align_x, i8 align_y
         if (text[i] == '\t')
         {
             indent_alignment = FSL_TEXT_TAB_SIZE - (text_core.cursor_visual % FSL_TEXT_TAB_SIZE);
-            text_core.cursor_visual += indent_alignment;
             text_core.advance += text_core.glyph[' '].advance * (f32)indent_alignment;
+            text_core.cursor_visual += indent_alignment;
             continue;
         }
         else if (text[i] == '\n')
@@ -947,6 +946,7 @@ void ui_element_label_bake_func(fsl_ui_element *element)
     v2i32 texture_size = {0};
     i64 i = 0;
     i64 cursor = 0;
+    i64 cursor_visual = 0;
     ui_text_align_func align_x_func = ui_text_align_x_left_func;
 
     if (!text)
@@ -978,8 +978,9 @@ void ui_element_label_bake_func(fsl_ui_element *element)
 
         if (text[i] == '\t')
         {
-            indent_alignment = FSL_TEXT_TAB_SIZE - (i % FSL_TEXT_TAB_SIZE);
+            indent_alignment = FSL_TEXT_TAB_SIZE - (cursor_visual % FSL_TEXT_TAB_SIZE);
             advance += label->glyph[' '].advance * (f32)indent_alignment;
+            cursor_visual += indent_alignment;
             continue;
         }
         else if (text[i] == '\n')
@@ -988,6 +989,7 @@ void ui_element_label_bake_func(fsl_ui_element *element)
             line_height_total += line_height;
 #ifndef FSL_PLATFORM_WIN
             advance = 0.0f;
+            cursor_visual = 0;
 #endif /* FSL_PLATFORM_WIN */
             continue;
         }
@@ -995,6 +997,7 @@ void ui_element_label_bake_func(fsl_ui_element *element)
         {
             align_x_func(text, label->buf, (i64)i, cursor, advance, 0.0f);
             advance = 0.0f;
+            cursor_visual = 0;
             continue;
         }
 
@@ -1004,6 +1007,7 @@ void ui_element_label_bake_func(fsl_ui_element *element)
         label->buf[cursor].color = fsl_color_v4_to_hex(
                 label->tint.x, label->tint.y, label->tint.z, label->tint.w);
         ++cursor;
+        ++cursor_visual;
         advance += g->advance;
 
         if (advance > advance_best)

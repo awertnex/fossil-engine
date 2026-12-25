@@ -1388,6 +1388,7 @@ u32 fsl_ui_element_draw_func(fsl_ui_element *element)
     }
 
     fsl_mem_handle_cache(&element->body);
+
     ui_element_listen_internal(element, render_internal.mouse_pos, render_internal.mouse_delta);
     ui_element_draw_func_internal[element->head.type](element);
     fsl_err = FSL_ERR_SUCCESS;
