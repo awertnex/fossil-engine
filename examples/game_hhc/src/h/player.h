@@ -11,6 +11,7 @@
 
 #include "raycast.h"
 #include "container.h"
+#include "serialization/file_format_player_state.h"
 
 #define PLAYER_REACH_DISTANCE_MAX   5.0
 
@@ -74,7 +75,8 @@ enum player_flag
     FLAG_PLAYER_OVERFLOW_PZ =       1 << 15
 }; /* player_flag */
 
-typedef enum hhc_player_camera_mode
+typedef u32 hhc_player_camera_mode;
+enum player_camera_mode_index
 {
     PLAYER_CAMERA_MODE_1ST_PERSON,
     PLAYER_CAMERA_MODE_3RD_PERSON,
@@ -82,7 +84,7 @@ typedef enum hhc_player_camera_mode
     PLAYER_CAMERA_MODE_STALKER,
     PLAYER_CAMERA_MODE_SPECTATOR,
     PLAYER_CAMERA_MODE_COUNT
-} hhc_player_camera_mode;
+}; /* player_camera_mode_index */
 
 typedef enum hhc_player_death_reason
 {
@@ -96,30 +98,28 @@ typedef enum hhc_player_death_reason
 enum entity_kinematics_index
 {
     ENTITY_KINEMATICS_CONTROL,
+    ENTITY_KINEMATICS_CONTROL_FLY,
     ENTITY_KINEMATICS_ENV,
     ENTITY_KINEMATICS_COUNT
 }; /* entity_kinematica_index */
 
 typedef struct hhc_player
 {
-    str name[FSL_ID_CAP];           /* in-game name */
-    u64 flag;                       /* enum @ref player_flag */
-    fsl_transform_v3f64 transform;
-    fsl_transform_v3f64 transform_last;
+    hhc_player_state state;
     v3f32 size;                     /* size (for collision detection) */
     v3f64 target;                   /* arm */
 
-    angle_f64 roll, pitch, yaw;
     f32 eye_height;                 /* eye-level (camera height) */
     fsl_mesh mesh;
 
     fsl_physics_material physics_material;
+    fsl_physics_material physics_material_fly;
+    fsl_physics_material physics_material_fly_natural;
     fsl_physics_force force;        /* raw input signal */
-    f64 acceleration_rate;
+    fsl_physics_force force_fly;    /* raw input signal when flying */
     fsl_kinematics kn_forces[ENTITY_KINEMATICS_COUNT]; /* forces kinematics */
-    fsl_kinematics kn;              /* final calculated kinematics */
+    f64 acceleration_rate;
     fsl_collision_info collision_info;
-    f64 health;
 
     fsl_camera camera;
 
@@ -138,16 +138,7 @@ typedef struct hhc_player
     f32 camera_distance;            /* for camera collision detection */
     hhc_player_camera_mode camera_mode;
 
-    v3i32 ch;                       /* current chunk (named `ch` to avoid symbol clash with @ref chunk) */
-    v3i32 ch_delta;                 /* previous chunk (named `ch` to avoid symbol clash with @ref chunk) */
     block_hit hit;                  /* information about the currently targeted block */
-
-    v3i64 spawn;                    /* spawn point */
-
-    hhc_container_slot hotbar_slots[CONTAINER_HOTBAR_SLOTS_MAX];
-    hhc_container_slot inventory_slots[CONTAINER_INVENTORY_SLOTS_MAX];
-
-    fsl_bounding_box bbox;
     hhc_player_death_reason death;
 } hhc_player;
 
@@ -204,6 +195,25 @@ fsl_bounding_box make_collision_capsule(fsl_bounding_box b, v3i32 ch, v3f64 velo
 void player_camera_movement_update(hhc_player *p, v2f64 mouse_delta, b8 use_mouse);
 
 void player_target_update(hhc_player *p);
+
+/**
+ *  @brief serialize player state to disk.
+ *
+ *  @param world_info_struct currently open world player is in's data.
+ *
+ *  @return non-zero on failure and @ref *GAME_ERR is set accordingly.
+ */
+u32 player_state_serialize(const void *world_info_struct);
+
+/**
+ *  @brief deserialize player state from disk.
+ *
+ *  @param world_info_struct currently open world player is in's data.
+ *
+ *  @return non-zero on failure and @ref *GAME_ERR is set accordingly.
+ */
+u32 player_state_deserialize(const void *world_info_struct);
+
 void player_set_pos(hhc_player *p, f64 x, f64 y, f64 z);
 void player_set_block(hhc_player *p, i64 x, i64 y, i64 z);
 

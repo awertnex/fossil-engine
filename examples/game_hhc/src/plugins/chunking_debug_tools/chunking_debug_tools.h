@@ -2,6 +2,7 @@
 #define HHC_CHUNKING_DEBUG_TOOLS_H
 
 #include "deps/fossil/assets/asset_types.h"
+#include "deps/fossil/ui/ui_types.h"
 
 #include "../../chunking/chunking.h"
 
@@ -35,7 +36,7 @@ enum chunk_debug_color_index
 {
     CHUNK_DEBUG_COLOR_INDEX_NONE,
     CHUNK_DEBUG_COLOR_INDEX_LOADING,
-    CHUNK_DEBUG_COLOR_INDEX_GENERATING_BASE_TERRAIN,
+    CHUNK_DEBUG_COLOR_INDEX_GENERATING,
     CHUNK_DEBUG_COLOR_INDEX_MESHING,
     CHUNK_DEBUG_COLOR_INDEX_LIGHTING,
     CHUNK_DEBUG_COLOR_INDEX_AO,
@@ -58,14 +59,16 @@ u32 chunk_debug_tools_init(fsl_len chunk_count);
 void chunk_debug_tools_free(void);
 
 /**
- *  @brief bake chunk gizmo UI elements.
+ *  @brief update chunk gizmo UI elements.
  */
-void chunk_debug_chunk_gizmo_ui_bake(void);
+void chunk_debug_chunk_gizmo_ui_update(void);
 
 /**
  *  @brief draw chunk gizmo.
+ *
+ *  @param gizmo if `NULL`, internal gizmo is drawn.
  */
-void chunk_debug_chunk_gizmo_draw(const fsl_camera *camera);
+void chunk_debug_chunk_gizmo_draw(fsl_ui_element *gizmo, const fsl_camera *camera);
 
 /**
  *  @brief write single entry to chunk gizmo buffer.
@@ -74,8 +77,10 @@ void chunk_debug_chunk_gizmo_write(const hhc_chunk *chunk);
 
 /**
  *  @brief upload entire chunk gizmo buffer to VRAM.
+ *
+ *  @param hard force update even in background.
  */
-void chunk_debug_chunk_gizmo_bake(void);
+void chunk_debug_chunk_gizmo_bake(b8 hard);
 
 /**
  *  @brief draw chunk scheduler visualizer.

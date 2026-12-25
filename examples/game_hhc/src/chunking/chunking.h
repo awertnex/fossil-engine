@@ -9,6 +9,8 @@
 #include "../h/common.h"
 #include "../h/raycast.h"
 
+#include "../terrain/terrain.h"
+
 #include "chunk_work.h"
 
 #define VOXEL_FACES_MAX 6
@@ -125,11 +127,11 @@ enum chunk_flag
 }; /* chunk_flag */
 
 typedef u8 hhc_chunk_status;
-enum chunk_status
+enum chunk_status_index
 {
     STATUS_CHUNK_IDLE,
     STATUS_CHUNK_LOADING,
-    STATUS_CHUNK_GENERATING_BASE_TERRAIN,
+    STATUS_CHUNK_GENERATING,
     STATUS_CHUNK_MESHING,
     STATUS_CHUNK_LIGHTING,
     STATUS_CHUNK_AO,
@@ -138,7 +140,7 @@ enum chunk_status
     STATUS_CHUNK_DONE_NON_VISIBLE,
     STATUS_CHUNK_DONE_AIR,
     STATUS_CHUNK_COUNT
-}; /* chunk_status */
+}; /* chunk_status_index */
 
 struct hhc_chunk
 {
@@ -163,6 +165,11 @@ struct hhc_chunk
      *  @brief block iterator for per-chunk generation progress.
      */
     u32 cursor;
+
+    /**
+     *  @brief terrain generation status iterator.
+     */
+    u32 cursor_generate;
 
     /**
      *  @brief chunk's own index in @ref chunk_table.p (Chunk-Tab Index).
@@ -358,7 +365,7 @@ u32 chunking_init(v3i32 *player_chunk_delta);
  *  @update everything about chunks during gameplay.
  *
  *  1. load dirty chunks into @ref chunk_sched based on their distance from
-       the player.
+ *     the player.
  *
  *  2. if @ref core.flag.chunk_buf_dirty, shift @ref chunk_tab to compensate for
  *     player crossing a chunk boundary.
@@ -370,10 +377,18 @@ u32 chunking_init(v3i32 *player_chunk_delta);
  *     index to @ref chunk_tab.
  *
  *  5. un-dirty @ref core.flag.chunk_buf_dirty when done.
+ *
+ *  @return number of chunks generated on function invocation.
  */
-void chunking_update(v3i32 player_chunk, v3i32 *player_chunk_delta, block_hit hit);
+u32 chunking_update(v3i32 player_chunk, v3i32 *player_chunk_delta, block_hit hit);
 
 void chunking_free(void);
+
+/**
+ *  @brief attach a terrain shaper context (a series of terrain shaper functions
+ *  to use in chunk generation) for use in chunk work.
+ */
+void chunking_terrain_shaper_context_attach(hhc_terrain_shaper_context *ctx);
 
 /**
  *  @brief draw all world chunks to a framebuffer of choice.

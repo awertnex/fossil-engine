@@ -62,7 +62,7 @@ u32 settings_init(void)
 
     settings.lerp_speed = SET_LERP_SPEED_DEFAULT;
 
-    settings_render_distance_set(0);
+    settings_render_distance_set(16);
     settings.frame_budget = CHUNK_WORK_BUDGET_DEFAULT;
     settings.reach_distance = PLAYER_REACH_DISTANCE_MAX;
     settings_mouse_sensitivity_set(0);
@@ -102,7 +102,7 @@ void settings_gui_scale_set(u32 scale)
 {
     settings.flag.gui_scale_dirty = TRUE;
 
-    if (scale == 0.0f)
+    if (scale == SET_GUI_SCALE_0)
         scale = SET_GUI_SCALE_DEFAULT;
 
     settings.gui_scale = scale;
@@ -113,7 +113,7 @@ void settings_gui_scale_advance(void)
     f32 scale = settings.gui_scale;
 
     if (scale == SET_GUI_SCALE_0)
-        scale = SET_GUI_SCALE_1;
+        scale = SET_GUI_SCALE_DEFAULT;
     else if (scale == SET_GUI_SCALE_1)
         scale = SET_GUI_SCALE_2;
     else if (scale == SET_GUI_SCALE_2)
@@ -121,7 +121,7 @@ void settings_gui_scale_advance(void)
     else if (scale == SET_GUI_SCALE_3)
         scale = SET_GUI_SCALE_4;
     else if (scale == SET_GUI_SCALE_4)
-        scale = SET_GUI_SCALE_0;
+        scale = SET_GUI_SCALE_1;
 
     settings_gui_scale_set(scale);
 }

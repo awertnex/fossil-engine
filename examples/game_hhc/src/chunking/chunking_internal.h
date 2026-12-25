@@ -3,7 +3,7 @@
 
 #include "deps/fossil/common/types.h"
 
-#include "deps/fossil/plugins/fsl_native/torus_noise/torus_noise.h"
+#include "../terrain/terrain.h"
 
 #include "chunk_work.h"
 #include "chunking.h"
@@ -48,6 +48,16 @@
  *  31 [00000000 00000000 10000000 00000000] 00; */
 #define FLAG_BLOCK_RLE          0x0000000000008000
 
+/* ---- section: block shift ------------------------------------------------ */
+
+#define SHIFT_BLOCK_FACE_PX     0
+#define SHIFT_BLOCK_FACE_NX     1
+#define SHIFT_BLOCK_FACE_PY     2
+#define SHIFT_BLOCK_FACE_NY     3
+#define SHIFT_BLOCK_FACE_PZ     4
+#define SHIFT_BLOCK_FACE_NZ     5
+#define SHIFT_BLOCK_RLE         15
+
 /* ---- section: chunk ------------------------------------------------------ */
 
 typedef void (*chunk_work_func)(hhc_chunk *chunk, chunk_work_budget budget, hhc_chunk_receipt *receipt);
@@ -61,12 +71,28 @@ typedef struct hhc_block_neighbors
 } hhc_block_neighbors;
 
 /**
+ *  @brief a block and all 27 neighbors surrounding it.
+ */
+typedef struct hhc_block_neighbors_full
+{
+    u16 *b[3][3][3];
+} hhc_block_neighbors_full;
+
+/**
  *  @brief a chunk and all six neighbors surrounding it.
  */
 typedef struct hhc_chunk_neighbors
 {
     hhc_chunk *ch, *px, *nx, *py, *ny, *pz, *nz;
 } hhc_chunk_neighbors;
+
+/**
+ *  @brief a chunk and all 27 neighbors surrounding it.
+ */
+typedef struct hhc_chunk_neighbors_full
+{
+    hhc_chunk *ch[3][3][3];
+} hhc_chunk_neighbors_full;
 
 /**
  *  @brief chunk buffer, raw chunk data.
@@ -118,12 +144,6 @@ typedef struct hhc_chunk_scheduler
     u32 priority; /* index of current bucket being parsed */
 } hhc_chunk_scheduler;
 
-typedef struct hhc_chunk_sampler
-{
-    fsl_torus_sampler sampler;
-    fsl_torus_sampler_context context;
-} hhc_chunk_sampler;
-
 /* ---- section: declarations ----------------------------------------------- */
 
 extern hhc_chunk_scheduler chunk_sched;
@@ -148,6 +168,7 @@ void chunk_draw_pop_internal(hhc_chunk *chunk);
 u32 chunk_sphere_radius_get_internal(u32 radius);
 
 hhc_chunk_neighbors chunk_neighbors_get_internal(hhc_chunk *chunk);
+hhc_chunk_neighbors_full chunk_neighbors_full_get_internal(hhc_chunk *chunk);
 
 /**
  *  @brief chunk idle state function, do absolutely nothing.
@@ -163,11 +184,18 @@ chunk_work_func chunk_work_load_func(hhc_chunk *chunk, chunk_work_budget budget,
 
 /**
  *  @brief generate chunk blocks.
- *
- *  automatically called from @ref chunk_load_internal().
  */
 chunk_work_func chunk_work_generate_func(hhc_chunk *chunk, chunk_work_budget budget,
         hhc_chunk_receipt *receipt);
+
+/**
+ *  @brief actually generate chunk blocks, can be called in series.
+ *
+ *  automatically called from @ref chunk_work_generate_func().
+ */
+chunk_work_cost chunk_generate_internal(hhc_terrain_shaper *shaper,
+        hhc_chunk_neighbors_full *cnf, chunk_work_budget budget, hhc_chunk_receipt *receipt,
+        hhc_chunk_receipt_item receipt_item);
 
 /**
  *  @brief make chunk mesh and upload to VRAM.

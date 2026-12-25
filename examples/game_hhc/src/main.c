@@ -1,9 +1,10 @@
 #include "deps/fossil/common/feature_macros.h"
 #include "deps/fossil/common/config.h"
 #include "deps/fossil/common/diagnostics.h"
-#include "deps/fossil/common/engine_info.h"
-#include "deps/fossil/common/limits.h"
+#include "deps/fossil/common/platform.h"
 #include "deps/fossil/common/types.h"
+
+#include "deps/fossil/debug/debug_assert.h"
 
 #include "deps/fossil/assets/assets.h"
 #include "deps/fossil/engine/engine.h"
@@ -14,7 +15,6 @@
 #include "deps/fossil/math/matrix.h"
 #include "deps/fossil/math/noise.h"
 #include "deps/fossil/math/vector.h"
-#include "deps/fossil/shaders/shader_types.h"
 #include "deps/fossil/string/string.h"
 #include "deps/fossil/time/time.h"
 #include "deps/fossil/ui/ui.h"
@@ -22,7 +22,6 @@
 #include "h/main.h"
 
 #include "chunking/chunking.h"
-#include "chunking/chunking_internal.h"
 #include "gui/gui.h"
 #include "gui/gui_menus.h"
 #include "settings/settings.h"
@@ -70,11 +69,13 @@ static void callback_key(GLFWwindow *window, int key, int scancode, int action, 
 static void callback_scroll(GLFWwindow *window, double xoffset, double yoffset);
 
 static void bind_shader_uniforms(void);
+void world_draw_start(b8 clear);
 static void draw_skybox(void);
-static void draw_hud(void);
 static void draw_world(void);
-static void draw_menus(void);
+static void draw_world_ssao(void);
+static void draw_hud(void);
 static void draw_debug_gizmo_axis(void);
+static void draw_debug_info(void);
 static void draw_everything(void);
 
 static void callback_framebuffer_size(i32 size_x, i32 size_y)
@@ -87,6 +88,8 @@ static void callback_framebuffer_size(i32 size_x, i32 size_y)
     for (; i < FBO_COUNT; ++i)
         fsl_fbo_realloc(&hhc_fbo_buf[i], render->size.x, render->size.y);
     g_buffer_init(&g_buf, render->size.x, render->size.y);
+
+    chunk_debug_chunk_gizmo_ui_update();
 }
 
 static void callback_key(GLFWwindow *window, int key, int scancode, int action, int mods)
@@ -95,12 +98,12 @@ static void callback_key(GLFWwindow *window, int key, int scancode, int action, 
     (void)scancode;
     (void)mods;
 
-#if GAME_RELEASE_BUILD
-    (void)key;
-    (void)action;
-#elif MODE_INTERNAL_FAST_QUIT
+#if !GAME_RELEASE_BUILD && MODE_INTERNAL_FAST_QUIT
     if (key == GLFW_KEY_Q && action == GLFW_PRESS)
         fsl_request_engine_close();
+#else
+    (void)key;
+    (void)action;
 #endif /* GAME_RELEASE_BUILD */
 }
 
@@ -111,7 +114,7 @@ static void callback_scroll(GLFWwindow *window, double xoffset, double yoffset)
 
     if (core.flag.super_debug)
         super_debugger_logger_scroll((i32)yoffset);
-    else if (player.flag & FLAG_PLAYER_ZOOMER)
+    else if (player.state.flag & FLAG_PLAYER_ZOOMER)
         player.camera.zoom =
             fsl_clamp_f64(player.camera.zoom + yoffset * FSL_CAMERA_ZOOM_SPEED, 0.0f, FSL_CAMERA_ZOOM_MAX);
     else
@@ -230,6 +233,27 @@ static void bind_shader_uniforms(void)
         glGetUniformLocation(hhc_shader_buf[SHADER_BOUNDING_BOX].asset.id, "box_color");
 }
 
+void main_request_world_load(const str *name, u64 seed)
+{
+    request_world_load(name, seed, &player);
+}
+
+f64 time_delta_get(void)
+{
+    f64 delta = 1.0 - exp(-1.0 * render->time_delta_f);
+    return delta * (f64)!core.flag.paused;
+}
+
+void world_draw_start(b8 clear)
+{
+    if (settings.anti_aliasing)
+        glBindFramebuffer(GL_FRAMEBUFFER, hhc_fbo_buf[FBO_WORLD_MSAA].fbo);
+    else
+        glBindFramebuffer(GL_FRAMEBUFFER, hhc_fbo_buf[FBO_WORLD].fbo);
+    if (clear)
+        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+}
+
 static void draw_skybox(void)
 {
     f32 delay_in_hours = 6.0f;
@@ -244,7 +268,7 @@ static void draw_skybox(void)
     m4f32 rotation_yaw = {0};
     m4f32 rotation_pitch = {0};
 
-    skybox_data.time = fsl_fmod_f32((f32)world.tick / SET_DAY_TICKS_MAX, 1.0f);
+    skybox_data.time = fsl_fmod_f32((f64)world_curr.tick / SET_DAY_TICKS_MAX, 1.0f);
     skybox_data.time = fsl_fmod_f32(skybox_data.time * 2.0f - delay_in_hours / 12.0f, 2.0f);
     skybox_data.sun_rotation.x = cos(skybox_data.time * FSL_PI);
     skybox_data.sun_rotation.y = cos(skybox_data.time * FSL_PI) * 0.3f;
@@ -280,12 +304,6 @@ static void draw_skybox(void)
     translation = fsl_identity_m4f32();
     rotation_yaw = fsl_identity_m4f32();
     rotation_pitch = fsl_identity_m4f32();
-
-    if (settings.anti_aliasing)
-        glBindFramebuffer(GL_FRAMEBUFFER, hhc_fbo_buf[FBO_WORLD_MSAA].fbo);
-    else
-        glBindFramebuffer(GL_FRAMEBUFFER, hhc_fbo_buf[FBO_WORLD].fbo);
-    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
     glUseProgram(hhc_shader_buf[SHADER_SKYBOX].asset.id);
 
@@ -389,39 +407,6 @@ static void draw_skybox(void)
     glBindTexture(GL_TEXTURE_2D, 0);
 }
 
-static void draw_hud(void)
-{
-    u32 i = 0;
-    f32 scale = settings.gui_scale;
-    f32 item_bar_item_stride = 0.0f;
-
-    if (fsl_on_time_interval(&refresh_interval.fps_string,
-                FSL_SEC2NSEC / SET_TEXT_REFRESH_INTERVAL, render->time))
-        settings.fps = 1 / render->time_delta_f;
-
-    if (!core.flag.hud || !core.flag.world_loaded)
-        return;
-
-    if (!core.flag.debug)
-        fsl_ui_element_draw(&ui_element_sprite[UI_ELEMENT_CROSSHAIR]);
-
-    fsl_ui_element_draw(&ui_element_sprite[UI_ELEMENT_HOTBAR]);
-    fsl_ui_element_draw(&ui_element_sprite[UI_ELEMENT_HOTBAR_SELECTED]);
-
-    gui_start_ui_items(render->size);
-
-    for (i = 0; i < CONTAINER_HOTBAR_SLOTS_MAX; ++i)
-    {
-        if (player.hotbar_slots[i].id)
-        {
-            item_bar_item_stride = i * 17.0f * scale + (f32)render->size.x / 2.0f - 84.5f * scale;
-
-            gui_draw_ui_item(player.hotbar_slots[i].id,
-                    item_bar_item_stride, 4.0f * scale, render->size);
-        }
-    }
-}
-
 static void draw_world(void)
 {
     static hhc_spotlight flashlight = {0};
@@ -435,16 +420,16 @@ static void draw_world(void)
 
     glLineWidth(settings.line_width);
 
-    flashlight.pos.x = player.transform.pos.x - player.yaw.sin * 0.3f;
-    flashlight.pos.y = player.transform.pos.y - player.yaw.cos * 0.3f;
-    flashlight.pos.z = player.transform.pos.z + player.eye_height - 0.3f;
-    flashlight.direction.x = player.yaw.cos * player.pitch.cos;
-    flashlight.direction.y = -player.yaw.sin * player.pitch.cos;
-    flashlight.direction.z = -player.pitch.sin;
+    flashlight.pos.x = player.state.transform.pos.x - player.state.yaw.sin * 0.3f;
+    flashlight.pos.y = player.state.transform.pos.y - player.state.yaw.cos * 0.3f;
+    flashlight.pos.z = player.state.transform.pos.z + player.eye_height - 0.3f;
+    flashlight.direction.x = player.state.yaw.cos * player.state.pitch.cos;
+    flashlight.direction.y = -player.state.yaw.sin * player.state.pitch.cos;
+    flashlight.direction.z = -player.state.pitch.sin;
     flashlight.cutoff = fsl_cos_f32(35.0f * FSL_DEG2RAD);
     flashlight.feather_factor = 0.2f;
 
-    if (player.flag & FLAG_PLAYER_FLASHLIGHT)
+    if (player.state.flag & FLAG_PLAYER_FLASHLIGHT)
     {
         flashlight_flicker =
             fsl_perlin_noise_1d((f32)render->time * FSL_NSEC2SEC, 2.0f, 4.0f, 0) +
@@ -520,13 +505,10 @@ static void draw_world(void)
         glBindFramebuffer(GL_DRAW_FRAMEBUFFER, hhc_fbo_buf[FBO_WORLD].fbo);
     glBlitFramebuffer(0, 0, render->size.x, render->size.y, 0, 0,
             render->size.x, render->size.y, GL_DEPTH_BUFFER_BIT, GL_NEAREST);
+}
 
-    /* ---- screen-space ambient occlusion ---------------------------------- */
-
-    if (settings.anti_aliasing)
-        glBindFramebuffer(GL_FRAMEBUFFER, hhc_fbo_buf[FBO_WORLD_MSAA].fbo);
-    else
-        glBindFramebuffer(GL_FRAMEBUFFER, hhc_fbo_buf[FBO_WORLD].fbo);
+static void draw_world_ssao(void)
+{
     glDisable(GL_DEPTH_TEST);
 
     glUseProgram(hhc_shader_buf[SHADER_SCREEN_SPACE_AMBIENT_OCCLUSION].asset.id);
@@ -567,9 +549,9 @@ static void draw_world(void)
     {
         fsl_mesh_draw(&player.mesh, &player.camera,
                 hhc_texture_buf[TEXTURE_SUN].asset.id,
-                player.transform.pos.x, player.transform.pos.y, player.transform.pos.z,
-                0.0f, 0.0f, player.transform.rot.z,
-                player.transform.scale.x, player.transform.scale.y, player.transform.scale.z);
+                player.state.transform.pos.x, player.state.transform.pos.y, player.state.transform.pos.z,
+                0.0f, 0.0f, player.state.transform.rot.z,
+                player.state.transform.scale.x, player.state.transform.scale.y, player.state.transform.scale.z);
     }
 
     /* ---- draw player target bounding box --------------------------------- */
@@ -604,9 +586,9 @@ static void draw_world(void)
     if (core.debug.chunk_bounds)
     {
         glUniform3f(uniform.bounding_box.position,
-                (f32)player.ch.x * CHUNK_DIAMETER,
-                (f32)player.ch.y * CHUNK_DIAMETER,
-                (f32)player.ch.z * CHUNK_DIAMETER);
+                (f32)player.state.ch.x * CHUNK_DIAMETER,
+                (f32)player.state.ch.y * CHUNK_DIAMETER,
+                (f32)player.state.ch.z * CHUNK_DIAMETER);
         glUniform3f(uniform.bounding_box.size,
                 CHUNK_DIAMETER, CHUNK_DIAMETER, CHUNK_DIAMETER);
         glUniform4f(uniform.bounding_box.color, 0.9f, 0.6f, 0.3f, 1.0f);
@@ -620,9 +602,9 @@ static void draw_world(void)
     if (core.debug.bounding_boxes)
     {
         glUniform3f(uniform.bounding_box.position,
-                player.bbox.pos.x, player.bbox.pos.y, player.bbox.pos.z);
+                player.state.bbox.pos.x, player.state.bbox.pos.y, player.state.bbox.pos.z);
         glUniform3f(uniform.bounding_box.size,
-                player.bbox.size.x, player.bbox.size.y, player.bbox.size.z);
+                player.state.bbox.size.x, player.state.bbox.size.y, player.state.bbox.size.z);
         glUniform4f(uniform.bounding_box.color, 1.0f, 0.3f, 0.2f, 1.0f);
 
         glBindVertexArray(hhc_mesh_buf[MESH_CUBE_OF_HAPPINESS].vao);
@@ -647,59 +629,70 @@ static void draw_world(void)
     }
 }
 
-static void draw_menus(void)
+static void draw_hud(void)
 {
-    static str engine_version[FSL_ID_CAP] = {0};
+    u32 i = 0;
+    f32 scale = settings.gui_scale;
+    f32 item_bar_item_stride = 0.0f;
+
+    if (fsl_on_time_interval(&refresh_interval.fps_string,
+                FSL_SEC2NSEC / SET_TEXT_REFRESH_INTERVAL, render->time))
+        settings.fps = 1 / render->time_delta_f;
+
+    if (!core.flag.hud || !core.flag.world_entered)
+        return;
+
+    if (!core.flag.debug)
+        fsl_ui_element_draw(&hhc_ui_element[UI_ELEMENT_CROSSHAIR]);
+
+    fsl_ui_element_draw(&hhc_ui_element[UI_ELEMENT_HOTBAR]);
+    fsl_ui_element_draw(&hhc_ui_element[UI_ELEMENT_HOTBAR_SELECTED]);
+
+    gui_start_ui_items(render->size);
+
+    for (i = 0; i < CONTAINER_HOTBAR_SLOTS_MAX; ++i)
+    {
+        if (player.state.hotbar_slots[i].id)
+        {
+            item_bar_item_stride = i * 17.0f * scale + (f32)render->size.x / 2.0f - 84.5f * scale;
+
+            gui_draw_ui_item(player.state.hotbar_slots[i].id,
+                    item_bar_item_stride, 4.0f * scale, render->size);
+        }
+    }
+}
+
+static void draw_debug_info(void)
+{
     fsl_asset_metadata metadata = {0};
     u16 block_id = 0;
 
-    fsl_ui_start(TRUE);
-    draw_hud();
-
-    if (core.flag.debug && core.flag.hud && !core.flag.paused)
-    {
-        fsl_ui_start(FALSE);
-        draw_debug_gizmo_axis();
-    }
-
-    fsl_ui_start(FALSE);
-    gui_menus_draw();
-
-    fsl_ui_start(FALSE);
-    fsl_ui_element_draw(&graph_fps_panel);
-    fsl_ui_element_draw(&graph_fps);
-
-    /* ---- draw debug info ------------------------------------------------- */
-
-    if (core.debug.chunk_gizmo)
-        chunk_debug_chunk_gizmo_draw(&player.camera_hud);
-
     fsl_text_start(hhc_font_buf[FONT_MONO_BOLD], settings.font_size, 0, FALSE);
 
-    if (core.flag.hud)
+    if ((core.flag.hud && core.flag.debug) ||
+            (core.flag.hud && !GAME_RELEASE_BUILD))
     {
-        fsl_text_push(fsl_stringf("FPS         [%u]\n", settings.fps),
-                SET_MARGIN, SET_MARGIN, 0, 0, 0,
+        fsl_ui_element_text_string_set(&hhc_ui_element[UI_ELEMENT_DEBUG_INFO_FPS_LABEL],
+                fsl_stringf("FPS         [%u]", settings.fps), NULL);
+        fsl_ui_element_tint_hex_set(&hhc_ui_element[UI_ELEMENT_DEBUG_INFO_FPS_LABEL],
                 settings.fps > 60 ? COLOR_TEXT_MOSS : COLOR_DIAGNOSTIC_ERROR);
-        fsl_text_render(TRUE, FSL_TEXT_COLOR_SHADOW);
+        fsl_ui_element_draw(&hhc_ui_element[UI_ELEMENT_DEBUG_INFO_FPS_LABEL]);
     }
 
     if (core.flag.hud && core.flag.debug)
     {
-        fsl_text_push(fsl_stringf("\n"
-                    "TIME        [%.2lf]\n"
-                    "CLOCK       [%02"PRIu64":%02"PRIu64"]\n"
-                    "DAYS        [%"PRIu64"]\n",
-                    (f64)render->time * FSL_NSEC2SEC,
-                    (world.tick % SET_DAY_TICKS_MAX) / 1000,
-                    ((world.tick * 60) / 1000) % 60,
-                    world.days),
-                SET_MARGIN, SET_MARGIN, 0, 0, 0,
-                COLOR_TEXT_MOSS);
-
-        if (core.flag.world_loaded)
+        if (core.flag.world_entered)
         {
-            fsl_text_push(fsl_stringf(
+            fsl_ui_element_text_string_set(&hhc_ui_element[UI_ELEMENT_DEBUG_INFO_TIME_INFO_LABEL],
+                    fsl_stringf("\n"
+                        "CLOCK       [%02"PRIu64":%02"PRIu64"]\n"
+                        "DAYS        [%"PRIu64"]",
+                        world_curr.hour,
+                        world_curr.minute,
+                        world_curr.days), NULL);
+
+            fsl_ui_element_text_string_set(&hhc_ui_element[UI_ELEMENT_DEBUG_INFO_PLAYER_INFO_LABEL],
+                    fsl_stringf("\n\n\n"
                         "XYZ         [%5.2lf %5.2lf %5.2lf]\n"
                         "BLOCK       [%.0lf %.0lf %.0lf]\n"
                         "CHUNK       [%d %d %d]\n"
@@ -707,104 +700,92 @@ static void draw_menus(void)
                         "PITCH/YAW   [%5.2f][%5.2f]\n"
                         "ACCELERATION[%5.2f %5.2f %5.2f]\n"
                         "VELOCITY    [%5.2f %5.2f %5.2f]\n"
-                        "SPEED       [%5.2f]\n\n",
-                        player.transform.pos.x,
-                        player.transform.pos.y,
-                        player.transform.pos.z,
-                        floor(player.transform.pos.x),
-                        floor(player.transform.pos.y),
-                        floor(player.transform.pos.z),
-                        player.ch.x, player.ch.y, player.ch.z,
-                        fsl_floor_f32((f64)player.ch.x / CHUNK_REGION_DIAMETER),
-                        fsl_floor_f32((f64)player.ch.y / CHUNK_REGION_DIAMETER),
-                        fsl_floor_f32((f64)player.ch.z / CHUNK_REGION_DIAMETER),
-                        player.transform.rot.y,
-                        player.transform.rot.z,
-                        player.kn.acceleration.x,
-                        player.kn.acceleration.y,
-                        player.kn.acceleration.z,
-                        player.kn.velocity.x,
-                        player.kn.velocity.y,
-                        player.kn.velocity.z,
-                        player.kn.speed),
-                        SET_MARGIN, SET_MARGIN, 0, 0, 0,
-                        COLOR_TEXT_DEFAULT);
+                        "SPEED       [%5.2f]",
+                        player.state.transform.pos.x,
+                        player.state.transform.pos.y,
+                        player.state.transform.pos.z,
+                        floor(player.state.transform.pos.x),
+                        floor(player.state.transform.pos.y),
+                        floor(player.state.transform.pos.z),
+                        player.state.ch.x, player.state.ch.y, player.state.ch.z,
+                        fsl_floor_f32((f32)player.state.ch.x / CHUNK_REGION_DIAMETER),
+                        fsl_floor_f32((f32)player.state.ch.y / CHUNK_REGION_DIAMETER),
+                        fsl_floor_f32((f32)player.state.ch.z / CHUNK_REGION_DIAMETER),
+                        player.state.transform.rot.y,
+                        player.state.transform.rot.z,
+                        player.state.kn.acceleration.x,
+                        player.state.kn.acceleration.y,
+                        player.state.kn.acceleration.z,
+                        player.state.kn.velocity.x,
+                        player.state.kn.velocity.y,
+                        player.state.kn.velocity.z,
+                        player.state.kn.speed), NULL);
 
+#if 0
             fsl_text_push(fsl_stringf(
                         "OVERFLOW    [%s %s %s]\r",
-                        (player.flag & FLAG_PLAYER_OVERFLOW_X) ?
-                        (player.flag & FLAG_PLAYER_OVERFLOW_PX) ?
+                        (player.state.flag & FLAG_PLAYER_OVERFLOW_X) ?
+                        (player.state.flag & FLAG_PLAYER_OVERFLOW_PX) ?
                         "        " : "        " : "NONE",
-                        (player.flag & FLAG_PLAYER_OVERFLOW_Y) ?
-                        (player.flag & FLAG_PLAYER_OVERFLOW_PY) ?
+                        (player.state.flag & FLAG_PLAYER_OVERFLOW_Y) ?
+                        (player.state.flag & FLAG_PLAYER_OVERFLOW_PY) ?
                         "        " : "        " : "NONE",
-                        (player.flag & FLAG_PLAYER_OVERFLOW_Z) ?
-                        (player.flag & FLAG_PLAYER_OVERFLOW_PZ) ?
+                        (player.state.flag & FLAG_PLAYER_OVERFLOW_Z) ?
+                        (player.state.flag & FLAG_PLAYER_OVERFLOW_PZ) ?
                         "        " : "        " : "NONE"),
                     SET_MARGIN, SET_MARGIN, 0, 0, 0,
                     COLOR_DIAGNOSTIC_NONE);
 
             fsl_text_push(fsl_stringf(
                         "             %s %s %s\r",
-                        (player.flag & FLAG_PLAYER_OVERFLOW_X) &&
-                        (player.flag & FLAG_PLAYER_OVERFLOW_PX) ? "POSITIVE" : "    ",
-                        (player.flag & FLAG_PLAYER_OVERFLOW_Y) &&
-                        (player.flag & FLAG_PLAYER_OVERFLOW_PY) ? "POSITIVE" : "    ",
-                        (player.flag & FLAG_PLAYER_OVERFLOW_Z) &&
-                        (player.flag & FLAG_PLAYER_OVERFLOW_PZ) ? "POSITIVE" : "    "),
+                        (player.state.flag & FLAG_PLAYER_OVERFLOW_X) &&
+                        (player.state.flag & FLAG_PLAYER_OVERFLOW_PX) ? "POSITIVE" : "    ",
+                        (player.state.flag & FLAG_PLAYER_OVERFLOW_Y) &&
+                        (player.state.flag & FLAG_PLAYER_OVERFLOW_PY) ? "POSITIVE" : "    ",
+                        (player.state.flag & FLAG_PLAYER_OVERFLOW_Z) &&
+                        (player.state.flag & FLAG_PLAYER_OVERFLOW_PZ) ? "POSITIVE" : "    "),
                     SET_MARGIN, SET_MARGIN, 0, 0, 0,
                     FSL_DIAGNOSTIC_COLOR_SUCCESS);
 
             fsl_text_push(fsl_stringf(
                         "             %s %s %s\n",
-                        (player.flag & FLAG_PLAYER_OVERFLOW_X) &&
-                        !(player.flag & FLAG_PLAYER_OVERFLOW_PX) ? "NEGATIVE" : "    ",
-                        (player.flag & FLAG_PLAYER_OVERFLOW_Y) &&
-                        !(player.flag & FLAG_PLAYER_OVERFLOW_PY) ? "NEGATIVE" : "    ",
-                        (player.flag & FLAG_PLAYER_OVERFLOW_Z) &&
-                        !(player.flag & FLAG_PLAYER_OVERFLOW_PZ) ? "NEGATIVE" : "    "),
+                        (player.state.flag & FLAG_PLAYER_OVERFLOW_X) &&
+                        !(player.state.flag & FLAG_PLAYER_OVERFLOW_PX) ? "NEGATIVE" : "    ",
+                        (player.state.flag & FLAG_PLAYER_OVERFLOW_Y) &&
+                        !(player.state.flag & FLAG_PLAYER_OVERFLOW_PY) ? "NEGATIVE" : "    ",
+                        (player.state.flag & FLAG_PLAYER_OVERFLOW_Z) &&
+                        !(player.state.flag & FLAG_PLAYER_OVERFLOW_PZ) ? "NEGATIVE" : "    "),
                     SET_MARGIN, SET_MARGIN, 0, 0, 0,
                     FSL_DIAGNOSTIC_COLOR_ERROR);
+#endif /* 0 */
 
-            fsl_text_push(fsl_stringf(
-                        "FRAME RATIO [%.2f]\n"
-                        "SKYBOX TIME [%.2f]\n"
-                        "SKYBOX RGB  [%.2f %.2f %.2f]\n"
-                        "SUN ANGLE   [%.2f %.2f %.2f]\n",
-                        (f32)render->size.x / render->size.y,
-                        skybox_data.time,
-                        skybox_data.sky_color.x,
-                        skybox_data.sky_color.y,
-                        skybox_data.sky_color.z,
-                        skybox_data.sun_rotation.x,
-                        skybox_data.sun_rotation.y,
-                        skybox_data.sun_rotation.z),
-                    SET_MARGIN, SET_MARGIN, 0, 0, 0,
-                    COLOR_DIAGNOSTIC_INFO);
-
-            fsl_text_push(fsl_stringf("%s", chunk_tab.receipt_center.printed),
-                    SET_MARGIN, SET_MARGIN, 0, 0, 0,
-                    COLOR_TEXT_ECONOMIC);
+            fsl_ui_element_draw(&hhc_ui_element[UI_ELEMENT_DEBUG_INFO_TIME_INFO_LABEL]);
+            fsl_ui_element_draw(&hhc_ui_element[UI_ELEMENT_DEBUG_INFO_PLAYER_INFO_LABEL]);
 
             if (player.hit.hit)
             {
                 block_id = GET_BLOCK_ID(*player.hit.block);
                 metadata = fsl_asset_metadata_get(hhc_block_buf[block_id].asset);
-                fsl_text_push(fsl_stringf(
+                fsl_ui_element_text_string_set(&hhc_ui_element[UI_ELEMENT_DEBUG_INFO_TARGET_INFO_LABEL],
+                        fsl_stringf("\n\n\n\n\n\n\n\n\n\n\n"
                             "TARGET      [%u][%s]\n"
-                            "XYZ         [%"PRId64" %"PRId64" %"PRId64"]\n",
+                            "XYZ         [%"FSL_PRID64" %"FSL_PRID64" %"FSL_PRID64"]",
                             block_id,
                             metadata.name,
-                            player.hit.pos.x, player.hit.pos.y, player.hit.pos.z),
-                        SET_MARGIN, SET_MARGIN,
-                        0, 0, 0,
-                        COLOR_TEXT_DEFAULT);
+                            player.hit.pos.x, player.hit.pos.y, player.hit.pos.z), NULL);
+                fsl_ui_element_draw(&hhc_ui_element[UI_ELEMENT_DEBUG_INFO_TARGET_INFO_LABEL]);
+
+                fsl_ui_element_text_string_set(&hhc_ui_element[UI_ELEMENT_DEBUG_INFO_CHUNK_RECEIPT_LABEL],
+                        fsl_stringf("\n\n\n\n\n\n\n\n\n\n\n\n\n%s", chunk_tab.receipt_center.printed), NULL);
             }
+            else
+                fsl_ui_element_text_string_set(&hhc_ui_element[UI_ELEMENT_DEBUG_INFO_CHUNK_RECEIPT_LABEL],
+                        fsl_stringf("\n\n\n\n\n\n\n\n\n\n\n%s", chunk_tab.receipt_center.printed), NULL);
 
-            fsl_text_render(TRUE, FSL_TEXT_COLOR_SHADOW);
-
+            fsl_ui_element_draw(&hhc_ui_element[UI_ELEMENT_DEBUG_INFO_CHUNK_RECEIPT_LABEL]);
+#if 0
             fsl_text_push(fsl_stringf(
-                        "CHUNK SCHEDULER [scheduled: %7d/%-7"PRIu64"][priority: %d]\n"
+                        "CHUNK SCHEDULER [scheduled: %7d/%-7"FSL_PRIU64"][priority: %d]\n"
                         "RENDER DISTANCE [%2d]\n",
                         chunk_sched.count,
                         chunk_order.chunks_max,
@@ -815,35 +796,10 @@ static void draw_menus(void)
                     COLOR_TEXT_DEFAULT);
 
             fsl_text_render(TRUE, FSL_TEXT_COLOR_SHADOW);
+#endif /* 0 */
         }
-
-        fsl_text_start(hhc_font_buf[FONT_MONO], FSL_FONT_SIZE_DEFAULT, 0, FALSE);
-
-        fsl_engine_string_get(engine_version, FSL_ENGINE_STR_INDEX_VERSION);
-        fsl_text_push(fsl_stringf(
-                    "Game:     %s %s\n"
-                    "Author:   %s\n"
-                    "Engine:   %s %s\n"
-                    "OpenGL:   %s\n"
-                    "GLSL:     %s\n"
-                    "Vendor:   %s\n"
-                    "Renderer: %s\n",
-                    GAME_NAME, GAME_VERSION,
-                    FSL_ENGINE_AUTHOR,
-                    FSL_ENGINE_NAME, engine_version,
-                    glGetString(GL_VERSION),
-                    glGetString(GL_SHADING_LANGUAGE_VERSION),
-                    glGetString(GL_VENDOR),
-                    glGetString(GL_RENDERER)),
-                SET_MARGIN, render->size.y - SET_MARGIN,
-                0, FSL_TEXT_ALIGN_BOTTOM, render->size.x,
-                FSL_DIAGNOSTIC_COLOR_TRACE);
-
-        fsl_text_render(TRUE, FSL_TEXT_COLOR_SHADOW);
+        fsl_ui_element_draw(&hhc_ui_element[UI_ELEMENT_DEBUG_INFO_BUILD_INFO_LABEL]);
     }
-
-    fsl_fbo_blit(hhc_fbo_buf[FBO_HUD].fbo);
-    fsl_ui_stop();
 }
 
 static void draw_debug_gizmo_axis(void)
@@ -869,16 +825,43 @@ static void draw_debug_gizmo_axis(void)
 
 static void draw_everything(void)
 {
-    if (core.flag.world_loaded)
-    {
-        draw_skybox();
-        draw_world();
-    }
-
+    glBindFramebuffer(GL_FRAMEBUFFER, hhc_fbo_buf[FBO_WORLD].fbo);
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     glBindFramebuffer(GL_FRAMEBUFFER, hhc_fbo_buf[FBO_HUD].fbo);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-    draw_menus();
+    if (core.flag.world_entered)
+    {
+        world_draw_start(TRUE);
+        draw_skybox();
+
+        world_draw_start(FALSE);
+        draw_world();
+
+        world_draw_start(FALSE);
+        draw_world_ssao();
+    }
+
+    fsl_ui_start(TRUE);
+    draw_hud();
+    fsl_ui_start(FALSE);
+    gui_menus_draw();
+    draw_debug_info();
+
+    if (core.flag.hud && core.flag.debug && !core.flag.paused)
+    {
+        fsl_ui_start(FALSE);
+        draw_debug_gizmo_axis();
+
+        fsl_ui_start(FALSE);
+        gui_graphs_draw();
+    }
+
+    if (core.debug.chunk_gizmo && !core.flag.paused)
+        chunk_debug_chunk_gizmo_draw(NULL, &player.camera_hud);
+
+    fsl_fbo_blit(hhc_fbo_buf[FBO_HUD].fbo);
+    fsl_ui_stop();
 
     /* ---- post-processing ------------------------------------------------- */
 
@@ -903,6 +886,8 @@ static void draw_everything(void)
     glBindTexture(GL_TEXTURE_2D, 0);
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, 0);
+
+    super_debugger_draw(render->size);
 }
 
 int main(int argc, char **argv)
@@ -913,11 +898,6 @@ int main(int argc, char **argv)
         goto cleanup;
 
     glfwSetWindowPos(render->window, 1920 / 2 - render->size.x / 2, 1080 / 2 - render->size.y / 2);
-
-#ifndef HHC_RELEASE_BUILD
-    LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
-            "DEBUG BUILD");
-#endif /* HHC_RELEASE_BUILD */
 
     if (settings_init() != FSL_ERR_SUCCESS)
         goto cleanup;
@@ -960,29 +940,17 @@ int main(int argc, char **argv)
 
     /* ---- main loop ------------------------------------------------------- */
 
-#if MODE_INTERNAL_SKIP_TITLE_MENU
-    gui_menu_open_request_respond();
-    gui_request_menu_open(MENU_ID_WORLD_LOAD);
-#endif /* MODE_INTERNAL_SKIP_TITLE_MENU */
+    if (MODE_INTERNAL_SKIP_TITLE_MENU)
+        main_request_world_load("Poop Consistency Tester", 0);
 
     while (fsl_engine_is_running(&callback_framebuffer_size))
     {
         input_update(&player);
         gui_update(render->size);
-
-        if (core.flag.world_loaded)
-            world_update(&player);
+        world_update();
         draw_everything();
 
-        super_debugger_draw(render->size);
-
-        if (core.request.world_load)
-        {
-            core.request.world_load = FALSE;
-            world_init("Poop Consistency Tester", 0, &player);
-        }
-
-        fsl_screenshot_request_respond(GAME_DIR_NAME_SCREENSHOTS, world.name);
+        fsl_screenshot_request_respond(GAME_DIR_NAME_SCREENSHOTS, world_curr.name);
         fsl_framerate_limit(settings.target_fps, render->time);
         settings_update();
     }

@@ -60,6 +60,21 @@ typedef struct hhc_chunk_gizmo
 
 fsl_ui_element ui_element_gizmo[UI_ELEMENT_COUNT] = {0};
 fsl_ui_element ui_element_color[CHUNK_DEBUG_COLOR_COUNT] = {0};
+fsl_ui_element ui_element_color_label[CHUNK_DEBUG_COLOR_COUNT] = {0};
+
+str *str_chunk_gizmo_legend_label[CHUNK_DEBUG_COLOR_COUNT] =
+{
+    "none",
+    "loading",
+    "generating",
+    "meshing",
+    "lighting",
+    "ao",
+    "finishing",
+    "done",
+    "done non-visible",
+    "done air"
+};
 
 f32 chunk_gizmo_layer_position[CHUNK_DEBUG_COLOR_COUNT] = {0};
 
@@ -104,7 +119,6 @@ u32 chunk_gizmo_init_internal(fsl_len chunk_count)
     }
 
     if (!memory_arena_chunk_debug_internal.buf ||
-
             fsl_mem_arena_push(&memory_arena_chunk_debug_internal, &chunk_gizmo.handle,
                 chunk_count * entry_stride,
                 "chunk_gizmo_init_internal().chunk_gizmo.handle") != FSL_ERR_SUCCESS)
@@ -137,7 +151,7 @@ u32 chunk_gizmo_init_internal(fsl_len chunk_count)
 
     chunk_gizmo_layer_position_set_internal(CHUNK_DEBUG_COLOR_INDEX_NONE, 3);
     chunk_gizmo_layer_position_set_internal(CHUNK_DEBUG_COLOR_INDEX_LOADING, 2);
-    chunk_gizmo_layer_position_set_internal(CHUNK_DEBUG_COLOR_INDEX_GENERATING_BASE_TERRAIN, 0);
+    chunk_gizmo_layer_position_set_internal(CHUNK_DEBUG_COLOR_INDEX_GENERATING, 0);
     chunk_gizmo_layer_position_set_internal(CHUNK_DEBUG_COLOR_INDEX_MESHING, 0);
     chunk_gizmo_layer_position_set_internal(CHUNK_DEBUG_COLOR_INDEX_LIGHTING, 0);
     chunk_gizmo_layer_position_set_internal(CHUNK_DEBUG_COLOR_INDEX_AO, 0);
@@ -158,7 +172,6 @@ u32 chunk_gizmo_init_internal(fsl_len chunk_count)
     fsl_ui_element_scale_set(&ui_element_gizmo[UI_ELEMENT_CONTAINER_GIZMO],
             settings.gui_scale, settings.gui_scale);
     fsl_ui_element_alignment_set(&ui_element_gizmo[UI_ELEMENT_CONTAINER_GIZMO], 1, -1);
-    fsl_ui_element_bake(&ui_element_gizmo[UI_ELEMENT_CONTAINER_GIZMO]);
 
     /* element: toggle-legend container */
     fsl_ui_element_init(&ui_element_gizmo[UI_ELEMENT_CONTAINER_TOGGLE_LEGEND],
@@ -178,7 +191,6 @@ u32 chunk_gizmo_init_internal(fsl_len chunk_count)
             FSL_UI_EVENT_TYPE_CLICK, chunk_debug_container_gizmo_click_func, NULL);
     fsl_ui_element_attach(&ui_element_gizmo[UI_ELEMENT_CONTAINER_GIZMO],
             &ui_element_gizmo[UI_ELEMENT_CONTAINER_TOGGLE_LEGEND]);
-    fsl_ui_element_bake(&ui_element_gizmo[UI_ELEMENT_CONTAINER_TOGGLE_LEGEND]);
 
     /* element: gizmo drawable */
     fsl_ui_element_init(&ui_element_gizmo[UI_ELEMENT_CUSTOM_GIZMO],
@@ -190,7 +202,6 @@ u32 chunk_gizmo_init_internal(fsl_len chunk_count)
     fsl_ui_element_alignment_set(&ui_element_gizmo[UI_ELEMENT_CUSTOM_GIZMO], -2, -2);
     fsl_ui_element_attach(&ui_element_gizmo[UI_ELEMENT_CONTAINER_GIZMO],
             &ui_element_gizmo[UI_ELEMENT_CUSTOM_GIZMO]);
-    fsl_ui_element_bake(&ui_element_gizmo[UI_ELEMENT_CUSTOM_GIZMO]);
 
     /* element: legend panel */
     fsl_ui_element_init(&ui_element_gizmo[UI_ELEMENT_PANEL_LEGEND],
@@ -198,7 +209,7 @@ u32 chunk_gizmo_init_internal(fsl_len chunk_count)
     fsl_ui_element_position_set(&ui_element_gizmo[UI_ELEMENT_PANEL_LEGEND], 0, 0, 0, 0,
             CHUNK_GIZMO_PIXEL_HEIGHT / 2, CHUNK_GIZMO_PIXEL_HEIGHT);
     fsl_ui_element_size_set(&ui_element_gizmo[UI_ELEMENT_PANEL_LEGEND], 0, 0,
-            CHUNK_GIZMO_PIXEL_HEIGHT / 2 + SET_MARGIN * 2,
+            CHUNK_GIZMO_PIXEL_HEIGHT * 0.6 + SET_MARGIN * 2,
             (CHUNK_DEBUG_COLOR_COUNT - 1) * 6 + (CHUNK_DEBUG_COLOR_COUNT - 2) * 3 + SET_MARGIN * 2);
     fsl_ui_element_scale_set(&ui_element_gizmo[UI_ELEMENT_PANEL_LEGEND],
             settings.gui_scale, settings.gui_scale);
@@ -206,17 +217,14 @@ u32 chunk_gizmo_init_internal(fsl_len chunk_count)
     fsl_ui_element_tint_hex_set(&ui_element_gizmo[UI_ELEMENT_PANEL_LEGEND], 0xffffffa0);
     fsl_ui_element_attach(&ui_element_gizmo[UI_ELEMENT_CONTAINER_GIZMO],
             &ui_element_gizmo[UI_ELEMENT_PANEL_LEGEND]);
-    fsl_ui_element_bake(&ui_element_gizmo[UI_ELEMENT_PANEL_LEGEND]);
 
     /* elements: legend color rectangles */
     for (i = 1; i < CHUNK_DEBUG_COLOR_COUNT; ++i)
     {
-        fsl_ui_element_init(&ui_element_color[i],
-                FSL_UI_ELEMENT_TYPE_RECTANGLE);
+        fsl_ui_element_init(&ui_element_color[i], FSL_UI_ELEMENT_TYPE_RECTANGLE);
         fsl_ui_element_position_set(&ui_element_color[i], 0, 0, 0, 0,
                 SET_MARGIN, SET_MARGIN + 9 * (i - 1));
-        fsl_ui_element_size_set(&ui_element_color[i], 0, 0,
-                6, 6);
+        fsl_ui_element_size_set(&ui_element_color[i], 0, 0, 6, 6);
         fsl_ui_element_scale_set(&ui_element_color[i],
                 settings.gui_scale, settings.gui_scale);
         fsl_ui_element_tint_rgba_set(&ui_element_color[i],
@@ -226,12 +234,21 @@ u32 chunk_gizmo_init_internal(fsl_len chunk_count)
                 (f32)chunk_debug_color[i].w / 0xff);
         fsl_ui_element_attach(&ui_element_gizmo[UI_ELEMENT_PANEL_LEGEND],
                 &ui_element_color[i]);
-        fsl_ui_element_bake(&ui_element_color[i]);
+
+        fsl_ui_element_init(&ui_element_color_label[i], FSL_UI_ELEMENT_TYPE_LABEL);
+        fsl_ui_element_flags_add(&ui_element_color_label[i], FSL_FLAG_UI_CENTER_Y);
+        fsl_ui_element_position_set(&ui_element_color_label[i], 0, 0, 0, 0, 9, 0);
+        fsl_ui_element_scale_set(&ui_element_color_label[i],
+                settings.gui_scale, settings.gui_scale);
+        fsl_ui_element_alignment_set(&ui_element_color_label[i], -1, 0);
+        fsl_ui_element_tint_hex_set(&ui_element_color_label[i], 0xbcbcbcff);
+        fsl_ui_element_attach(&ui_element_color[i], &ui_element_color_label[i]);
+        fsl_ui_element_text_font_size_set(&ui_element_color_label[i], 0, 8);
+        fsl_ui_element_text_string_set(&ui_element_color_label[i],
+                str_chunk_gizmo_legend_label[i], NULL);
     }
 
     /* ---- region.end: chunk gizmo UI layout ------------------------------- */
-
-    chunk_debug_chunk_gizmo_ui_bake();
 
     chunk_gizmo.initialized = TRUE;
 
@@ -255,7 +272,7 @@ void chunk_gizmo_free_internal(void)
     }
 }
 
-void chunk_debug_chunk_gizmo_ui_bake(void)
+void chunk_debug_chunk_gizmo_ui_update(void)
 {
     u32 i = 0;
 
@@ -266,49 +283,52 @@ void chunk_debug_chunk_gizmo_ui_bake(void)
             render->size.x, 0, 0, 0, 0, 0);
 
     for (i = 0; i < UI_ELEMENT_COUNT; ++i)
-    {
-        fsl_ui_element_scale_set(&ui_element_gizmo[i],
-                settings.gui_scale, settings.gui_scale);
-        fsl_ui_element_bake(&ui_element_gizmo[i]);
-    }
-
+        fsl_ui_element_scale_set(&ui_element_gizmo[i], settings.gui_scale, settings.gui_scale);
     for (i = 0; i < CHUNK_DEBUG_COLOR_COUNT; ++i)
-    {
-        fsl_ui_element_scale_set(&ui_element_color[i],
-                settings.gui_scale, settings.gui_scale);
-        fsl_ui_element_bake(&ui_element_color[i]);
-    }
+        fsl_ui_element_scale_set(&ui_element_color[i], settings.gui_scale, settings.gui_scale);
+    for (i = 0; i < CHUNK_DEBUG_COLOR_COUNT; ++i)
+        fsl_ui_element_scale_set(&ui_element_color_label[i], settings.gui_scale, settings.gui_scale);
 }
 
-void chunk_debug_chunk_gizmo_draw(const fsl_camera *camera)
+void chunk_debug_chunk_gizmo_draw(fsl_ui_element *gizmo, const fsl_camera *camera)
 {
     u32 i = 0;
 
     if (settings.flag.gui_scale_dirty)
-        chunk_debug_chunk_gizmo_ui_bake();
+        chunk_debug_chunk_gizmo_ui_update();
 
-    fsl_ui_element_draw_callback_set(&ui_element_gizmo[UI_ELEMENT_CUSTOM_GIZMO],
-            chunk_gizmo_draw_func, camera);
-
-    fsl_ui_element_draw(&ui_element_gizmo[UI_ELEMENT_CONTAINER_GIZMO]);
-    fsl_ui_element_draw(&ui_element_gizmo[UI_ELEMENT_CUSTOM_GIZMO]);
-    fsl_ui_element_draw(&ui_element_gizmo[UI_ELEMENT_CONTAINER_TOGGLE_LEGEND]);
-
-    if (core.debug.chunk_gizmo_legend)
+    if (gizmo)
     {
-        fsl_ui_element_draw(&ui_element_gizmo[UI_ELEMENT_PANEL_LEGEND]);
+        fsl_ui_element_draw_callback_set(gizmo, chunk_gizmo_draw_func, camera);
+        fsl_ui_element_draw(gizmo);
+    }
+    else
+    {
+        fsl_ui_element_draw_callback_set(&ui_element_gizmo[UI_ELEMENT_CUSTOM_GIZMO],
+                chunk_gizmo_draw_func, camera);
+        fsl_ui_element_draw(&ui_element_gizmo[UI_ELEMENT_CONTAINER_GIZMO]);
+        fsl_ui_element_draw(&ui_element_gizmo[UI_ELEMENT_CUSTOM_GIZMO]);
+        fsl_ui_element_draw(&ui_element_gizmo[UI_ELEMENT_CONTAINER_TOGGLE_LEGEND]);
 
-        for (i = 1; i < CHUNK_DEBUG_COLOR_COUNT; ++i)
-            fsl_ui_element_draw(&ui_element_color[i]);
+        if (core.debug.chunk_gizmo_legend)
+        {
+            fsl_ui_element_draw(&ui_element_gizmo[UI_ELEMENT_PANEL_LEGEND]);
+
+            for (i = 1; i < CHUNK_DEBUG_COLOR_COUNT; ++i)
+                fsl_ui_element_draw(&ui_element_color[i]);
+
+            for (i = 1; i < CHUNK_DEBUG_COLOR_COUNT; ++i)
+                fsl_ui_element_draw(&ui_element_color_label[i]);
+        }
     }
 }
 
 static void chunk_gizmo_draw_func(fsl_ui_element *element, void *data)
 {
     fsl_ui_element_custom *custom = (fsl_ui_element_custom*)element->body.p;
-    fsl_camera *camera = (fsl_camera*)data;
-    f32 scale = ((f32)CHUNK_GIZMO_PIXEL_HEIGHT / 2.0f / (f32)settings.chunk_buf_diameter) *
-        render->ndc_scale.y * settings.gui_scale;
+    const fsl_camera *camera = (const fsl_camera*)data;
+    f32 scale = ((f32)element->transform.baked.size.y / 2.0f / (f32)settings.chunk_buf_diameter) *
+        render->ndc_scale.y;
     m4f32 mat_scale = {0};
     m4f32 mat_offset = {0};
     m4f32 mat_transform = {0};
@@ -370,12 +390,12 @@ void chunk_debug_chunk_gizmo_write(const hhc_chunk *chunk)
     entry->offset = chunk_gizmo_layer_position[chunk->status];
 }
 
-void chunk_debug_chunk_gizmo_bake(void)
+void chunk_debug_chunk_gizmo_bake(b8 hard)
 {
     static u64 bake_interval = 0;
     u64 refresh_rate = FSL_SEC2NSEC / CHUNK_GIZMO_REFRESH_RATE;
 
-    if (core.debug.chunk_gizmo &&
+    if ((hard || core.debug.chunk_gizmo) &&
             fsl_on_time_interval(&bake_interval, refresh_rate, render->time))
     {
         glBindBuffer(GL_ARRAY_BUFFER, chunk_gizmo.data_buf);

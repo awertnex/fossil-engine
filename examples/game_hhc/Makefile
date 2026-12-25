@@ -6,6 +6,7 @@ SRC = main.c \
 	  chunking/chunking.c \
 	  gui/gui.c \
 	  gui/gui_callbacks.c \
+	  gui/gui_graphs.c \
 	  gui/gui_menus.c \
 	  plugins/chunking_debug_tools/chunk_gizmo.c \
 	  plugins/chunking_debug_tools/chunking_debug_tools.c \
@@ -14,6 +15,7 @@ SRC = main.c \
 	  settings/settings.c \
 	  terrain/biome.c \
 	  terrain/terrain.c \
+	  terrain/terrain_shapers/default.c \
 	  assets.c \
 	  common.c \
 	  dir.c \
