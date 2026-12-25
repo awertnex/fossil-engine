@@ -16,15 +16,14 @@
 
 static str str_sdb_button_text_internal[UI_ELEMENT_SDB_BUTTON_COUNT][FSL_ID_CAP] =
 {
-    "Toggle Logger\r",
-    "Toggle Trans blocks\r",
-    "Toggle Bounding Boxes\r",
-    "Toggle Chunk Bounds\r",
-    "Toggle Chunk Gizmo\r",
-    "Toggle Chunk Scheduler Visualizer\r",
-    "Toggle MSAA\r",
-    "Toggle SSAO\r",
-    "Cycle Chunk Renderer\r"
+    "Toggle Logger",
+    "Toggle Trans blocks",
+    "Toggle Bounding Boxes",
+    "Toggle Chunk Bounds",
+    "Toggle Chunk Gizmo",
+    "Toggle Chunk Scheduler Visualizer",
+    "Reload Shaders",
+    "Cycle Chunk Renderer"
 };
 
 fsl_ui_element ui_element_sdb_panel[UI_ELEMENT_SDB_PANEL_COUNT] = {0};
@@ -41,6 +40,7 @@ void super_debugger_init(v2i32 render_size)
             FSL_UI_ELEMENT_TYPE_PANEL);
     fsl_ui_element_position_set(&ui_element_sdb_panel[UI_ELEMENT_SDB_PANEL_CONFIG],
             0, 0, SET_MARGIN, SET_MARGIN, 0, 0);
+    fsl_ui_element_alignment_set(&ui_element_sdb_panel[UI_ELEMENT_SDB_PANEL_CONFIG], -1, -1);
     fsl_ui_element_event_callback_set(&ui_element_sdb_panel[UI_ELEMENT_SDB_PANEL_CONFIG],
             FSL_UI_EVENT_TYPE_ENTER, super_debugger_panel_enter_func, NULL);
     fsl_ui_element_event_callback_set(&ui_element_sdb_panel[UI_ELEMENT_SDB_PANEL_CONFIG],
@@ -53,6 +53,9 @@ void super_debugger_init(v2i32 render_size)
             FSL_UI_EVENT_TYPE_ENTER, super_debugger_panel_enter_func, NULL);
     fsl_ui_element_event_callback_set(&ui_element_sdb_panel[UI_ELEMENT_SDB_PANEL_LOGGER],
             FSL_UI_EVENT_TYPE_LEAVE, super_debugger_panel_leave_func, NULL);
+
+    for (i = 0; i < UI_ELEMENT_SDB_PANEL_COUNT; ++i)
+        fsl_ui_element_bake(&ui_element_sdb_panel[i]);
 
     super_debugger_button_init(&ui_element_sdb_button[UI_ELEMENT_SDB_TOGGLE_LOGGER],
             &ui_element_sdb_panel[UI_ELEMENT_SDB_PANEL_CONFIG],
@@ -72,17 +75,15 @@ void super_debugger_init(v2i32 render_size)
     super_debugger_button_init(&ui_element_sdb_button[UI_ELEMENT_SDB_TOGGLE_CHUNK_SCHEDULER_VISUALIZER],
             &ui_element_sdb_panel[UI_ELEMENT_SDB_PANEL_CONFIG],
             super_debugger_button_click_func_toggle_chunk_scheduler_visualizer);
-    super_debugger_button_init(&ui_element_sdb_button[UI_ELEMENT_SDB_TOGGLE_ANTI_ALIASING],
+    super_debugger_button_init(&ui_element_sdb_button[UI_ELEMENT_SDB_RELOAD_SHADERS],
             &ui_element_sdb_panel[UI_ELEMENT_SDB_PANEL_CONFIG],
-            super_debugger_button_click_func_toggle_anti_aliasing);
-    super_debugger_button_init(&ui_element_sdb_button[UI_ELEMENT_SDB_TOGGLE_SCREEN_SPACE_AMBIENT_OCCLUSION],
-            &ui_element_sdb_panel[UI_ELEMENT_SDB_PANEL_CONFIG],
-            super_debugger_button_click_func_toggle_screen_space_ambient_occlusion);
+            super_debugger_button_click_func_reload_shaders);
     super_debugger_button_init(&ui_element_sdb_button[UI_ELEMENT_SDB_CYCLE_CHUNK_RENDERER],
             &ui_element_sdb_panel[UI_ELEMENT_SDB_PANEL_CONFIG],
             super_debugger_button_click_func_cycle_chunk_renderer);
 
     super_debugger_update(render_size);
+    super_debugger_bake();
 }
 
 void super_debugger_button_init_func(fsl_ui_element *button, fsl_ui_element *parent,
@@ -101,6 +102,8 @@ void super_debugger_button_init_func(fsl_ui_element *button, fsl_ui_element *par
 
     if (parent)
         fsl_ui_element_attach(parent, button);
+
+    fsl_ui_element_bake(button);
 }
 
 void super_debugger_button_update_func(fsl_ui_element *button, i32 row)
@@ -117,7 +120,6 @@ void super_debugger_update(v2i32 render_size)
 
     /* element: panel: config */
     super_debugger_panel_config_height_set(core.debug.logger);
-    fsl_ui_element_alignment_set(&ui_element_sdb_panel[UI_ELEMENT_SDB_PANEL_CONFIG], -1, -1);
 
     /* element: panel: logger */
     fsl_ui_element_position_set(&ui_element_sdb_panel[UI_ELEMENT_SDB_PANEL_LOGGER],
@@ -138,12 +140,18 @@ void super_debugger_bake(void)
     u32 i = 0;
 
     for (i = 0; i < UI_ELEMENT_SDB_PANEL_COUNT; ++i)
+    {
         fsl_ui_element_scale_set(&ui_element_sdb_panel[i],
                 settings.gui_scale, settings.gui_scale);
+        fsl_ui_element_bake(&ui_element_sdb_panel[i]);
+    }
 
     for (i = 0; i < UI_ELEMENT_SDB_BUTTON_COUNT; ++i)
+    {
         fsl_ui_element_scale_set(&ui_element_sdb_button[i],
                 settings.gui_scale, settings.gui_scale);
+        fsl_ui_element_bake(&ui_element_sdb_button[i]);
+    }
 }
 
 void super_debugger_draw(v2i32 render_size)
@@ -163,9 +171,7 @@ void super_debugger_draw(v2i32 render_size)
     setting_is_active[UI_ELEMENT_SDB_TOGGLE_CHUNK_GIZMO] = core.debug.chunk_gizmo;
     setting_is_active[UI_ELEMENT_SDB_TOGGLE_CHUNK_SCHEDULER_VISUALIZER] =
         core.debug.chunk_scheduler_visualizer;
-    setting_is_active[UI_ELEMENT_SDB_TOGGLE_ANTI_ALIASING] = settings.anti_aliasing;
-    setting_is_active[UI_ELEMENT_SDB_TOGGLE_SCREEN_SPACE_AMBIENT_OCCLUSION] =
-        settings.screen_space_ambient_occlusion;
+    setting_is_active[UI_ELEMENT_SDB_RELOAD_SHADERS] = FALSE;
     setting_is_active[UI_ELEMENT_SDB_CYCLE_CHUNK_RENDERER] = FALSE;
 
     if (!core.flag.super_debug)
@@ -247,6 +253,6 @@ void super_debugger_panel_config_height_set(b8 logger_panel_is_visible)
 
 void super_debugger_logger_scroll(i32 delta)
 {
-    logger_scroll_pos =
-        fsl_clamp_i32(logger_scroll_pos + delta * SET_CONSOLE_SCROLL_SPEED, 0, fsl_log_core.cursor);
+    logger_scroll_pos = fsl_clamp_i32(logger_scroll_pos + delta * SET_CONSOLE_SCROLL_SPEED,
+            0, fsl_log_core.cursor);
 }

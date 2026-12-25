@@ -14,6 +14,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
    here at engine version `v0.3.3-beta` (2026-01-24), which makes `v0.3.4-beta`
    the first version of the engine as standalone in this repo.
 
+## [0.30.1-beta] - 2026-12-25
+
+#### fixed
+- fix font texture bug: forgot to bind texture array instead of texture, because
+  the old implementation was a bitmap texture of glyphs, new implementation is a
+  2d array of glyphs.
+- fix `text_push()` not aligning vertically to text width correctly without a
+  newline.
+- fix time-bomb in function `fsl_ui_element_draw()`: not caching memory handle
+  before drawing.
+- fix tab-alignment for text rendering and UI labels to follow a visual cursor.
+
+#### security
+- the function `fsl_projection_perspective_update()` has gimbal lock.
+- UI elements bake every time you call a modification function on them. (e.g.,
+  calling `fsl_ui_element_position_set()`)
+- 'obj' mesh loader:
+    - there's possibly a bug due to hash-table collisions, sometimes faces
+      disappear when ordered in specific ways in the obj file.
+    - concave faces are loaded as they are, no smart subdivision.
+- function `fsl_mem_arena_pop()` does not use arena's freelist properly yet.
+  (adds handles to freelist linearly, but no free-region merging or sorting)
+- label UI elements have a fixed size buffer of characters.
+
 ## [0.30.0-beta] - 2026-12-23
 
 #### added

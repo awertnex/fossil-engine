@@ -24,6 +24,7 @@
 #define SET_GUI_SCALE_DEFAULT           SET_GUI_SCALE_2
 #define SET_LERP_SPEED_DEFAULT          25.0f
 #define SET_LERP_SPEED_FOV_MODE         16.0f
+#define SET_LERP_SPEED_TIME_DELTA       14.0f
 #define SET_COLLISION_CAPSULE_PADDING   1.0f
 #define SET_TEXT_REFRESH_INTERVAL       6 /* unit: fps */
 #define SET_CONSOLE_SCROLL_SPEED        4
@@ -65,18 +66,19 @@
 
 #define GAME_DIR_WORLD_NAME_CHUNKS      "chunks/"
 #define GAME_DIR_WORLD_NAME_ENTITIES    "entities/"
-#define GAME_DIR_WORLD_NAME_PLAYER      "chunks/"
+#define GAME_DIR_WORLD_NAME_PLAYERS     "entities/players/"
 
 /* ---- file names ---------------------------------------------------------- */
 
 #define GAME_FILE_NAME_SETTINGS         "settings.conf"
-#define GAME_FILE_NAME_WORLD_METADATA   "metadata.conf"
+#define GAME_FILE_NAME_WORLD_STATE      "world_state.bin"
 #define GAME_FILE_NAME_LOOKUP_CHUNKS_MAX "chunks_max.lut"
 #define GAME_FILE_NAME_LOOKUP_CHUNK_ORDER "chunk_order.lut"
 #define GAME_FILE_NAME_LOOKUP_CHUNK_BUCKET "chunk_bucket.lut"
 
 /* ---- name formats -------------------------------------------------------- */
 
+#define FORMAT_DIR_NAME_HHCC_REGION "%d.%d.%d"
 #define FORMAT_FILE_NAME_HHCC "%d.%d.%d.hhcr"
 
 enum mesh_index

@@ -1,17 +1,13 @@
-#include "deps/fossil/common/diagnostics.h"
 #include "deps/fossil/input/input.h"
 #include "deps/fossil/logger/logger.h"
 #define FSL_MATH_INCLUDE_ALL
 #include "deps/fossil/math/math.h"
-#include "deps/fossil/shaders/shaders.h"
-#include "deps/fossil/shaders/shader_types.h"
 
 #include "chunking/chunking.h"
 #include "gui/gui_menus.h"
 #include "settings/settings.h"
 
 #include "h/main.h"
-#include "h/assets.h"
 #include "h/input.h"
 #include "h/player.h"
 #include "h/world.h"
@@ -47,7 +43,6 @@ fsl_key_bind bind_toggle_perspective = {0};
 fsl_key_bind bind_toggle_fullscreen = {0};
 fsl_key_bind bind_zoom = {0};
 fsl_key_bind bind_toggle_flashlight = {0};
-fsl_key_bind bind_reload_shaders = {0};
 
 /* ---- debug & menu -------------------------------------------------------- */
 
@@ -117,19 +112,19 @@ void input_init(void)
     bind_pause = fsl_key_bind_init(FSL_KEY_ESCAPE, 0, 0, 0, 0);
     bind_command_line = fsl_key_bind_init(FSL_KEY_SLASH, 0, 0, 0, 0);
 
-    /* ---- debug & menu ---------------------------------------------------- */
+    /* ---- menu & debug ---------------------------------------------------- */
 
     bind_left = fsl_key_bind_init(FSL_KEY_LEFT, 0, 0, 0, 0);
     bind_right = fsl_key_bind_init(FSL_KEY_RIGHT, 0, 0, 0, 0);
     bind_down = fsl_key_bind_init(FSL_KEY_DOWN, 0, 0, 0, 0);
     bind_up = fsl_key_bind_init(FSL_KEY_UP, 0, 0, 0, 0);
-    bind_toggle_super_debug = fsl_key_bind_init(FSL_KEY_TAB, 0, 0, 0, 0);
-    bind_reload_shaders = fsl_key_bind_init(FSL_KEY_L, 0, FSL_CONTROL_LEFT, 0, 0);
+    bind_toggle_super_debug = fsl_key_bind_init(FSL_KEY_GRAVE_ACCENT, 0, 0, 0, 0);
 }
 
 void input_update(hhc_player *p)
 {
-    u32 shader_err = FSL_ERR_SUCCESS;
+    fsl_physics_force noforce = {0};
+    fsl_physics_force *force = &p->force;
     u32 i = 0;
     f64 px = 0.0;
     f64 nx = 0.0;
@@ -137,17 +132,17 @@ void input_update(hhc_player *p)
     f64 ny = 0.0;
     f64 pz = 0.0;
     f64 nz = 0.0;
-    f64 spch = sin(p->transform.rot.y * FSL_DEG2RAD);
-    f64 cpch = cos(p->transform.rot.y * FSL_DEG2RAD);
-    f64 syaw = sin(p->transform.rot.z * FSL_DEG2RAD);
-    f64 cyaw = cos(p->transform.rot.z * FSL_DEG2RAD);
+    f64 spch = sin(p->state.transform.rot.y * FSL_DEG2RAD);
+    f64 cpch = cos(p->state.transform.rot.y * FSL_DEG2RAD);
+    f64 syaw = sin(p->state.transform.rot.z * FSL_DEG2RAD);
+    f64 cyaw = cos(p->state.transform.rot.z * FSL_DEG2RAD);
 
+    p->force = noforce;
+    p->force_fly = noforce;
     p->kn_forces[ENTITY_KINEMATICS_CONTROL].acceleration.z = 0.0;
-    p->force.x = 0.0;
-    p->force.y = 0.0;
-    p->force.z = 0.0;
+    p->kn_forces[ENTITY_KINEMATICS_CONTROL_FLY].acceleration.z = 0.0;
 
-    if (!(p->flag & FLAG_PLAYER_DEAD))
+    if (!(p->state.flag & FLAG_PLAYER_DEAD))
     {
         /* ---- movement ---------------------------------------------------- */
 
@@ -157,19 +152,20 @@ void input_update(hhc_player *p)
         ny += (f64)fsl_is_key_hold(bind_strafe_right);
 
         if (fsl_is_key_press_double(bind_walk_forward))
-            p->flag |= FLAG_PLAYER_SPRINTING;
+            p->state.flag |= FLAG_PLAYER_SPRINTING;
 
         /* ---- jumping ----------------------------------------------------- */
 
         if (fsl_is_key_hold(bind_jump))
         {
-            if (p->flag & FLAG_PLAYER_FLYING)
+            if (p->state.flag & FLAG_PLAYER_FLYING)
                 pz += 1.0;
-            else if (p->flag & FLAG_PLAYER_CAN_JUMP)
+            else if (p->state.flag & FLAG_PLAYER_CAN_JUMP)
             {
                 p->kn_forces[ENTITY_KINEMATICS_CONTROL].velocity.z +=
-                    sqrt(2.0 * -world.gravity.z * p->kn.mass * PLAYER_JUMP_HEIGHT);
-                p->flag &= ~FLAG_PLAYER_CAN_JUMP;
+                    sqrt(2.0 * -world_curr.state.gravity.z *
+                            p->state.kn.mass * PLAYER_JUMP_HEIGHT);
+                p->state.flag &= ~FLAG_PLAYER_CAN_JUMP;
             }
         }
 
@@ -179,49 +175,66 @@ void input_update(hhc_player *p)
         /* ---- sprinting --------------------------------------------------- */
 
         if (fsl_is_key_hold(bind_sprint) && fsl_is_key_hold(bind_walk_forward))
-            p->flag |= FLAG_PLAYER_SPRINTING;
+            p->state.flag |= FLAG_PLAYER_SPRINTING;
         else if (fsl_is_key_release(bind_walk_forward))
-            p->flag &= ~FLAG_PLAYER_SPRINTING;
+            p->state.flag &= ~FLAG_PLAYER_SPRINTING;
 
         /* ---- sneaking ---------------------------------------------------- */
 
         if (fsl_is_key_hold(bind_sneak))
         {
-            if (p->flag & FLAG_PLAYER_FLYING)
+            if (p->state.flag & FLAG_PLAYER_FLYING)
                 nz += 1.0;
-            else p->flag |= FLAG_PLAYER_SNEAKING;
+            else p->state.flag |= FLAG_PLAYER_SNEAKING;
         }
-        else p->flag &= ~FLAG_PLAYER_SNEAKING;
+        else p->state.flag &= ~FLAG_PLAYER_SNEAKING;
 
         /* ---- apply input ------------------------------------------------- */
 
-        if (p->flag & FLAG_PLAYER_FLYING && p->flag & FLAG_PLAYER_CINEMATIC_MOTION)
+        if (p->state.flag & FLAG_PLAYER_FLYING)
         {
-            p->force.x =
-                (px - nx) * cyaw * cpch +
-                (py - ny) * -cos(p->transform.rot.z * FSL_DEG2RAD + FSL_HALF_PI) +
-                (pz - nz) * cyaw * spch;
-            p->force.y =
-                (px - nx) * -syaw * cpch +
-                (py - ny) * sin(p->transform.rot.z * FSL_DEG2RAD + FSL_HALF_PI) +
-                (pz - nz) * -syaw * spch;
-            p->force.z =
-                (px - nx) * -spch +
-                (pz - nz) * cpch;
+            force = &p->force_fly;
+            p->physics_material.drag.z = PLAYER_DRAG_DEFAULT;
+            if (p->state.flag & FLAG_PLAYER_CINEMATIC_MOTION)
+            {
+                force->x =
+                    (px - nx) * cyaw * cpch +
+                    (py - ny) * -cos(p->state.transform.rot.z * FSL_DEG2RAD + FSL_HALF_PI) +
+                    (pz - nz) * cyaw * spch;
+                force->y =
+                    (px - nx) * -syaw * cpch +
+                    (py - ny) * sin(p->state.transform.rot.z * FSL_DEG2RAD + FSL_HALF_PI) +
+                    (pz - nz) * -syaw * spch;
+                force->z =
+                    (px - nx) * -spch +
+                    (pz - nz) * cpch;
+            }
+            else
+            {
+                force->x =
+                    (px - nx) * cyaw +
+                    (py - ny) * -cos(p->state.transform.rot.z * FSL_DEG2RAD + FSL_HALF_PI);
+                force->y =
+                    (px - nx) * -syaw +
+                    (py - ny) * sin(p->state.transform.rot.z * FSL_DEG2RAD + FSL_HALF_PI);
+                force->z =
+                    pz - nz;
+            }
         }
         else
         {
-            p->force.x =
+            p->physics_material.drag.z = 0.0;
+            force->x =
                 (px - nx) * cyaw +
-                (py - ny) * -cos(p->transform.rot.z * FSL_DEG2RAD + FSL_HALF_PI);
-            p->force.y =
+                (py - ny) * -cos(p->state.transform.rot.z * FSL_DEG2RAD + FSL_HALF_PI);
+            force->y =
                 (px - nx) * -syaw +
-                (py - ny) * sin(p->transform.rot.z * FSL_DEG2RAD + FSL_HALF_PI);
-            p->force.z =
+                (py - ny) * sin(p->state.transform.rot.z * FSL_DEG2RAD + FSL_HALF_PI);
+            force->z =
                 pz - nz;
         }
 
-        p->force = fsl_normalize_v3f64(p->force);
+        *force = fsl_normalize_v3f64(*force);
 
         /* ---- gameplay ---------------------------------------------------- */
 
@@ -234,12 +247,12 @@ void input_update(hhc_player *p)
 
             if (fsl_is_mouse_press(bind_build_or_use))
             {
-                block_place(p->hit, p->hotbar_slots[settings.hotbar_slot_selected].id);
+                block_place(p->hit, p->state.hotbar_slots[settings.hotbar_slot_selected].id);
             }
 
             if (fsl_is_key_press(bind_sample_block))
             {
-                p->hotbar_slots[settings.hotbar_slot_selected].id = GET_BLOCK_ID(*p->hit.block);
+                p->state.hotbar_slots[settings.hotbar_slot_selected].id = GET_BLOCK_ID(*p->hit.block);
             }
         }
 
@@ -250,12 +263,12 @@ void input_update(hhc_player *p)
         }
 
         if (fsl_is_key_press(bind_inventory))
-            gui_request_menu_open(MENU_ID_INVENTORY);
+            gui_request_menu_open(MENU_ID_INVENTORY, FALSE);
 
         /* ---- miscellaneous ----------------------------------------------- */
 
         if (fsl_is_key_press(bind_pause))
-            gui_request_menu_open(MENU_ID_PAUSE);
+            gui_request_menu_open(MENU_ID_PAUSE, FALSE);
 
         if (fsl_is_key_press(bind_toggle_hud))
             core.flag.hud ^= 1;
@@ -271,22 +284,22 @@ void input_update(hhc_player *p)
 
         if (fsl_is_key_press(bind_zoom))
         {
-            p->flag |= FLAG_PLAYER_ZOOMER;
+            p->state.flag |= FLAG_PLAYER_ZOOMER;
             LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
                     "Zoom Toggled On");
         }
         if (fsl_is_key_release(bind_zoom))
         {
-            p->flag &= ~FLAG_PLAYER_ZOOMER;
+            p->state.flag &= ~FLAG_PLAYER_ZOOMER;
             LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
                     "Zoom Toggled Off");
         }
 
         if (fsl_is_key_press(bind_toggle_flashlight))
         {
-            p->flag ^= FLAG_PLAYER_FLASHLIGHT;
+            p->state.flag ^= FLAG_PLAYER_FLASHLIGHT;
 
-            if (p->flag & FLAG_PLAYER_FLASHLIGHT)
+            if (p->state.flag & FLAG_PLAYER_FLASHLIGHT)
                 LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
                         "Flashlight Toggled On");
             else
@@ -296,23 +309,23 @@ void input_update(hhc_player *p)
     }
     else
     {
-        if (p->flag & FLAG_PLAYER_CINEMATIC_MOTION)
+        if (p->state.flag & FLAG_PLAYER_CINEMATIC_MOTION)
         {
-            p->flag &= ~FLAG_PLAYER_CINEMATIC_MOTION;
+            p->state.flag &= ~FLAG_PLAYER_CINEMATIC_MOTION;
             LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
                     "Cinematic Motion Toggled Off");
         }
 
-        if (p->flag & FLAG_PLAYER_ZOOMER)
+        if (p->state.flag & FLAG_PLAYER_ZOOMER)
         {
-            p->flag &= ~FLAG_PLAYER_ZOOMER;
+            p->state.flag &= ~FLAG_PLAYER_ZOOMER;
             LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
                     "Zoom Toggled Off");
         }
 
-        if (p->flag & FLAG_PLAYER_FLASHLIGHT)
+        if (p->state.flag & FLAG_PLAYER_FLASHLIGHT)
         {
-            p->flag &= ~FLAG_PLAYER_FLASHLIGHT;
+            p->state.flag &= ~FLAG_PLAYER_FLASHLIGHT;
             LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
                     "Flashlight Toggled Off");
         }
@@ -323,33 +336,6 @@ void input_update(hhc_player *p)
 
     /* ---- debug ----------------------------------------------------------- */
 
-    if (fsl_is_key_press(bind_reload_shaders))
-    {
-        for (i = 0; i < SHADER_COUNT; ++i)
-        {
-            if (fsl_shader_program_init(&hhc_shader_buf[i]) != FSL_ERR_SUCCESS)
-                shader_err = FSL_ERR_SHADER_COMPILE_FAIL;
-        }
-
-        if (shader_err == FSL_ERR_SUCCESS)
-            LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
-                    "Shaders Reloaded!");
-        else
-            LOGERROR(shader_err, FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
-                    "Failed to Reload Shaders");
-    }
-
     if (fsl_is_key_press(bind_toggle_super_debug))
-    {
         core.flag.super_debug ^= 1;
-
-        if (core.flag.super_debug)
-        {
-            gui_cursor_enable();
-        }
-        else
-        {
-            gui_cursor_disable();
-        }
-    }
 }

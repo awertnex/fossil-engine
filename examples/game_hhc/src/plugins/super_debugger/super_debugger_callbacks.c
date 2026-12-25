@@ -1,12 +1,14 @@
 #include "deps/fossil/engine/engine.h"
 #include "deps/fossil/engine/engine_assets.h"
 #include "deps/fossil/logger/logger.h"
+#include "deps/fossil/shaders/shaders.h"
 #include "deps/fossil/ui/ui_element.h"
 #include "deps/fossil/ui/ui_event.h"
 
 #include "../../settings/settings.h"
 
 #include "../../h/main.h"
+#include "../../h/assets.h"
 
 #include "super_debugger.h"
 #include "super_debugger_callbacks.h"
@@ -66,7 +68,7 @@ void super_debugger_button_click_func_toggle_trans_blocks(fsl_ui_event event, vo
 {
     super_debugger_button_click_func(event, data);
 
-    if (!core.flag.world_loaded)
+    if (!core.flag.world_entered)
         return;
 
     core.debug.trans_blocks ^= 1;
@@ -97,7 +99,7 @@ void super_debugger_button_click_func_toggle_chunk_bounds(fsl_ui_event event, vo
 {
     super_debugger_button_click_func(event, data);
 
-    if (!core.flag.world_loaded)
+    if (!core.flag.world_entered)
         return;
 
     core.debug.chunk_bounds ^= 1;
@@ -114,7 +116,7 @@ void super_debugger_button_click_func_toggle_chunk_gizmo(fsl_ui_event event, voi
 {
     super_debugger_button_click_func(event, data);
 
-    if (!core.flag.world_loaded)
+    if (!core.flag.world_entered)
         return;
 
     core.debug.chunk_gizmo ^= 1;
@@ -134,7 +136,7 @@ void super_debugger_button_click_func_toggle_chunk_scheduler_visualizer(fsl_ui_e
 {
     super_debugger_button_click_func(event, data);
 
-    if (!core.flag.world_loaded)
+    if (!core.flag.world_entered)
         return;
 
     core.debug.chunk_scheduler_visualizer ^= 1;
@@ -147,33 +149,32 @@ void super_debugger_button_click_func_toggle_chunk_scheduler_visualizer(fsl_ui_e
                 "Chunk Scheduler Visualizer Off");
 }
 
-void super_debugger_button_click_func_toggle_anti_aliasing(fsl_ui_event event, void *data)
+void super_debugger_button_click_func_reload_shaders(fsl_ui_event event, void *data)
 {
+    u32 shader_err = FSL_ERR_SUCCESS;
+    u32 i = 0;
+
     super_debugger_button_click_func(event, data);
 
-    settings.anti_aliasing ^= 1;
-    fsl_request_multisample(settings.anti_aliasing, 0);
-}
+    for (i = 0; i < SHADER_COUNT; ++i)
+    {
+        if (fsl_shader_program_init(&hhc_shader_buf[i]) != FSL_ERR_SUCCESS)
+            shader_err = FSL_ERR_SHADER_COMPILE_FAIL;
+    }
 
-void super_debugger_button_click_func_toggle_screen_space_ambient_occlusion(fsl_ui_event event, void *data)
-{
-    super_debugger_button_click_func(event, data);
-
-    settings.screen_space_ambient_occlusion ^= 1;
-
-    if (settings.screen_space_ambient_occlusion)
+    if (shader_err == FSL_ERR_SUCCESS)
         LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
-                "Screen-Space Ambient Occlusion On");
+                "Shaders Reloaded");
     else
-        LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
-                "Screen-Space Ambient Occlusion Off");
+        LOGERROR(shader_err, FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
+                "Failed to Reload Shaders");
 }
 
 void super_debugger_button_click_func_cycle_chunk_renderer(fsl_ui_event event, void *data)
 {
     super_debugger_button_click_func(event, data);
 
-    if (!core.flag.world_loaded)
+    if (!core.flag.world_entered)
         return;
 
     core.debug.chunk_draw_version = (core.debug.chunk_draw_version + 1) % 3;

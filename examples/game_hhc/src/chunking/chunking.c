@@ -1,13 +1,17 @@
 #include "deps/fossil/common/limits.h"
 
+#include "deps/fossil/debug/debug_assert.h"
+
 #include "deps/fossil/file_io/file_io.h"
 #include "deps/fossil/logger/logger.h"
 #define FSL_MATH_INCLUDE_ALL
 #include "deps/fossil/math/math.h"
 #include "deps/fossil/math/vector.h"
 #include "deps/fossil/memory/memory.h"
-#include "deps/fossil/plugins/fsl_native/torus_noise/torus_noise.h"
 #include "deps/fossil/string/string.h"
+#include "deps/fossil/serialization/serialization.h"
+
+#include "deps/fossil/plugins/fsl_native/torus_noise/torus_noise.h"
 
 #include "../settings/settings.h"
 #include "../terrain/terrain.h"
@@ -16,6 +20,7 @@
 #include "../h/config_internal.h"
 #include "../h/common.h"
 #include "../h/diagnostics.h"
+#include "../h/game_info.h"
 #include "../h/main.h"
 #include "../h/world.h"
 
@@ -40,7 +45,7 @@ static hhc_chunk_buffer chunk_buf = {0};
 hhc_chunk_table chunk_tab = {0};
 hhc_chunk_order chunk_order = {0};
 hhc_chunk_scheduler chunk_sched = {0};
-static hhc_chunk_sampler chunk_sampler = {0};
+static hhc_terrain_shaper_context *chunk_shaper = NULL;
 
 static chunk_work_func (*chunk_work_func_internal[STATUS_CHUNK_COUNT])(hhc_chunk *chunk,
         chunk_work_budget budget, hhc_chunk_receipt *receipt) =
@@ -157,7 +162,8 @@ static void chunk_tab_shift_internal(v3i32 player_chunk, v3i32 *player_chunk_del
  *  set chunk position and wrapped position.
  *  set chunk ID, cti and cpi.
  */
-static void chunk_pos_set_internal(hhc_chunk *chunk, v3i32 player_chunk_delta, v3u32 chunk_tab_coordinates);
+static void chunk_pos_set_internal(hhc_chunk *chunk, v3i32 player_chunk_delta,
+        v3u32 chunk_tab_coordinates);
 
 /**
  *  @brief write chunk to disk.
@@ -178,20 +184,22 @@ static void chunk_import_internal(const fsl_fs_path *path, hhc_chunk *chunk,
  *  @param budget frame budget given to chunks to consume.
  *
  *  @internal
+ *
+ *  @return number of chunks generated on function invocation.
  */
-static void chunk_scheduler_update_internal(chunk_work_budget budget);
+static u32 chunk_scheduler_update_internal(chunk_work_budget budget);
 
 /*
- *  @return cost of operation (used in @ref chunk_scheduler_update_internal()).
- *
  *  @internal
+ *
+ *  @return cost of operation (used in @ref chunk_scheduler_update_internal()).
  */
 static chunk_work_cost chunk_scheduler_push_internal(hhc_chunk *chunk);
 
 /*
- *  @return cost of operation (used in @ref chunk_scheduler_update_internal()).
- *
  *  @internal
+ *
+ *  @return cost of operation (used in @ref chunk_scheduler_update_internal()).
  */
 static chunk_work_cost chunk_scheduler_pop_internal(hhc_chunk *chunk);
 
@@ -202,26 +210,47 @@ static chunk_work_cost chunk_scheduler_pop_internal(hhc_chunk *chunk);
  *
  *  @return mask of block faces.
  */
-static u8 block_faces_get_internal(hhc_chunk_neighbors *chunk_neighbors, i32 x, i32 y, i32 z);
+static u8 block_faces_get_internal(hhc_chunk_neighbors *cn, i32 x, i32 y, i32 z);
 
 /**
  *  @internal
  *
  *  @return block neighbors.
  */
-static hhc_block_neighbors block_neighbors_get_internal(hhc_chunk_neighbors *chunk_neighbors,
+static hhc_block_neighbors block_neighbors_get_internal(hhc_chunk_neighbors *cn,
+        i32 x, i32 y, i32 z);
+
+/**
+ *  @internal
+ *
+ *  @return block neighbors.
+ */
+static hhc_block_neighbors_full block_neighbors_full_get_internal(hhc_chunk_neighbors_full *cnf,
+        i32 x, i32 y, i32 z);
+
+/**
+ *  @brief set block's chunk's neighbors dirty if a block near them gets
+ *  modified.
+ *
+ *  @internal
+ *
+ *  @param x block's x position within its chunk.
+ *  @param y block's y position within its chunk.
+ *  @param z block's z position within its chunk.
+ */
+static void block_chunk_neighbors_invalidate_internal(hhc_chunk_neighbors_full *cnf,
         i32 x, i32 y, i32 z);
 
 /**
  *  @internal
  */
-static void block_add_internal(hhc_chunk_neighbors *chunk_neighbors, i32 x, i32 y, i32 z,
+static void block_add_internal(hhc_chunk_neighbors_full *cnf, i32 x, i32 y, i32 z,
         enum block_id block_id);
 
 /**
  *  @internal
  */
-static void block_remove_internal(hhc_chunk_neighbors *chunk_neighbors, i32 x, i32 y, i32 z);
+static void block_remove_internal(hhc_chunk_neighbors_full *cnf, i32 x, i32 y, i32 z);
 
 /**
  *  @brief execute block logic on the block based on its ID (e.g., make grass
@@ -229,7 +258,7 @@ static void block_remove_internal(hhc_chunk_neighbors *chunk_neighbors, i32 x, i
  *
  *  @internal
  */
-static void block_evaluate_internal(hhc_chunk_neighbors *chunk_neighbors,
+static void block_evaluate_internal(hhc_chunk_neighbors_full *cnf,
         i32 x, i32 y, i32 z, enum block_id block_id);
 
 /**
@@ -244,6 +273,16 @@ static void block_evaluate_internal(hhc_chunk_neighbors *chunk_neighbors,
  *  @param face_id block's face ID to compile. (e.g., 0 for positive-X, etc..)
  */
 static u32 quad_compile_internal(u16 block, u8 x, u8 y, u8 z, u8 face_id);
+
+/**
+ *  @brief compile ambient occlusion for a quad from block neighbor data.
+ *
+ *  @internal
+ *
+ *  @param face_index use `SHIFT_BLOCK_FACE_*` to select one face index.
+ */
+static u32 quad_ao_compile_internal(hhc_block_neighbors_full *bn,
+        u32 face_index);
 
 /* ---- section: implementation: chunk -------------------------------------- */
 
@@ -303,20 +342,6 @@ u32 chunking_init(v3i32 *player_chunk_delta)
         goto cleanup;
 
     if (chunk_bucket_load_internal() != FSL_ERR_SUCCESS)
-        goto cleanup;
-
-    if (fsl_torus_sampler_init(
-            &chunk_sampler.sampler,
-            TERRAIN_NOISE_COUNT + BIOME_NOISE_COUNT, 8,
-            (f64)(WORLD_RADIUS * CHUNK_DIAMETER),
-            (f64)(WORLD_RADIUS * CHUNK_DIAMETER),
-            (f64)(WORLD_RADIUS_VERTICAL * CHUNK_DIAMETER),
-            (f64)(WORLD_DIAMETER * CHUNK_DIAMETER),
-            (f64)(WORLD_DIAMETER * CHUNK_DIAMETER),
-            (f64)(WORLD_DIAMETER_VERTICAL * CHUNK_DIAMETER),
-            (f64)(WORLD_MARGIN * CHUNK_DIAMETER),
-            (f64)(WORLD_MARGIN * CHUNK_DIAMETER),
-            (f64)(WORLD_MARGIN * CHUNK_DIAMETER)) != FSL_ERR_SUCCESS)
         goto cleanup;
 
     core.flag.chunks_initialized = TRUE;
@@ -616,10 +641,15 @@ static u32 chunk_bucket_load_internal(void)
     return *GAME_ERR;
 }
 
-void chunking_update(v3i32 player_chunk, v3i32 *player_chunk_delta, block_hit hit)
+u32 chunking_update(v3i32 player_chunk, v3i32 *player_chunk_delta, block_hit hit)
 {
     v3i32 chunk_delta = {0};
     i32 render_distance = 0;
+    u32 result = 0;
+
+    if (fsl_dir_is_exists(fsl_stringf("%s"GAME_DIR_WORLD_NAME_CHUNKS,
+                    world_curr.path), TRUE) != FSL_ERR_SUCCESS)
+        return result;
 
     if (settings.flag.render_distance_dirty)
     {
@@ -637,11 +667,11 @@ void chunking_update(v3i32 player_chunk, v3i32 *player_chunk_delta, block_hit hi
     chunk_delta.y = player_chunk.y - player_chunk_delta->y;
     chunk_delta.z = player_chunk.z - player_chunk_delta->z;
 
-    if (!(chunk_delta.x || chunk_delta.y || chunk_delta.z))
+    if (!chunk_delta.x && !chunk_delta.y && !chunk_delta.z)
     {
-        chunk_scheduler_update_internal(settings.frame_budget);
-        chunk_debug_chunk_gizmo_bake();
-        return;
+        result += chunk_scheduler_update_internal(settings.frame_budget);
+        chunk_debug_chunk_gizmo_bake(FALSE);
+        return result;
     }
 
     render_distance = chunk_sphere_radius_get_internal(settings.render_distance);
@@ -657,13 +687,13 @@ void chunking_update(v3i32 player_chunk, v3i32 *player_chunk_delta, block_hit hi
     }
 
     chunk_buf_update_internal(player_chunk_delta);
+
+    return result;
 }
 
 void chunking_free(void)
 {
     u32 i = 0;
-
-    fsl_torus_sampler_free(&chunk_sampler.sampler);
 
     if (chunk_tab.p)
     {
@@ -677,6 +707,11 @@ void chunking_free(void)
 
     fsl_mem_arena_free(&memory_arena_chunking_internal,
             "chunking_free().memory_arena_chunking_internal");
+}
+
+void chunking_terrain_shaper_context_attach(hhc_terrain_shaper_context *ctx)
+{
+    chunk_shaper = ctx;
 }
 
 u32 chunk_sphere_radius_get_internal(u32 radius)
@@ -714,32 +749,79 @@ u32 chunk_index_get(v3i32 chunk_pos, v3i64 pos)
 
 hhc_chunk_neighbors chunk_neighbors_get_internal(hhc_chunk *chunk)
 {
-    hhc_chunk_neighbors neighbors = {0};
+    hhc_chunk_neighbors cn = {0};
+    hhc_chunk **center = &chunk_tab.p[chunk->cti];
     v3u32 chunk_tab_coordinates = {0};
 
     chunk_tab_coordinates.x = chunk->cti % settings.chunk_buf_diameter;
     chunk_tab_coordinates.y = (chunk->cti / settings.chunk_buf_diameter) % settings.chunk_buf_diameter;
     chunk_tab_coordinates.z = chunk->cti / settings.chunk_buf_layer;
 
-    neighbors.ch = chunk;
+    cn.ch = chunk;
+
+#ifdef FSL_PLATFORM_WIN
+    FSL_ASSERT_MSG(FALSE, "Remember to check this routine for Windows!");
+#endif /* FSL_PLATFORM_WIN */
 
     if (chunk_tab_coordinates.x < settings.chunk_buf_diameter - 1)
-        neighbors.px = chunk_tab.p[chunk->cti + 1];
+        cn.px = *(center + 1);
     if (chunk_tab_coordinates.x > 0)
-        neighbors.nx = chunk_tab.p[chunk->cti - 1];
+        cn.nx = *(center - 1);
     if (chunk_tab_coordinates.y < settings.chunk_buf_diameter - 1)
-        neighbors.py = chunk_tab.p[chunk->cti + settings.chunk_buf_diameter];
+        cn.py = *(center + settings.chunk_buf_diameter);
     if (chunk_tab_coordinates.y > 0)
-        neighbors.ny = chunk_tab.p[chunk->cti - settings.chunk_buf_diameter];
+        cn.ny = *(center - settings.chunk_buf_diameter);
     if (chunk_tab_coordinates.z < settings.chunk_buf_diameter - 1)
-        neighbors.pz = chunk_tab.p[chunk->cti + settings.chunk_buf_layer];
+        cn.pz = *(center + settings.chunk_buf_layer);
     if (chunk_tab_coordinates.z > 0)
-        neighbors.nz = chunk_tab.p[chunk->cti - settings.chunk_buf_layer];
+        cn.nz = *(center - settings.chunk_buf_layer);
 
-    return neighbors;
+    return cn;
 }
 
-static void chunk_pos_set_internal(hhc_chunk *chunk, v3i32 player_chunk_delta, v3u32 chunk_tab_coordinates)
+hhc_chunk_neighbors_full chunk_neighbors_full_get_internal(hhc_chunk *chunk)
+{
+    hhc_chunk_neighbors_full cnf = {0};
+    hhc_chunk **center = &chunk_tab.p[chunk->cti];
+    v3i32 p = {0};
+    v3i32 d = {0};
+    ptrdiff_t offset = 0;
+    i32 diameter = settings.chunk_buf_diameter;
+    i32 layer = diameter * diameter;
+
+    p.x = chunk->cti % diameter;
+    p.y = (chunk->cti / diameter) % diameter;
+    p.z = chunk->cti / layer;
+
+#ifdef FSL_PLATFORM_WIN
+    FSL_ASSERT_MSG(FALSE, "Remember to check this routine for Windows!");
+#endif /* FSL_PLATFORM_WIN */
+
+    for (d.z = -1; d.z < 2; ++d.z)
+    {
+        if ((d.z < 0 && p.z == 0) || (d.z > 0 && p.z == diameter - 1))
+            continue;
+        for (d.y = -1; d.y < 2; ++d.y)
+        {
+            if ((d.y < 0 && p.y == 0) || (d.y > 0 && p.y == diameter - 1))
+                continue;
+            for (d.x = -1; d.x < 2; ++d.x)
+            {
+                if ((d.x < 0 && p.x == 0) || (d.x > 0 && p.x == diameter - 1))
+                    continue;
+                offset =
+                    d.x +
+                    d.y * diameter +
+                    d.z * layer;
+                cnf.ch[d.z + 1][d.y + 1][d.x + 1] = *(center + offset);
+            }
+        }
+    }
+    return cnf;
+}
+
+static void chunk_pos_set_internal(hhc_chunk *chunk, v3i32 player_chunk_delta,
+        v3u32 chunk_tab_coordinates)
 {
     v3u32 center = {0};
 
@@ -775,7 +857,7 @@ chunk_work_func chunk_work_idle_func(hhc_chunk *chunk,
     (void)receipt;
 
     if (chunk->flag & FLAG_CHUNK_DIRTY_GENERATE)
-        chunk->status = STATUS_CHUNK_GENERATING_BASE_TERRAIN;
+        chunk->status = STATUS_CHUNK_GENERATING;
     else if (chunk->flag & FLAG_CHUNK_DIRTY_MESH)
         chunk->status = STATUS_CHUNK_MESHING;
     else if (chunk->flag & FLAG_CHUNK_NON_AIR)
@@ -795,8 +877,12 @@ chunk_work_func chunk_work_load_func(hhc_chunk *chunk, chunk_work_budget budget,
     (void)budget;
 
     snprintf(path, FSL_PATH_CAP,
-            "%s"GAME_DIR_WORLD_NAME_CHUNKS FORMAT_FILE_NAME_HHCC,
-            world.path, chunk->pos_wrap.x, chunk->pos_wrap.y, chunk->pos_wrap.z);
+            "%s"GAME_DIR_WORLD_NAME_CHUNKS FORMAT_DIR_NAME_HHCC_REGION"/"FORMAT_FILE_NAME_HHCC,
+            world_curr.path,
+            (i32)fsl_floor_f32((f32)chunk->pos_wrap.x / CHUNK_REGION_DIAMETER),
+            (i32)fsl_floor_f32((f32)chunk->pos_wrap.y / CHUNK_REGION_DIAMETER),
+            (i32)fsl_floor_f32((f32)chunk->pos_wrap.z / CHUNK_REGION_DIAMETER),
+                chunk->pos_wrap.x, chunk->pos_wrap.y, chunk->pos_wrap.z);
 
     if (fsl_file_is_exists(path, FALSE) == FSL_ERR_SUCCESS)
         chunk_import_internal(path, chunk, receipt);
@@ -816,19 +902,49 @@ chunk_work_func chunk_work_load_func(hhc_chunk *chunk, chunk_work_budget budget,
 chunk_work_func chunk_work_generate_func(hhc_chunk *chunk, chunk_work_budget budget,
         hhc_chunk_receipt *receipt)
 {
-    chunk_work_cost cost = 0;
-    hhc_chunk_neighbors chunk_neighbors = {0};
-    hhc_terrain_sample terrain = {0};
-    v3i32 pos = {0};
-    v2i32 pos_cheap_check = {0};
-    b8 non_air = FALSE;
+    hhc_chunk_neighbors_full cnf = {0};
+    hhc_chunk **cnfp = (hhc_chunk**)cnf.ch;
+    u32 i = 0;
 
-    chunk_neighbors = chunk_neighbors_get_internal(chunk);
+    cnf = chunk_neighbors_full_get_internal(chunk);
 
-    fsl_torus_sampler_context_init(&chunk_sampler.sampler, &chunk_sampler.context,
+    fsl_torus_sampler_context_init(&chunk_shaper->shaper[chunk->cursor_generate].ts,
+            &chunk_shaper->ts_ctx,
             (f64)(chunk->pos_wrap.x * CHUNK_DIAMETER),
             (f64)(chunk->pos_wrap.y * CHUNK_DIAMETER),
             (f64)(chunk->pos_wrap.z * CHUNK_DIAMETER));
+
+    for (i = 0; i < chunk_shaper->cursor && budget > 0; ++i)
+        budget -= chunk_generate_internal(&chunk_shaper->shaper[i],
+                &cnf, budget, receipt, CHUNK_RECEIPT_ITEM_GENERATE_TERRAIN + i);
+
+    for (i = 0; i < 27; ++i)
+        if (cnfp[i])
+            cnfp[i]->flag |= FLAG_CHUNK_DIRTY_MESH;
+
+    if (chunk->cursor_generate >= chunk_shaper->cursor)
+    {
+        chunk->flag |= FLAG_CHUNK_GENERATED;
+        chunk->flag &= ~FLAG_CHUNK_DIRTY_GENERATE;
+        chunk->status = STATUS_CHUNK_GENERATING + 1;
+        chunk->cursor_generate = 0;
+    }
+
+    chunk_debug_chunk_gizmo_write(chunk);
+
+    return 0;
+}
+
+chunk_work_cost chunk_generate_internal(hhc_terrain_shaper *shaper,
+        hhc_chunk_neighbors_full *cnf, chunk_work_budget budget, hhc_chunk_receipt *receipt,
+        hhc_chunk_receipt_item receipt_item)
+{
+    chunk_work_cost cost = 0;
+    hhc_terrain_sample terrain = {0};
+    hhc_chunk *chunk = cnf->ch[1][1][1];
+    v3i32 pos = {0};
+    v2i32 pos_cheap_check = {0};
+    b8 non_air = FALSE;
 
     pos.x = chunk->cursor % CHUNK_DIAMETER;
     pos.y = (chunk->cursor / CHUNK_DIAMETER) % CHUNK_DIAMETER;
@@ -852,29 +968,33 @@ chunk_work_func chunk_work_generate_func(hhc_chunk *chunk, chunk_work_budget bud
 begin_generation:
 
     /* `pos.x`, `pos.y` and `pos.z` reset at the end of their loops because they
-     * should first pick up from where `chunk->cursor` left off last time. */
-    fsl_torus_sampler_axis_init(&chunk_sampler.context, 2, pos.z);
-    for (; pos.z < CHUNK_DIAMETER; ++pos.z, fsl_torus_sampler_axis_post_update(&chunk_sampler.context, 2))
+     * should first pick up from where `chunk->cursor` left off last time */
+    fsl_torus_sampler_axis_init(&chunk_shaper->ts_ctx, 2, pos.z);
+    for (; pos.z < CHUNK_DIAMETER; ++pos.z,
+            fsl_torus_sampler_axis_post_update(&chunk_shaper->ts_ctx, 2))
     {
-        fsl_torus_sampler_axis_pre_update(&chunk_sampler.context, 2);
+        fsl_torus_sampler_axis_pre_update(&chunk_shaper->ts_ctx, 2);
+        cost += shaper->sampler_noise_axis_update_func[2](&chunk_shaper->ts_ctx, 2);
 
-        fsl_torus_sampler_axis_init(&chunk_sampler.context, 1, pos.y);
-        for (; pos.y < CHUNK_DIAMETER; ++pos.y, fsl_torus_sampler_axis_post_update(&chunk_sampler.context, 1))
+        fsl_torus_sampler_axis_init(&chunk_shaper->ts_ctx, 1, pos.y);
+        for (; pos.y < CHUNK_DIAMETER; ++pos.y,
+                fsl_torus_sampler_axis_post_update(&chunk_shaper->ts_ctx, 1))
         {
-            fsl_torus_sampler_axis_pre_update(&chunk_sampler.context, 1);
-            cost += sampler_noise_axis_update_2d(&chunk_sampler.context, 1);
+            fsl_torus_sampler_axis_pre_update(&chunk_shaper->ts_ctx, 1);
+            cost += shaper->sampler_noise_axis_update_func[1](&chunk_shaper->ts_ctx, 1);
 
-            fsl_torus_sampler_axis_init(&chunk_sampler.context, 0, pos.x);
-            for (; pos.x < CHUNK_DIAMETER; ++pos.x, fsl_torus_sampler_axis_post_update(&chunk_sampler.context, 0))
+            fsl_torus_sampler_axis_init(&chunk_shaper->ts_ctx, 0, pos.x);
+            for (; pos.x < CHUNK_DIAMETER; ++pos.x,
+                    fsl_torus_sampler_axis_post_update(&chunk_shaper->ts_ctx, 0))
             {
-                fsl_torus_sampler_axis_pre_update(&chunk_sampler.context, 0);
-                cost += sampler_noise_axis_update_2d(&chunk_sampler.context, 0);
-                cost += sampler_noise_bake(&chunk_sampler.context);
-                cost += terrain_shape(&terrain, &chunk_sampler.context);
+                fsl_torus_sampler_axis_pre_update(&chunk_shaper->ts_ctx, 0);
+                cost += shaper->sampler_noise_axis_update_func[0](&chunk_shaper->ts_ctx, 0);
+                cost += shaper->sampler_noise_bake_func(&chunk_shaper->ts_ctx);
+                cost += shaper->terrain_shape_func(&terrain, &chunk_shaper->ts_ctx);
 
                 if (terrain.block_id)
                 {
-                    block_add_internal(&chunk_neighbors, pos.x, pos.y, pos.z, terrain.block_id);
+                    block_add_internal(cnf, pos.x, pos.y, pos.z, terrain.block_id);
                     non_air = TRUE;
                 }
 
@@ -897,18 +1017,14 @@ finish_generation:
     chunk->cursor = pos.x + pos.y * CHUNK_DIAMETER + pos.z * CHUNK_LAYER;
     if (chunk->cursor >= CHUNK_VOLUME)
     {
-        chunk->flag |= FLAG_CHUNK_GENERATED;
-        chunk->flag &= ~FLAG_CHUNK_DIRTY_GENERATE;
-        chunk->status = STATUS_CHUNK_GENERATING_BASE_TERRAIN + 1;
         chunk->cursor = 0;
+        ++chunk->cursor_generate;
     }
 
-    chunk_debug_chunk_gizmo_write(chunk);
+    receipt->cost[receipt_item] += cost;
+    chunk->receipt.cost[receipt_item] += cost;
 
-    receipt->cost[CHUNK_RECEIPT_ITEM_GENERATE_TERRAIN] += cost;
-    chunk->receipt.cost[CHUNK_RECEIPT_ITEM_GENERATE_TERRAIN] += cost;
-
-    return 0;
+    return cost;
 }
 
 chunk_work_func chunk_work_mesh_func(hhc_chunk *chunk, chunk_work_budget budget,
@@ -922,13 +1038,13 @@ chunk_work_func chunk_work_mesh_func(hhc_chunk *chunk, chunk_work_budget budget,
     u32 buf_len = 0;
     u16 block = 0;
     u8 faces = 0;
-    hhc_chunk_neighbors chunk_neighbors = {0};
+    hhc_chunk_neighbors cn = {0};
     v3i64 i = {0};
     b8 should_render = FALSE;
 
     (void)budget;
 
-    chunk_neighbors = chunk_neighbors_get_internal(chunk);
+    cn = chunk_neighbors_get_internal(chunk);
 
     if (!(chunk->flag & FLAG_CHUNK_NON_AIR) ||
             !(chunk->flag & FLAG_CHUNK_DIRTY_MESH))
@@ -938,7 +1054,6 @@ chunk_work_func chunk_work_mesh_func(hhc_chunk *chunk, chunk_work_budget budget,
         goto finish_meshing;
     }
 
-    buf_len = 0;
     for (i.z = 0; i.z < CHUNK_DIAMETER; ++i.z)
     {
         for (i.y = 0; i.y < CHUNK_DIAMETER; ++i.y)
@@ -948,7 +1063,7 @@ chunk_work_func chunk_work_mesh_func(hhc_chunk *chunk, chunk_work_budget budget,
                 block = chunk->block[i.z][i.y][i.x];
                 if (block & MASK_BLOCK_ID)
                 {
-                    faces = block_faces_get_internal(&chunk_neighbors, i.x, i.y, i.z);
+                    faces = block_faces_get_internal(&cn, i.x, i.y, i.z);
                     if (faces & MASK_BLOCK_FACES)
                     {
                         should_render = TRUE;
@@ -1023,14 +1138,13 @@ chunk_work_func chunk_work_light_func(hhc_chunk *chunk, chunk_work_budget budget
     u16 block = 0;
     u8 faces = 0;
     u8 light = 0;
-    hhc_chunk_neighbors chunk_neighbors = {0};
-    hhc_block_neighbors block_neighbors = {0};
+    hhc_chunk_neighbors cn = {0};
     v3u64 i = {0};
     b8 should_render = TRUE;
 
     (void)budget;
 
-    chunk_neighbors = chunk_neighbors_get_internal(chunk);
+    cn = chunk_neighbors_get_internal(chunk);
 
     if (!(chunk->flag & FLAG_CHUNK_NON_AIR) ||
             !(chunk->flag & FLAG_CHUNK_DIRTY_MESH) ||
@@ -1041,7 +1155,6 @@ chunk_work_func chunk_work_light_func(hhc_chunk *chunk, chunk_work_budget budget
         goto finish_lighting;
     }
 
-    buf_len = 0;
     for (i.z = 0; i.z < CHUNK_DIAMETER; ++i.z)
     {
         for (i.y = 0; i.y < CHUNK_DIAMETER; ++i.y)
@@ -1051,7 +1164,7 @@ chunk_work_func chunk_work_light_func(hhc_chunk *chunk, chunk_work_budget budget
                 block = chunk->block[i.z][i.y][i.x];
                 if (block & MASK_BLOCK_ID)
                 {
-                    faces = block_faces_get_internal(&chunk_neighbors, i.x, i.y, i.z);
+                    faces = block_faces_get_internal(&cn, i.x, i.y, i.z);
                     if (faces & MASK_BLOCK_FACES)
                     {
                         light = 15;
@@ -1073,9 +1186,6 @@ chunk_work_func chunk_work_light_func(hhc_chunk *chunk, chunk_work_budget budget
 
                         if (faces & FLAG_BLOCK_FACE_NZ)
                             light_buf[buf_len++] = light;
-
-                        block_neighbors = block_neighbors_get_internal(&chunk_neighbors,
-                                i.x, i.y, i.z);
                     }
                 }
             }
@@ -1115,12 +1225,119 @@ chunk_work_func chunk_work_ao_func(hhc_chunk *chunk, chunk_work_budget budget,
         hhc_chunk_receipt *receipt)
 {
     chunk_work_cost cost = 0;
+    static u8 light_buffer[BLOCK_BUFFERS_MAX][CHUNK_QUADS_MAX] = {0};
+    static u64 cur_buf = 0;
+
+    u8 *light_buf = &light_buffer[cur_buf][0];
+    u32 buf_len = 0;
+    u16 block = 0;
+    u8 faces = 0;
+    u8 light = 0;
+    hhc_chunk_neighbors_full cnf = {0};
+    hhc_chunk_neighbors cn = {0};
+    hhc_block_neighbors_full bnf = {0};
+    v3u64 i = {0};
+    b8 should_render = TRUE;
 
     (void)budget;
 
-    /* TODO: do ao stuff */
+    cnf = chunk_neighbors_full_get_internal(chunk);
+#if GAME_RELEASE_BUILD
+    cn.ch = cnf.ch[1][1][1];
+    cn.px = cnf.ch[1][1][2];
+    cn.nx = cnf.ch[1][1][0];
+    cn.py = cnf.ch[1][2][1];
+    cn.ny = cnf.ch[1][0][1];
+    cn.pz = cnf.ch[2][1][1];
+    cn.nz = cnf.ch[0][1][1];
+#else
+    cn = chunk_neighbors_get_internal(chunk);
+#endif /* GAME_RELEASE_BUILD */
+
+    FSL_ASSERT(cn.ch == cnf.ch[1][1][1]);
+    FSL_ASSERT(cn.px == cnf.ch[1][1][2]);
+    FSL_ASSERT(cn.nx == cnf.ch[1][1][0]);
+    FSL_ASSERT(cn.py == cnf.ch[1][2][1]);
+    FSL_ASSERT(cn.ny == cnf.ch[1][0][1]);
+    FSL_ASSERT(cn.pz == cnf.ch[2][1][1]);
+    FSL_ASSERT(cn.nz == cnf.ch[0][1][1]);
+
+    if (!(chunk->flag & FLAG_CHUNK_NON_AIR) ||
+            !(chunk->flag & FLAG_CHUNK_DIRTY_MESH) ||
+            !chunk->mesh)
+    {
+        cost = CHUNK_WORK_COST_AO_AIR;
+        should_render = FALSE;
+        goto finish_ao;
+    }
+
+    for (i.z = 0; i.z < CHUNK_DIAMETER; ++i.z)
+    {
+        for (i.y = 0; i.y < CHUNK_DIAMETER; ++i.y)
+        {
+            for (i.x = 0; i.x < CHUNK_DIAMETER; ++i.x)
+            {
+                block = chunk->block[i.z][i.y][i.x];
+                if (block & MASK_BLOCK_ID)
+                {
+                    faces = block_faces_get_internal(&cn, i.x, i.y, i.z);
+                    if (faces & MASK_BLOCK_FACES)
+                    {
+                        light = 15;
+
+                        bnf = block_neighbors_full_get_internal(&cnf, i.x, i.y, i.z);
+
+                        if (faces & FLAG_BLOCK_FACE_PX)
+                            light_buf[buf_len++] = light | quad_ao_compile_internal(&bnf,
+                                    SHIFT_BLOCK_FACE_PX);
+
+                        if (faces & FLAG_BLOCK_FACE_NX)
+                            light_buf[buf_len++] = light | quad_ao_compile_internal(&bnf,
+                                    SHIFT_BLOCK_FACE_NX);
+
+                        if (faces & FLAG_BLOCK_FACE_PY)
+                            light_buf[buf_len++] = light | quad_ao_compile_internal(&bnf,
+                                    SHIFT_BLOCK_FACE_PY);
+
+                        if (faces & FLAG_BLOCK_FACE_NY)
+                            light_buf[buf_len++] = light | quad_ao_compile_internal(&bnf,
+                                    SHIFT_BLOCK_FACE_NY);
+
+                        if (faces & FLAG_BLOCK_FACE_PZ)
+                            light_buf[buf_len++] = light | quad_ao_compile_internal(&bnf,
+                                    SHIFT_BLOCK_FACE_PZ);
+
+                        if (faces & FLAG_BLOCK_FACE_NZ)
+                            light_buf[buf_len++] = light | quad_ao_compile_internal(&bnf,
+                                    SHIFT_BLOCK_FACE_NZ);
+
+                        cost += CHUNK_WORK_COST_AO_NON_AIR;
+                    }
+                }
+            }
+        }
+    }
+
+    ++cur_buf;
+    if (cur_buf >= BLOCK_BUFFERS_MAX)
+        cur_buf = 0;
 
     chunk->status = STATUS_CHUNK_AO + 1;
+
+finish_ao:
+
+    if (should_render)
+    {
+        chunk->flag |= FLAG_CHUNK_VISIBLE;
+        chunk->status = STATUS_CHUNK_AO + 1;
+        chunk_draw_push_internal(chunk, NULL, light_buf, buf_len);
+    }
+    else
+    {
+        chunk->flag &= ~FLAG_CHUNK_VISIBLE;
+        chunk->status = STATUS_CHUNK_FINISHING;
+        chunk_draw_pop_internal(chunk);
+    }
 
     chunk_debug_chunk_gizmo_write(chunk);
 
@@ -1162,35 +1379,45 @@ chunk_work_func chunk_work_finish_func(hhc_chunk *chunk, chunk_work_budget budge
 static void chunk_export_internal(hhc_chunk *chunk, hhc_chunk_receipt *receipt)
 {
     chunk_work_cost cost = 0;
-    fsl_fs_path path[FSL_PATH_CAP] = {0};
+    fsl_fs_path path_dir[FSL_PATH_CAP] = {0};
+    fsl_fs_path path_file[FSL_PATH_CAP] = {0};
     static u16 buf[CHUNK_VOLUME] = {0};
+    u8 *data = (u8*)buf;
+    u32 cursor = 0;
     u16 *block_buf = (u16*)chunk->block;
+    u16 block = {0};
     u32 i = 0;
-    u32 j = 0;
     u32 rle = 0; /* run-length */
 
-    snprintf(path, FSL_PATH_CAP,
-            "%s"GAME_DIR_WORLD_NAME_CHUNKS FORMAT_FILE_NAME_HHCC,
-            world.path, chunk->pos_wrap.x, chunk->pos_wrap.y, chunk->pos_wrap.z);
+    snprintf(path_dir, FSL_PATH_CAP,
+            "%s"GAME_DIR_WORLD_NAME_CHUNKS FORMAT_DIR_NAME_HHCC_REGION,
+            world_curr.path,
+            (i32)fsl_floor_f32((f32)chunk->pos_wrap.x / CHUNK_REGION_DIAMETER),
+            (i32)fsl_floor_f32((f32)chunk->pos_wrap.y / CHUNK_REGION_DIAMETER),
+            (i32)fsl_floor_f32((f32)chunk->pos_wrap.z / CHUNK_REGION_DIAMETER));
+    snprintf(path_file, FSL_PATH_CAP,
+            "%s/"FORMAT_FILE_NAME_HHCC,
+            path_dir, chunk->pos_wrap.x, chunk->pos_wrap.y, chunk->pos_wrap.z);
 
     if (!(chunk->flag & FLAG_CHUNK_NON_AIR))
     {
-        buf[0] = 0 | FLAG_BLOCK_RLE;
-        buf[1] = CHUNK_VOLUME;
-        j = 2;
+        cursor += fsl_write_be_u16(data + cursor, 0 | FLAG_BLOCK_RLE);
+        cursor += fsl_write_be_u16(data + cursor, CHUNK_VOLUME);
         cost = CHUNK_WORK_COST_EXPORT_AIR;
         goto finish_export;
     }
 
-    for (; i < CHUNK_VOLUME; ++j, i += rle, block_buf += rle)
+    for (i = 0; i < CHUNK_VOLUME; i += rle)
     {
-        buf[j] = *block_buf;
-        rle = fsl_rle(block_buf, sizeof(u16), CHUNK_VOLUME - i);
+        block = block_buf[i];
+        rle = fsl_rle(&block_buf[i], sizeof(u16), CHUNK_VOLUME - i);
         if (rle > 1)
         {
-            buf[j++] |= FLAG_BLOCK_RLE;
-            buf[j] = rle;
+            cursor += fsl_write_be_u16(data + cursor, block | FLAG_BLOCK_RLE);
+            cursor += fsl_write_be_u16(data + cursor, rle);
         }
+        else
+            cursor += fsl_write_be_u16(data + cursor, block);
     }
 
     cost = CHUNK_WORK_COST_EXPORT_NON_AIR;
@@ -1200,7 +1427,12 @@ finish_export:
     receipt->cost[CHUNK_RECEIPT_ITEM_EXPORT] += cost;
     chunk->receipt.cost[CHUNK_RECEIPT_ITEM_EXPORT] += cost;
 
-    fsl_file_write(path, j * sizeof(u16), buf, TRUE, FALSE);
+    if (fsl_dir_is_exists(path_dir, FALSE) != FSL_ERR_SUCCESS)
+        fsl_dir_make(path_dir);
+    fsl_file_write(path_file, cursor, data, TRUE, FALSE);
+
+    LOGTRACE(FSL_FLAG_LOG_NO_VERBOSE,
+            fsl_logger_stringf("Chunk Serialized [%d][%d][%d]", chunk->pos_wrap.x, chunk->pos_wrap.y, chunk->pos_wrap.z));
 }
 
 static void chunk_import_internal(const fsl_fs_path *path, hhc_chunk *chunk,
@@ -1209,58 +1441,71 @@ static void chunk_import_internal(const fsl_fs_path *path, hhc_chunk *chunk,
     chunk_work_cost cost = 0;
     FILE *file = NULL;
     str file_name[FSL_ID_CAP] = {0};
-    str *cursor = file_name;
-    i64 pos_cache[3] = {0};
+    str *str_file_name = (str*)file_name;
+    i64 pos[3] = {0};
     static u16 buf[CHUNK_VOLUME] = {0};
+    u8 *data = (u8*)buf;
     u16 *block_buf = (u16*)chunk->block;
+    u16 block = 0;
     u32 i = 0;
     u32 j = 0;
-    u32 rle = 0;
+    u64 len = 0;
+    u16 rle = 0;
 
     fsl_base_name_get(path, file_name, FSL_ID_CAP);
 
+    if ((file = fopen(path, "rb")) == NULL)
+        return;
+
+    fseek(file, 0, SEEK_END);
+    len = ftell(file);
+    fseek(file, 0, SEEK_SET);
+    fread(data, 1, len, file);
+    fclose(file);
+
+    FSL_ASSERT(len <= CHUNK_VOLUME * sizeof(u16));
+
     for (i = 0; i < 3; ++i)
     {
-        fsl_str_to_i64(cursor, &pos_cache[i]);
-        while (cursor && *cursor++ != '.')
+        fsl_str_to_i64(str_file_name, &pos[i]);
+        while (str_file_name && *str_file_name++ != '.')
         {}
-        if (!cursor)
+        if (!str_file_name)
             break;
     }
 
     chunk->flag = FLAG_CHUNK_LOADED | FLAG_CHUNK_IMPORTED | FLAG_CHUNK_DIRTY_MESH | FLAG_CHUNK_GENERATED;
     chunk->status = STATUS_CHUNK_MESHING;
-    chunk->pos_wrap.x = pos_cache[0];
-    chunk->pos_wrap.y = pos_cache[1];
-    chunk->pos_wrap.z = pos_cache[2];
+    chunk->pos_wrap.x = pos[0];
+    chunk->pos_wrap.y = pos[1];
+    chunk->pos_wrap.z = pos[2];
 
-    file = fopen(path, "rb");
-    fseek(file, 0, SEEK_END);
-    i = ftell(file);
-    fseek(file, 0, SEEK_SET);
-    fread(buf, 1, i, file);
-    fclose(file);
-
-    if (i == 2 * sizeof(u16) && buf[0] & FLAG_BLOCK_RLE && !buf[1])
+    if (len == 2 * sizeof(u16))
     {
-        cost = CHUNK_WORK_COST_IMPORT_AIR;
-        goto finish_import;
+        i = 0;
+        i += fsl_read_be_buf_u16(data + i, &block, 1);
+        i += fsl_read_be_buf_u16(data + i, &rle, 1);
+        if ((block & FLAG_BLOCK_RLE) && !rle)
+        {
+            cost = CHUNK_WORK_COST_IMPORT_AIR;
+            goto finish_import;
+        }
     }
 
     chunk->flag |= FLAG_CHUNK_NON_AIR;
 
-    for (i = 0; i < CHUNK_VOLUME && j < CHUNK_VOLUME; ++i)
+    for (i = 0, j = 0; i < len && j < CHUNK_VOLUME;)
     {
-        if (buf[i] & FLAG_BLOCK_RLE)
+        i += fsl_read_be_buf_u16(data + i, &block, 1);
+        if (block & FLAG_BLOCK_RLE)
         {
-            buf[i] &= ~FLAG_BLOCK_RLE;
-            rle = buf[i + 1];
+            block &= ~FLAG_BLOCK_RLE;
+            i += fsl_read_be_buf_u16(data + i, &rle, 1);
             while (rle--)
-                block_buf[j++] = buf[i];
-            ++i;
+                block_buf[j++] = block;
         }
         else
-            block_buf[j++] = buf[i];
+            block_buf[j++] = block;
     }
 
     cost = CHUNK_WORK_COST_IMPORT_NON_AIR;
@@ -1269,6 +1514,9 @@ finish_import:
 
     receipt->cost[CHUNK_RECEIPT_ITEM_IMPORT] += cost;
     chunk->receipt.cost[CHUNK_RECEIPT_ITEM_IMPORT] += cost;
+
+    LOGTRACE(FSL_FLAG_LOG_NO_VERBOSE,
+            fsl_logger_stringf("Chunk Deserialized [%d][%d][%d]", pos[0], pos[1], pos[2]));
 }
 
 static void chunk_buf_update_internal(v3i32 *player_chunk_delta)
@@ -1373,6 +1621,7 @@ static void chunk_buf_dump_internal(void)
     }
 
     chunk_buf.cursor = 0;
+    world_notify_chunk_dump();
 }
 
 static void chunk_tab_shift_internal(v3i32 player_chunk, v3i32 *player_chunk_delta)
@@ -1564,7 +1813,7 @@ perform_shift:
 
 /* ---- section: implementation: chunk scheduler ---------------------------- */
 
-static void chunk_scheduler_update_internal(chunk_work_budget budget)
+static u32 chunk_scheduler_update_internal(chunk_work_budget budget)
 {
     hhc_chunk_receipt noreceipt = {0};
     hhc_chunk_receipt receipt = {0};
@@ -1573,12 +1822,13 @@ static void chunk_scheduler_update_internal(chunk_work_budget budget)
     hhc_chunk *chunk = NULL;
     hhc_chunk_bucket *bucket = NULL;
     u32 bucket_end = 0;
+    u32 result = 0;
 
     if (chunk_sched.count >= end)
         goto skip_push;
 
     if (budget <= 0)
-        return;
+        goto cleanup;
 
     for (i = 0; i < end && chunk_sched.count < end && budget > 0; ++i)
     {
@@ -1601,7 +1851,7 @@ static void chunk_scheduler_update_internal(chunk_work_budget budget)
 skip_push:
 
     if (!chunk_sched.count || budget <= 0)
-        return;
+        goto cleanup;
 
     end = chunk_sched.buckets_max;
     for (i = 0; i < end && chunk_sched.count && budget > 0; ++i)
@@ -1641,6 +1891,8 @@ skip_push:
                 budget -= receipt.total;
                 receipt = noreceipt;
 
+                if (chunk->status >= STATUS_CHUNK_DONE)
+                    ++result;
                 if (!chunk->status || chunk->status > STATUS_CHUNK_FINISHING)
                 {
                     budget -= chunk_scheduler_pop_internal(chunk);
@@ -1650,6 +1902,12 @@ skip_push:
     }
 
     chunk_sched.priority = i;
+    return result;
+
+cleanup:
+
+    chunk_sched.priority = 0;
+    return result;
 }
 
 static chunk_work_cost chunk_scheduler_push_internal(hhc_chunk *chunk)
@@ -1682,9 +1940,8 @@ static chunk_work_cost chunk_scheduler_pop_internal(hhc_chunk *chunk)
 
 /* ---- section: implementation: block -------------------------------------- */
 
-static u8 block_faces_get_internal(hhc_chunk_neighbors *chunk_neighbors, i32 x, i32 y, i32 z)
+static u8 block_faces_get_internal(hhc_chunk_neighbors *cn, i32 x, i32 y, i32 z)
 {
-    hhc_chunk_neighbors *cn = chunk_neighbors;
     u8 faces = 0;
 
     if (x == CHUNK_DIAMETER - 1)
@@ -1746,10 +2003,9 @@ u16 *block_resolved_get(hhc_chunk *chunk, i32 x, i32 y, i32 z)
     return &chunk->block[z][y][x];
 }
 
-hhc_block_neighbors block_neighbors_get_internal(hhc_chunk_neighbors *chunk_neighbors, /* TODO: make this function get all 27 neighbors */
+hhc_block_neighbors block_neighbors_get_internal(hhc_chunk_neighbors *cn,
         i32 x, i32 y, i32 z)
 {
-    hhc_chunk_neighbors *cn = chunk_neighbors;
     hhc_block_neighbors bn = {0};
 
     bn.b = &cn->ch->block[z][y][x];
@@ -1803,6 +2059,110 @@ hhc_block_neighbors block_neighbors_get_internal(hhc_chunk_neighbors *chunk_neig
         bn.nz = &cn->ch->block[z - 1][y][x];
 
     return bn;
+}
+
+hhc_block_neighbors_full block_neighbors_full_get_internal(hhc_chunk_neighbors_full *cnf,
+        i32 x, i32 y, i32 z)
+{
+    hhc_block_neighbors_full bnf = {0};
+    v3u32 cd = {0};
+    v3i32 bd = {0};
+    v3u32 pd = {0};
+    v3u32 cpd = {0};
+    u32 *p[3] = {0};
+
+#ifdef FSL_PLATFORM_WIN
+    FSL_ASSERT_MSG(FALSE, "Remember to check this routine for Windows!");
+#endif /* FSL_PLATFORM_WIN */
+
+#if MODE_INTERNAL_BLOCK_NEIGHBORS_CHEAP_GET
+    if (x < 1 || x >= CHUNK_DIAMETER - 1 ||
+            y < 1 || y >= CHUNK_DIAMETER - 1 ||
+            z < 1 || z >= CHUNK_DIAMETER - 1)
+        goto its_getting_serious;
+
+    for (bd.z = -1; bd.z < 2; ++bd.z)
+        for (bd.y = -1; bd.y < 2; ++bd.y)
+            for (bd.x = -1; bd.x < 2; ++bd.x)
+                bnf.b[bd.z + 1][bd.y + 1][bd.x + 1] =
+                    &cnf->ch[1][1][1]->block[z + bd.z][y + bd.y][x + bd.x];
+    goto skip_its_getting_serious;
+#endif /* MODE_INTERNAL_BLOCK_NEIGHBORS_CHEAP_GET */
+
+its_getting_serious:
+
+    for (bd.z = -1, pd.z = CHUNK_DIAMETER - 1 - z, cpd.z = z + bd.z;
+            bd.z < 2;
+            ++bd.z, ++pd.z, ++cpd.z)
+    {
+        if (bd.z < 0 && z == 0)
+        {
+            cd.z = 0;
+            p[2] = &pd.z;
+        }
+        else if (bd.z > 0 && z == CHUNK_DIAMETER - 1)
+        {
+            cd.z = 2;
+            p[2] = &pd.z;
+        }
+        else
+        {
+            cd.z = 1;
+            p[2] = &cpd.z;
+        }
+
+        for (bd.y = -1, pd.y = CHUNK_DIAMETER - 1 - y, cpd.y = y + bd.y;
+                bd.y < 2;
+                ++bd.y, ++pd.y, ++cpd.y)
+        {
+            if (bd.y < 0 && y == 0)
+            {
+                cd.y = 0;
+                p[1] = &pd.y;
+            }
+            else if (bd.y > 0 && y == CHUNK_DIAMETER - 1)
+            {
+                cd.y = 2;
+                p[1] = &pd.y;
+            }
+            else
+            {
+                cd.y = 1;
+                p[1] = &cpd.y;
+            }
+
+            for (bd.x = -1, pd.x = CHUNK_DIAMETER - 1 - x, cpd.x = x + bd.x;
+                    bd.x < 2;
+                    ++bd.x, ++pd.x, ++cpd.x)
+            {
+                if (bd.x < 0 && x == 0)
+                {
+                    cd.x = 0;
+                    p[0] = &pd.x;
+                }
+                else if (bd.x > 0 && x == CHUNK_DIAMETER - 1)
+                {
+                    cd.x = 2;
+                    p[0] = &pd.x;
+                }
+                else
+                {
+                    cd.x = 1;
+                    p[0] = &cpd.x;
+                }
+
+                if (!cnf->ch[cd.z][cd.y][cd.x])
+                    continue;
+
+                bnf.b[bd.z + 1][bd.y + 1][bd.x + 1] =
+                    &cnf->ch[cd.z][cd.y][cd.x]->block[*p[2]][*p[1]][*p[0]];
+            }
+        }
+    }
+
+skip_its_getting_serious:
+
+    return bnf;
 }
 
 block_hit block_hit_get(v3f64 origin, f64 start_x, f64 start_y, f64 start_z,
@@ -1914,7 +2274,7 @@ block_hit block_hit_get(v3f64 origin, f64 start_x, f64 start_y, f64 start_z,
 void block_place(block_hit hit, enum block_id block_id)
 {
     u32 index = chunk_tab.index;
-    hhc_chunk_neighbors cn = {0};
+    hhc_chunk_neighbors_full cnf = {0};
 
     if (!hit.hit || (hit.normal.x == 0.0f && hit.normal.y == 0.0f && hit.normal.z == 0.0f))
         return;
@@ -1940,17 +2300,18 @@ void block_place(block_hit hit, enum block_id block_id)
     hit.pos.y = fsl_mod_i32(hit.pos.y, CHUNK_DIAMETER);
     hit.pos.z = fsl_mod_i32(hit.pos.z, CHUNK_DIAMETER);
 
-    cn = chunk_neighbors_get_internal(chunk_tab.p[index]);
-    if (cn.ch->block[hit.pos.z][hit.pos.y][hit.pos.x] || !block_id)
+    cnf = chunk_neighbors_full_get_internal(chunk_tab.p[index]);
+    if (cnf.ch[1][1][1]->block[hit.pos.z][hit.pos.y][hit.pos.x] || !block_id)
         return;
 
-    block_add_internal(&cn, hit.pos.x, hit.pos.y, hit.pos.z, block_id);
+    block_add_internal(&cnf, hit.pos.x, hit.pos.y, hit.pos.z, block_id);
+    block_chunk_neighbors_invalidate_internal(&cnf, hit.pos.x, hit.pos.y, hit.pos.z);
 }
 
 void block_break(block_hit hit)
 {
     u32 index = chunk_tab.index;
-    hhc_chunk_neighbors cn = {0};
+    hhc_chunk_neighbors_full cnf = {0};
 
     if (!hit.hit)
         return;
@@ -1971,93 +2332,71 @@ void block_break(block_hit hit)
     hit.pos.y = fsl_mod_i32(hit.pos.y, CHUNK_DIAMETER);
     hit.pos.z = fsl_mod_i32(hit.pos.z, CHUNK_DIAMETER);
 
-    cn = chunk_neighbors_get_internal(chunk_tab.p[index]);
-    if (!cn.ch->block[hit.pos.z][hit.pos.y][hit.pos.x])
+    cnf = chunk_neighbors_full_get_internal(chunk_tab.p[index]);
+    if (!cnf.ch[1][1][1]->block[hit.pos.z][hit.pos.y][hit.pos.x])
         return;
 
-    block_remove_internal(&cn, hit.pos.x, hit.pos.y, hit.pos.z);
+    block_remove_internal(&cnf, hit.pos.x, hit.pos.y, hit.pos.z);
+    block_chunk_neighbors_invalidate_internal(&cnf, hit.pos.x, hit.pos.y, hit.pos.z);
 }
 
-static void block_add_internal(hhc_chunk_neighbors *chunk_neighbors,
+static void block_add_internal(hhc_chunk_neighbors_full *cnf,
         i32 x, i32 y, i32 z, enum block_id block_id)
 {
-    hhc_chunk_neighbors *cn = chunk_neighbors;
-
-    cn->ch->flag |= FLAG_CHUNK_DIRTY_MESH | FLAG_CHUNK_NON_AIR;
-    SET_BLOCK_ID(cn->ch->block[z][y][x], block_id);
-
-    if (x == CHUNK_DIAMETER - 1 && cn->px && cn->px->block[z][y][0])
-        cn->px->flag |= FLAG_CHUNK_DIRTY_MESH;
-    else if (x == 0 && cn->nx && cn->nx->block[z][y][CHUNK_DIAMETER - 1])
-        cn->nx->flag |= FLAG_CHUNK_DIRTY_MESH;
-
-    if (y == CHUNK_DIAMETER - 1 && cn->py && cn->py->block[z][0][x])
-        cn->py->flag |= FLAG_CHUNK_DIRTY_MESH;
-    else if (y == 0 && cn->ny && cn->ny->block[z][CHUNK_DIAMETER - 1][x])
-        cn->ny->flag |= FLAG_CHUNK_DIRTY_MESH;
-
-    if (z == CHUNK_DIAMETER - 1 && cn->pz && cn->pz->block[0][y][x])
-        cn->pz->flag |= FLAG_CHUNK_DIRTY_MESH;
-    else if (z == 0 && cn->nz && cn->nz->block[CHUNK_DIAMETER - 1][y][x])
-        cn->nz->flag |= FLAG_CHUNK_DIRTY_MESH;
-
-    block_evaluate_internal(cn, x, y, z, block_id);
+    cnf->ch[1][1][1]->flag |= FLAG_CHUNK_DIRTY_MESH | FLAG_CHUNK_NON_AIR;
+    SET_BLOCK_ID(cnf->ch[1][1][1]->block[z][y][x], block_id);
+    block_evaluate_internal(cnf, x, y, z, block_id);
 }
 
-static void block_remove_internal(hhc_chunk_neighbors *chunk_neighbors,
+static void block_remove_internal(hhc_chunk_neighbors_full *cnf,
         i32 x, i32 y, i32 z)
 {
-    hhc_chunk_neighbors *cn = chunk_neighbors;
-    cn->ch->flag |= FLAG_CHUNK_DIRTY_MESH;
-    cn->ch->block[z][y][x] = 0;
-
-    if (x == CHUNK_DIAMETER - 1 && cn->px && cn->px->block[z][y][0])
-        cn->px->flag |= FLAG_CHUNK_DIRTY_MESH;
-    else if (x == 0 && cn->nx && cn->nx->block[z][y][CHUNK_DIAMETER - 1])
-        cn->nx->flag |= FLAG_CHUNK_DIRTY_MESH;
-
-    if (y == CHUNK_DIAMETER - 1 && cn->py && cn->py->block[z][0][x])
-        cn->py->flag |= FLAG_CHUNK_DIRTY_MESH;
-    else if (y == 0 && cn->ny && cn->ny->block[z][CHUNK_DIAMETER - 1][x])
-        cn->ny->flag |= FLAG_CHUNK_DIRTY_MESH;
-
-    if (z == CHUNK_DIAMETER - 1 && cn->pz && cn->pz->block[0][y][x])
-        cn->pz->flag |= FLAG_CHUNK_DIRTY_MESH;
-    else if (z == 0 && cn->nz && cn->nz->block[CHUNK_DIAMETER - 1][y][x])
-        cn->nz->flag |= FLAG_CHUNK_DIRTY_MESH;
+    cnf->ch[1][1][1]->flag |= FLAG_CHUNK_DIRTY_MESH;
+    cnf->ch[1][1][1]->block[z][y][x] = 0;
 }
 
-static void block_evaluate_internal(hhc_chunk_neighbors *chunk_neighbors,
+static void block_chunk_neighbors_invalidate_internal(hhc_chunk_neighbors_full *cnf,
+        i32 x, i32 y, i32 z)
+{
+    if (x == CHUNK_DIAMETER - 1 && cnf->ch[1][1][2] && cnf->ch[1][1][2]->block[z][y][0])
+        cnf->ch[1][1][2]->flag |= FLAG_CHUNK_DIRTY_MESH;
+    else if (x == 0 && cnf->ch[1][1][0] && cnf->ch[1][1][0]->block[z][y][CHUNK_DIAMETER - 1])
+        cnf->ch[1][1][0]->flag |= FLAG_CHUNK_DIRTY_MESH;
+
+    if (y == CHUNK_DIAMETER - 1 && cnf->ch[1][2][1] && cnf->ch[1][2][1]->block[z][0][x])
+        cnf->ch[1][2][1]->flag |= FLAG_CHUNK_DIRTY_MESH;
+    else if (y == 0 && cnf->ch[1][0][1] && cnf->ch[1][0][1]->block[z][CHUNK_DIAMETER - 1][x])
+        cnf->ch[1][0][1]->flag |= FLAG_CHUNK_DIRTY_MESH;
+
+    if (z == CHUNK_DIAMETER - 1 && cnf->ch[2][1][1] && cnf->ch[2][1][1]->block[0][y][x])
+        cnf->ch[2][1][1]->flag |= FLAG_CHUNK_DIRTY_MESH;
+    else if (z == 0 && cnf->ch[0][1][1] && cnf->ch[0][1][1]->block[CHUNK_DIAMETER - 1][y][x])
+        cnf->ch[0][1][1]->flag |= FLAG_CHUNK_DIRTY_MESH;
+}
+
+static void block_evaluate_internal(hhc_chunk_neighbors_full *cnf,
         i32 x, i32 y, i32 z, enum block_id block_id)
 {
-    hhc_chunk_neighbors *cn = chunk_neighbors;
-
     if (z == CHUNK_DIAMETER - 1)
     {
-        if (cn->pz && cn->pz->block[0][y][x])
+        if (cnf->ch[2][1][1] && cnf->ch[2][1][1]->block[0][y][x])
         {
-            cn->pz->flag |= FLAG_CHUNK_DIRTY_MESH;
-
-            if (GET_BLOCK_ID(cn->ch->block[z][y][x]) == BLOCK_GRASS)
-                SET_BLOCK_ID(cn->ch->block[z][y][x], BLOCK_DIRT);
+            if (GET_BLOCK_ID(cnf->ch[1][1][1]->block[z][y][x]) == BLOCK_GRASS)
+                SET_BLOCK_ID(cnf->ch[1][1][1]->block[z][y][x], BLOCK_DIRT);
         }
     }
 
     if (z == 0)
     {
-        if (cn->nz && cn->nz->block[CHUNK_DIAMETER - 1][y][x])
+        if (cnf->ch[0][1][1] && cnf->ch[0][1][1]->block[CHUNK_DIAMETER - 1][y][x])
         {
-            cn->nz->flag |= FLAG_CHUNK_DIRTY_MESH;
-
-            if (GET_BLOCK_ID(cn->nz->block[CHUNK_DIAMETER - 1][y][x]) == BLOCK_GRASS)
-                SET_BLOCK_ID(cn->nz->block[CHUNK_DIAMETER - 1][y][x], BLOCK_DIRT);
+            if (GET_BLOCK_ID(cnf->ch[0][1][1]->block[CHUNK_DIAMETER - 1][y][x]) == BLOCK_GRASS)
+                SET_BLOCK_ID(cnf->ch[0][1][1]->block[CHUNK_DIAMETER - 1][y][x], BLOCK_DIRT);
         }
     }
-    else if (GET_BLOCK_ID(cn->ch->block[z - 1][y][x]) == BLOCK_GRASS)
+    else if (GET_BLOCK_ID(cnf->ch[1][1][1]->block[z - 1][y][x]) == BLOCK_GRASS)
     {
-        cn->ch->flag |= FLAG_CHUNK_DIRTY_MESH;
-
-        SET_BLOCK_ID(cn->ch->block[z - 1][y][x], BLOCK_DIRT);
+        SET_BLOCK_ID(cnf->ch[1][1][1]->block[z - 1][y][x], BLOCK_DIRT);
     }
 }
 
@@ -2071,4 +2410,72 @@ static u32 quad_compile_internal(u16 block, u8 x, u8 y, u8 z, u8 face_id)
         ((z & MASK_QUAD_POS) << SHIFT_QUAD_Z) |
         ((block & MASK_BLOCK_ID) << SHIFT_QUAD_TEXTURE_ID) |
         ((face_id & MASK_QUAD_ID) << SHIFT_QUAD_ID);
+}
+
+static u32 quad_ao_compile_internal(hhc_block_neighbors_full *bn,
+        u32 face_index)
+{
+    u32 ao = 0;
+    u32 i_tab[4][8] =
+    {
+        {0, 1, 2, 0, 2, 0, 1, 2},
+        {0, 0, 0, 1, 1, 2, 2, 2},
+        {2, 2, 2, 2, 2, 2, 2, 2},
+        {0, 0, 0, 0, 0, 0, 0, 0}
+    };
+    u32 ao_tab[4][8] =
+    {
+        {4, 12, 8, 5, 10, 1, 3, 2},
+        {8, 12, 4, 10, 5, 2, 3, 1},
+        {1, 5, 4, 3, 12, 2, 10, 8},
+        {4, 5, 1, 12, 3, 8, 10, 2}
+    };
+    u32 face_index_tab[6] = {0, 1, 1, 0, 2, 3};
+    u32 *p[3] = {0};
+    u32 i = 0;
+
+    switch (face_index)
+    {
+        case SHIFT_BLOCK_FACE_PX:
+            p[0] = i_tab[2];
+            p[1] = i_tab[0];
+            p[2] = i_tab[1];
+            break;
+
+        case SHIFT_BLOCK_FACE_NX:
+            p[0] = i_tab[3];
+            p[1] = i_tab[0];
+            p[2] = i_tab[1];
+            break;
+
+        case SHIFT_BLOCK_FACE_PY:
+            p[0] = i_tab[0];
+            p[1] = i_tab[2];
+            p[2] = i_tab[1];
+            break;
+
+        case SHIFT_BLOCK_FACE_NY:
+            p[0] = i_tab[0];
+            p[1] = i_tab[3];
+            p[2] = i_tab[1];
+            break;
+
+        case SHIFT_BLOCK_FACE_PZ:
+            p[0] = i_tab[0];
+            p[1] = i_tab[1];
+            p[2] = i_tab[2];
+            break;
+
+        case SHIFT_BLOCK_FACE_NZ:
+            p[0] = i_tab[0];
+            p[1] = i_tab[1];
+            p[2] = i_tab[3];
+            break;
+    }
+
+    for (i = 0; i < 8; ++i, ++p[0], ++p[1], ++p[2])
+        if (bn->b[*p[2]][*p[1]][*p[0]] && *bn->b[*p[2]][*p[1]][*p[0]])
+            ao |= ao_tab[face_index_tab[face_index]][i];
+
+    return ao << SHIFT_QUAD_AO;
 }
