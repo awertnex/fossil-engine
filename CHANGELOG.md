@@ -37,6 +37,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   default instead of in the center.
 - change function `fsl_texture_draw()` to bind a unit quad shader before
   drawing.
+- make label drawing treat newline (`\n`) the same on windows and linux.
 
 #### removed
 - remove flags `FSL_FLAG_UI_CENTER_X` and `FSL_FLAG_UI_CENTER_Y`.

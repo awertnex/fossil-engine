@@ -961,10 +961,8 @@ void ui_element_label_bake_func(fsl_ui_element *element)
             align_func(text, label->buf, (i64)i, cursor,
                     advance * element->transform.align.x, 0.0f);
             line_height_total += line_height;
-#ifndef FSL_PLATFORM_WIN
             advance = 0.0f;
             cursor_visual = 0;
-#endif /* FSL_PLATFORM_WIN */
             continue;
         }
         else if (text[i] == '\r')
