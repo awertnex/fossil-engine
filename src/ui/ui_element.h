@@ -65,6 +65,9 @@
 #define fsl_ui_element_alignment_set(element, align_x, align_y) \
     fsl_ui_element_alignment_set_func((element), (align_x), (align_y))
 
+#define fsl_ui_element_justification_set(element, justify_x, justify_y) \
+    fsl_ui_element_justification_set_func((element), (justify_x), (justify_y))
+
 #define fsl_ui_element_corner_size_set(element, slice_size) \
     fsl_ui_element_corner_size_set_func((element), (slice_size))
 
@@ -154,13 +157,26 @@ typedef struct fsl_ui_element_custom            fsl_ui_element_custom;
 typedef u32 fsl_ui_element_flags;
 enum fsl_ui_element_flag
 {
+    /**
+     *  @brief disable UI element drawing, its event listening and its
+     *  conditional baking, you can still change parameters and bake explicitly.
+     */
     FSL_FLAG_UI_INACTIVE =          1 << 0,
-    FSL_FLAG_UI_CENTER_X =          1 << 1,
-    FSL_FLAG_UI_CENTER_Y =          1 << 2,
-    FSL_FLAG_UI_EXPAND_X =          1 << 3,
-    FSL_FLAG_UI_EXPAND_Y =          1 << 4,
-    FSL_FLAG_UI_GRAPH_NORMALIZE =   1 << 5,
-    FSL_FLAG_UI_GRAPH_CLIP =        1 << 6
+
+    /**
+     *  @brief expands UI element to fill its parent's area and ignores X
+     *  alignment and justification.
+     */
+    FSL_FLAG_UI_EXPAND_X =          1 << 1,
+
+    /**
+     *  @brief expands UI element to fill its parent's area and ignores Y
+     *  alignment and justification.
+     */
+    FSL_FLAG_UI_EXPAND_Y =          1 << 2,
+
+    FSL_FLAG_UI_GRAPH_NORMALIZE =   1 << 3,
+    FSL_FLAG_UI_GRAPH_CLIP =        1 << 4
 }; /* fsl_ui_element_flag */
 
 /**
@@ -483,10 +499,34 @@ FSLAPI u32 fsl_ui_element_scale_set_func(fsl_ui_element *element,
  *      == 0: center is at position.
  *      >= 1: right-side/bottom is at position.
  *
- *      @return non-zero on failure and @ref fsl_err is set accordingly.
+ *  @remark going out of [-1, 1] range is also allowed and will be processed
+ *  accordingly.
+ *
+ *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
 FSLAPI u32 fsl_ui_element_alignment_set_func(fsl_ui_element *element,
-        i32 align_x, i32 align_y);
+        f32 align_x, f32 align_y);
+
+/**
+ *  @brief set justification of `element` within its parent.
+ *
+ *  @note called indirectly via a macro-wrapper.
+ *
+ *  @param justify_x horizontal alignment in respect to parent's position and size.
+ *  @param justify_y vertical alignment in respect to parent's position and size.
+ *
+ *  format:
+ *      <= -1: position is at parent's left-side/top.
+ *      == 0: position is at parent's center.
+ *      >= 1: position is at parent's right-side/bottom.
+ *
+ *  @remark going out of [-1, 1] range is also allowed and will be processed
+ *  accordingly.
+ *
+ *  @return non-zero on failure and @ref fsl_err is set accordingly.
+ */
+FSLAPI u32 fsl_ui_element_justification_set_func(fsl_ui_element *element,
+        f32 justify_x, f32 justify_y);
 
 /**
  *  @brief set 9-slice corner slice diameter for `element`.

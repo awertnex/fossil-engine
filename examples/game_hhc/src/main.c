@@ -792,7 +792,7 @@ static void draw_debug_info(void)
                         chunk_sched.priority,
                         settings.render_distance),
                     render->size.x - SET_MARGIN, SET_MARGIN,
-                    FSL_TEXT_ALIGN_RIGHT, 0, 0,
+                    1.0f, 0.0f, 0,
                     COLOR_TEXT_DEFAULT);
 
             fsl_text_render(TRUE, FSL_TEXT_COLOR_SHADOW);

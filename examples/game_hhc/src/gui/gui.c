@@ -88,7 +88,6 @@ u32 gui_init(v2i32 render_size)
     /* element: crosshair */
     p = &hhc_ui_element[UI_ELEMENT_CROSSHAIR];
     fsl_ui_element_init(p, FSL_UI_ELEMENT_TYPE_SPRITE);
-    fsl_ui_element_flags_add(p, FSL_FLAG_UI_CENTER_X | FSL_FLAG_UI_CENTER_Y);
     fsl_ui_element_texture_set(p, &hhc_texture_buf[TEXTURE_CROSSHAIR]);
     fsl_ui_element_uv_set(p, 0, 0, 16, 16);
     fsl_ui_element_size_set(p, 0, 0, 8, 8);
@@ -114,7 +113,6 @@ u32 gui_init(v2i32 render_size)
     /* element: container inventory survival */
     p = &hhc_ui_element[UI_ELEMENT_CONTAINER_INVENTORY_SURVIVAL];
     fsl_ui_element_init(p, FSL_UI_ELEMENT_TYPE_SPRITE);
-    fsl_ui_element_flags_add(p, FSL_FLAG_UI_CENTER_X | FSL_FLAG_UI_CENTER_Y);
     fsl_ui_element_texture_set(p, &hhc_texture_buf[TEXTURE_CONTAINER_INVENTORY_SURVIVAL]);
     fsl_ui_element_uv_set(p, 0, 0, 177, 177);
     fsl_ui_element_size_set(p, 0, 0, 177, 177);

@@ -268,8 +268,10 @@ static void ui_element_transform_defaults_set_internal(fsl_ui_transform *transfo
 
     transform->scale.x = 1.0f;
     transform->scale.y = 1.0f;
-    transform->align.x = -1;
-    transform->align.y = -1;
+    transform->align.x = 0.0f;
+    transform->align.y = 0.0f;
+    transform->justify.x = 0.0f;
+    transform->justify.y = 0.0f;
 }
 
 static void ui_element_label_init_internal(fsl_ui_element *element)
@@ -627,7 +629,7 @@ u32 fsl_ui_element_scale_set_func(fsl_ui_element *element,
 }
 
 u32 fsl_ui_element_alignment_set_func(fsl_ui_element *element,
-        i32 align_x, i32 align_y)
+        f32 align_x, f32 align_y)
 {
     if (!ui_element_is_valid_internal(element))
     {
@@ -646,6 +648,31 @@ u32 fsl_ui_element_alignment_set_func(fsl_ui_element *element,
 
     element->transform.align.x = align_x;
     element->transform.align.y = align_y;
+
+    fsl_err = FSL_ERR_SUCCESS;
+    return fsl_err;
+}
+
+u32 fsl_ui_element_justification_set_func(fsl_ui_element *element,
+        f32 justify_x, f32 justify_y)
+{
+    if (!ui_element_is_valid_internal(element))
+    {
+        LOGERROR(fsl_err,
+                FSL_FLAG_LOG_NO_VERBOSE,
+                MSG_ACTION_ERROR("Set UI Element Justification"));
+        return fsl_err;
+    }
+
+    if (
+            element->transform.justify.x == justify_x &&
+            element->transform.justify.y == justify_y)
+        return FSL_ERR_SUCCESS;
+
+    ++element->head.gen.transform;
+
+    element->transform.justify.x = justify_x;
+    element->transform.justify.y = justify_y;
 
     fsl_err = FSL_ERR_SUCCESS;
     return fsl_err;

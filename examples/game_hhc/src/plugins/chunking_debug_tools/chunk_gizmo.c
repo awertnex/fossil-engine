@@ -236,7 +236,6 @@ u32 chunk_gizmo_init_internal(fsl_len chunk_count)
                 &ui_element_color[i]);
 
         fsl_ui_element_init(&ui_element_color_label[i], FSL_UI_ELEMENT_TYPE_LABEL);
-        fsl_ui_element_flags_add(&ui_element_color_label[i], FSL_FLAG_UI_CENTER_Y);
         fsl_ui_element_position_set(&ui_element_color_label[i], 0, 0, 0, 0, 9, 0);
         fsl_ui_element_scale_set(&ui_element_color_label[i],
                 settings.gui_scale, settings.gui_scale);

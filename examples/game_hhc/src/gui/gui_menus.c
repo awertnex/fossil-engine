@@ -152,9 +152,10 @@ void gui_menus_init(void)
     /* menu text game name */
     p = &hhc_ui_element[UI_ELEMENT_MENU_GAME_NAME];
     fsl_ui_element_init(p, FSL_UI_ELEMENT_TYPE_LABEL);
-    fsl_ui_element_position_set(p, 0, render->size.y, 0, 0, SET_MARGIN, -SET_MARGIN);
+    fsl_ui_element_position_set(p, 0, 0, 0, 0, SET_MARGIN, -SET_MARGIN);
     fsl_ui_element_scale_set(p, settings.gui_scale, settings.gui_scale);
-    fsl_ui_element_alignment_set(p, -1, 1);
+    fsl_ui_element_alignment_set(p, 0.0f, 1.0f);
+    fsl_ui_element_justification_set(p, 0.0f, 1.0f);
     fsl_ui_element_tint_hex_set(p, UI_TINT_TEXT_BUTTON_DEFAULT);
     fsl_ui_element_text_font_set(p, hhc_font_buf[FONT_MONO]);
     fsl_ui_element_text_font_size_set(p, 0, FONT_SIZE_MENU_SUB_TEXT);
@@ -165,10 +166,10 @@ void gui_menus_init(void)
     /* menu text game version */
     p = &hhc_ui_element[UI_ELEMENT_MENU_GAME_VERSION];
     fsl_ui_element_init(p, FSL_UI_ELEMENT_TYPE_LABEL);
-    fsl_ui_element_position_set(p, render->size.x, render->size.y, 0, 0,
-            -SET_MARGIN, -SET_MARGIN);
+    fsl_ui_element_position_set(p, 0, 0, 0, 0, -SET_MARGIN, -SET_MARGIN);
     fsl_ui_element_scale_set(p, settings.gui_scale, settings.gui_scale);
-    fsl_ui_element_alignment_set(p, 1, 1);
+    fsl_ui_element_alignment_set(p, 1.0f, 1.0f);
+    fsl_ui_element_justification_set(p, 1.0f, 1.0f);
     fsl_ui_element_tint_hex_set(p, UI_TINT_TEXT_BUTTON_DEFAULT);
     fsl_ui_element_text_font_set(p, hhc_font_buf[FONT_MONO]);
     fsl_ui_element_text_font_size_set(p, 0, FONT_SIZE_MENU_SUB_TEXT);
@@ -197,15 +198,14 @@ void gui_menus_init(void)
     /* container menu title buttons */
     p = &hhc_ui_element[UI_ELEMENT_MENU_TITLE_CONTAINER];
     fsl_ui_element_init(p, FSL_UI_ELEMENT_TYPE_CONTAINER);
-    fsl_ui_element_flags_add(p, FSL_FLAG_UI_CENTER_X | FSL_FLAG_UI_CENTER_Y);
     fsl_ui_element_size_set(p, 0, 0, menu_button_size.x, menu_title_container_height);
     fsl_ui_element_scale_set(p, settings.gui_scale, settings.gui_scale);
-    fsl_ui_element_alignment_set(p, 0, 0);
+    fsl_ui_element_alignment_set(p, 0.5f, 0.5f);
+    fsl_ui_element_justification_set(p, 0.5f, 0.5f);
 
     /* container menu settings buttons */
     p = &hhc_ui_element[UI_ELEMENT_MENU_SETTINGS_CONTAINER];
     fsl_ui_element_init(p, FSL_UI_ELEMENT_TYPE_CONTAINER);
-    fsl_ui_element_flags_add(p, FSL_FLAG_UI_CENTER_X | FSL_FLAG_UI_CENTER_Y);
     fsl_ui_element_size_set(p, 0, 0, menu_button_size.x, menu_settings_container_height);
     fsl_ui_element_scale_set(p, settings.gui_scale, settings.gui_scale);
     fsl_ui_element_alignment_set(p, 0, 0);
@@ -213,7 +213,6 @@ void gui_menus_init(void)
     /* container menu pause buttons */
     p = &hhc_ui_element[UI_ELEMENT_MENU_PAUSE_CONTAINER];
     fsl_ui_element_init(p, FSL_UI_ELEMENT_TYPE_CONTAINER);
-    fsl_ui_element_flags_add(p, FSL_FLAG_UI_CENTER_X | FSL_FLAG_UI_CENTER_Y);
     fsl_ui_element_size_set(p, 0, 0, menu_button_size.x, menu_pause_container_height);
     fsl_ui_element_scale_set(p, settings.gui_scale, settings.gui_scale);
     fsl_ui_element_alignment_set(p, 0, 0);
@@ -221,7 +220,6 @@ void gui_menus_init(void)
     /* container menu world-load */
     p = &hhc_ui_element[UI_ELEMENT_MENU_WORLD_LOAD_CONTAINER];
     fsl_ui_element_init(p, FSL_UI_ELEMENT_TYPE_CONTAINER);
-    fsl_ui_element_flags_add(p, FSL_FLAG_UI_CENTER_X);
     fsl_ui_element_size_set(p, 0, 0,
             MENU_WORLD_LOAD_CHUNK_GIZMO_PIXEL_HEIGHT / 2,
             MENU_WORLD_LOAD_CHUNK_GIZMO_PIXEL_HEIGHT / 2);
@@ -279,16 +277,16 @@ void gui_menus_init(void)
     /* menu title button labels */
     ui_button_label_init(&hhc_ui_element[UI_ELEMENT_MENU_TITLE_BUTTON_SINGLEPLAYER_LABEL],
             &hhc_ui_element[UI_ELEMENT_MENU_TITLE_BUTTON_SINGLEPLAYER],
-            "Singleplayer", 0, 0);
+            "Singleplayer", 0.5f, 0.5f);
     ui_button_label_init(&hhc_ui_element[UI_ELEMENT_MENU_TITLE_BUTTON_MULTIPLAYER_LABEL],
             &hhc_ui_element[UI_ELEMENT_MENU_TITLE_BUTTON_MULTIPLAYER],
-            "Multiplayer", 0, 0);
+            "Multiplayer", 0.5f, 0.5f);
     ui_button_label_init(&hhc_ui_element[UI_ELEMENT_MENU_TITLE_BUTTON_SETTINGS_LABEL],
             &hhc_ui_element[UI_ELEMENT_MENU_TITLE_BUTTON_SETTINGS],
-            "Settings", 0, 0);
+            "Settings", 0.5f, 0.5f);
     ui_button_label_init(&hhc_ui_element[UI_ELEMENT_MENU_TITLE_BUTTON_QUIT_LABEL],
             &hhc_ui_element[UI_ELEMENT_MENU_TITLE_BUTTON_QUIT],
-            "Quit", 0, 0);
+            "Quit", 0.5f, 0.5f);
 
     /* menu settings button labels */
     ui_button_label_init(&hhc_ui_element[UI_ELEMENT_MENU_SETTINGS_BUTTON_VSYNC_LABEL],
@@ -327,7 +325,6 @@ void gui_menus_init(void)
     /* menu world-load chunk gizmo */
     p = &hhc_ui_element[UI_ELEMENT_MENU_WORLD_LOAD_CHUNK_GIZMO];
     fsl_ui_element_init(p, FSL_UI_ELEMENT_TYPE_CUSTOM);
-    fsl_ui_element_flags_add(p, FSL_FLAG_UI_CENTER_X);
     fsl_ui_element_size_set(p, 0, 0,
             MENU_WORLD_LOAD_CHUNK_GIZMO_PIXEL_HEIGHT,
             MENU_WORLD_LOAD_CHUNK_GIZMO_PIXEL_HEIGHT);
@@ -338,7 +335,6 @@ void gui_menus_init(void)
     /* menu world-load label */
     p = &hhc_ui_element[UI_ELEMENT_MENU_WORLD_LOAD_STATUS_LABEL];
     fsl_ui_element_init(p, FSL_UI_ELEMENT_TYPE_LABEL);
-    fsl_ui_element_flags_add(p, FSL_FLAG_UI_CENTER_X);
     fsl_ui_element_position_set(p, 0, 0, 0, 0, 0, MENU_WORLD_LOAD_CHUNK_GIZMO_PIXEL_HEIGHT / 2);
     fsl_ui_element_scale_set(p, settings.gui_scale, settings.gui_scale);
     fsl_ui_element_alignment_set(p, 0, 0);
@@ -394,7 +390,7 @@ void ui_button_init(fsl_ui_element *element, fsl_ui_element *parent,
 }
 
 void ui_button_update(fsl_ui_element *element, i32 pos_x, i32 pos_y,
-        i32 size_x, i32 size_y, i32 align_x, i32 align_y)
+        i32 size_x, i32 size_y, f32 align_x, f32 align_y)
 {
     fsl_ui_element_position_set(element, 0, 0, 0, 0, pos_x, pos_y);
     fsl_ui_element_size_set(element, 0, 0, size_x, size_y);
@@ -402,11 +398,11 @@ void ui_button_update(fsl_ui_element *element, i32 pos_x, i32 pos_y,
 }
 
 void ui_button_label_init(fsl_ui_element *element, fsl_ui_element *button,
-        const str *string, i32 align_x, i32 align_y)
+        const str *string, f32 align_x, f32 align_y)
 {
     fsl_ui_element_init(element, FSL_UI_ELEMENT_TYPE_LABEL);
-    fsl_ui_element_flags_add(element, FSL_FLAG_UI_CENTER_X | FSL_FLAG_UI_CENTER_Y);
     fsl_ui_element_alignment_set(element, align_x, align_y);
+    fsl_ui_element_justification_set(element, 0.5f, 0.5f);
     fsl_ui_element_tint_hex_set(element, UI_TINT_TEXT_BUTTON_DEFAULT);
     fsl_ui_element_text_font_set(element, hhc_font_buf[FONT_MONO]);
     fsl_ui_element_text_font_size_set(element, 0, menu_button_font_size);
@@ -450,7 +446,7 @@ void gui_menu_title_update(void)
     u32 j = 0;
     v2i32 pos[UI_ELEMENT_MENU_TITLE_COUNT] = {0};
     v2i32 size[UI_ELEMENT_MENU_TITLE_COUNT] = {0};
-    v2i32 align[UI_ELEMENT_MENU_TITLE_COUNT] = {0};
+    v2f32 align[UI_ELEMENT_MENU_TITLE_COUNT] = {0};
 
     pos[0].x = 0;
     pos[0].y = 0;
@@ -470,14 +466,14 @@ void gui_menu_title_update(void)
     size[3].x = menu_button_size.x / 2 - menu_button_spacing / 2;
     size[3].y = menu_button_size.y;
 
-    align[0].x = -1;
-    align[0].y = -1;
-    align[1].x = -1;
-    align[1].y = -3;
-    align[2].x = -1;
-    align[2].y = -5;
-    align[3].x = -3;
-    align[3].y = -5;
+    align[0].x = 0.0f;
+    align[0].y = 0.0f;
+    align[1].x = 0.0f;
+    align[1].y = -1.0f;
+    align[2].x = 0.0f;
+    align[2].y = -2.0f;
+    align[3].x = -1.0f;
+    align[3].y = -2.0f;
 
     for (i = UI_ELEMENT_MENU_TITLE_FIRST; i < UI_ELEMENT_MENU_TITLE_BUTTON_MAX; ++i, ++j)
         ui_button_update(&hhc_ui_element[i],
@@ -524,20 +520,20 @@ void gui_menu_settings_update(void)
     size[6].x = menu_button_size.x / 2 - menu_button_spacing / 2;
     size[6].y = menu_button_size.y;
 
-    align[0].x = -1;
-    align[0].y = -1;
-    align[1].x = -1;
-    align[1].y = -3;
-    align[2].x = -1;
-    align[2].y = -5;
-    align[3].x = -3;
-    align[3].y = -5;
-    align[4].x = -1;
-    align[4].y = -7;
-    align[5].x = -1;
-    align[5].y = -9;
-    align[6].x = -3;
-    align[6].y = -9;
+    align[0].x = 0.0f;
+    align[0].y = 0.0f;
+    align[1].x = 0.0f;
+    align[1].y = -1.0f;
+    align[2].x = 0.0f;
+    align[2].y = -3.0f;
+    align[3].x = -1.0f;
+    align[3].y = -3.0f;
+    align[4].x = 0.0f;
+    align[4].y = -7.0f;
+    align[5].x = 0.0f;
+    align[5].y = -7.0f;
+    align[6].x = -1.0f;
+    align[6].y = -7.0f;
 
     for (i = UI_ELEMENT_MENU_SETTINGS_FIRST; i < UI_ELEMENT_MENU_SETTINGS_BUTTON_MAX; ++i, ++j)
         ui_button_update(&hhc_ui_element[i],
@@ -649,11 +645,6 @@ void gui_menus_draw(void)
 
     if (menu_main)
     {
-        fsl_ui_element_position_set(&hhc_ui_element[UI_ELEMENT_MENU_GAME_NAME],
-                0, render->size.y, 0, 0, SET_MARGIN, -SET_MARGIN);
-        fsl_ui_element_position_set(&hhc_ui_element[UI_ELEMENT_MENU_GAME_VERSION],
-                render->size.x, render->size.y, 0, 0, -SET_MARGIN, -SET_MARGIN);
-
         fsl_ui_element_draw(&hhc_ui_element[UI_ELEMENT_MENU_GAME_NAME]);
         fsl_ui_element_draw(&hhc_ui_element[UI_ELEMENT_MENU_GAME_VERSION]);
     }

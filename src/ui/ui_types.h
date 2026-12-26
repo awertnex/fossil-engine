@@ -142,7 +142,17 @@ struct fsl_ui_transform
      *  == 0: center/center is at `pos`.
      *  >= 1: right-side/bottom is at `pos`.
      */
-    v2i32 align;
+    v2f32 align;
+
+    /**
+     *  @brief like `align`, but in respect to parent's dimensions, if no
+     *  parent, render size is used.
+     *
+     *  <= -1: `pos` is at parent's left-side/top.
+     *  == 0: `pos` is at parent's center.
+     *  >= 1: `pos` is at parent's right-side/bottom.
+     */
+    v2f32 justify;
 
     v2f32 pos_local;        /* baked local position, in pixels */
 
