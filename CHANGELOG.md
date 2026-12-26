@@ -14,7 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
    here at engine version `v0.3.3-beta` (2026-01-24), which makes `v0.3.4-beta`
    the first version of the engine as standalone in this repo.
 
-## unreleased
+## [0.31.0-beta] - 2026-12-26
 
 #### added
 - add function `fsl_ui_element_justification_set()`: justify/align an element in
