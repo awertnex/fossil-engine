@@ -1256,6 +1256,51 @@ u32 fsl_ui_element_event_callback_set_func(fsl_ui_element *element,
     return fsl_err;
 }
 
+u32 fsl_ui_element_bake_notify_callback_set_func(fsl_ui_element *element,
+        fsl_ui_bake_notify_func func, void *data, b8 override)
+{
+    if (!ui_element_is_valid_internal(element))
+    {
+        LOGERROR(fsl_err,
+                FSL_FLAG_LOG_NO_VERBOSE,
+                MSG_ACTION_ERROR("Set UI Element Bake-Notify Callback"));
+        return fsl_err;
+    }
+
+    element->bake_notify_func.func = func;
+    element->bake_notify_func.data = data;
+    element->bake_notify_func.override = override;
+
+    fsl_err = FSL_ERR_SUCCESS;
+    return fsl_err;
+}
+
+u32 fsl_ui_element_bake_callback_set_func(fsl_ui_element *element,
+        fsl_ui_bake_func func, void *data, b8 is_post)
+{
+    if (!ui_element_is_valid_internal(element))
+    {
+        LOGERROR(fsl_err,
+                FSL_FLAG_LOG_NO_VERBOSE,
+                MSG_ACTION_ERROR("Set UI Element Bake Callback"));
+        return fsl_err;
+    }
+
+    if (is_post)
+    {
+        element->post_bake_func.func = func;
+        element->post_bake_func.data = data;
+    }
+    else
+    {
+        element->pre_bake_func.func = func;
+        element->pre_bake_func.data = data;
+    }
+
+    fsl_err = FSL_ERR_SUCCESS;
+    return fsl_err;
+}
+
 u32 fsl_ui_element_draw_callback_set_func(fsl_ui_element *element,
         fsl_ui_draw_func func, void *data)
 {
@@ -1287,25 +1332,6 @@ u32 fsl_ui_element_draw_callback_set_func(fsl_ui_element *element,
         default:
             break;
     }
-
-    fsl_err = FSL_ERR_SUCCESS;
-    return fsl_err;
-}
-
-u32 fsl_ui_element_bake_notify_callback_set_func(fsl_ui_element *element,
-        fsl_ui_bake_notify_func func, void *data, b8 override)
-{
-    if (!ui_element_is_valid_internal(element))
-    {
-        LOGERROR(fsl_err,
-                FSL_FLAG_LOG_NO_VERBOSE,
-                MSG_ACTION_ERROR("Set UI Element Bake-Notify Callback"));
-        return fsl_err;
-    }
-
-    element->bake_notify_func.func = func;
-    element->bake_notify_func.data = data;
-    element->bake_notify_func.override = override;
 
     fsl_err = FSL_ERR_SUCCESS;
     return fsl_err;
@@ -1392,7 +1418,11 @@ u32 fsl_ui_element_bake_func(fsl_ui_element *element)
         element->head.gen.self = render_internal.size_gen;
     ++element->head.gen.attach;
 
+    if (element->pre_bake_func.func)
+        element->pre_bake_func.func(element, element->pre_bake_func.data);
     ui_element_bake_func_internal[element->head.type](element);
+    if (element->post_bake_func.func)
+        element->post_bake_func.func(element, element->post_bake_func.data);
 
     fsl_err = FSL_ERR_SUCCESS;
     return fsl_err;

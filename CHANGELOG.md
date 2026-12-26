@@ -19,6 +19,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 #### added
 - add function `fsl_ui_element_justification_set()`: justify/align an element in
   respect to its parent's position and size, if no parent, render size is used.
+- add function `fsl_ui_element_pre_bake_callback_set()`: set bake callback to
+  invoke before default bake routine.
+- add function `fsl_ui_element_post_bake_callback_set()`: set bake callback to
+  invoke after default bake routine.
 
 #### changed
 - change parameters from i32 to f32 for functions

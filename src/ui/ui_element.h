@@ -126,11 +126,17 @@
 #define fsl_ui_element_event_callback_set(element, event_type, func, data) \
     fsl_ui_element_event_callback_set_func((element), (event_type), func, (void*)(data))
 
-#define fsl_ui_element_draw_callback_set(element, func, data) \
-    fsl_ui_element_draw_callback_set_func((element), func, (void*)(data))
-
 #define fsl_ui_element_bake_notify_callback_set(element, func, data, override) \
     fsl_ui_element_bake_notify_callback_set_func((element), func, (void*)(data), (override))
+
+#define fsl_ui_element_pre_bake_callback_set(element, func, data) \
+    fsl_ui_element_bake_callback_set_func((element), func, (void*)(data), FALSE)
+
+#define fsl_ui_element_post_bake_callback_set(element, func, data) \
+    fsl_ui_element_bake_callback_set_func((element), func, (void*)(data), TRUE)
+
+#define fsl_ui_element_draw_callback_set(element, func, data) \
+    fsl_ui_element_draw_callback_set_func((element), func, (void*)(data))
 
 #define fsl_ui_element_attach(parent, child) \
     fsl_ui_element_attach_func((parent), (child))
@@ -254,7 +260,7 @@ struct fsl_ui_element_head
  */
 struct fsl_ui_element
 {
-    fsl_ui_element_head head;   /* element identifier */
+    fsl_ui_element_head head; /* element identifier */
 
     /**
      *  @brief element capabilities. (e.g., expand-X, expand-Y)
@@ -271,8 +277,10 @@ struct fsl_ui_element
     fsl_ui_event event;
     fsl_ui_event_callback event_func[FSL_UI_EVENT_TYPE_COUNT];
     fsl_ui_bake_notify_callback bake_notify_func;
+    fsl_ui_bake_callback pre_bake_func; /* function invoked before default baking */
+    fsl_ui_bake_callback post_bake_func; /* function invoked after default baking */
 
-    fsl_mem_handle body;        /* element body, if allocated */
+    fsl_mem_handle body; /* element body, if allocated */
 }; /* fsl_ui_element */
 
 struct fsl_ui_element_container
@@ -692,20 +700,6 @@ FSLAPI u32 fsl_ui_element_event_callback_set_func(fsl_ui_element *element,
         fsl_ui_event_type event_type, fsl_ui_event_func func, void *data);
 
 /**
- *  @brief set a draw callback for `element`.
- *
- *  @note called indirectly via a macro-wrapper.
- *
- *  @param element element to enable draw callback for.
- *  @param func function to call inside @ref fsl_ui_element_draw().
- *  @param data data to pass in to `func` on invocation.
- *
- *  @return non-zero on failure and @ref fsl_err is set accordingly.
- */
-FSLAPI u32 fsl_ui_element_draw_callback_set_func(fsl_ui_element *element,
-        fsl_ui_draw_func func, void *data);
-
-/**
  *  @brief set a bake-notify callback for `element`.
  *
  *  @note called indirectly via a macro-wrapper.
@@ -719,6 +713,37 @@ FSLAPI u32 fsl_ui_element_draw_callback_set_func(fsl_ui_element *element,
  */
 FSLAPI u32 fsl_ui_element_bake_notify_callback_set_func(fsl_ui_element *element,
         fsl_ui_bake_notify_func func, void *data, b8 override);
+
+/**
+ *  @brief set a bake callback for `element`.
+ *
+ *  @note called indirectly via a macro-wrapper.
+ *
+ *  @param element element to enable bake callback for.
+ *  @param func function to call inside @ref fsl_ui_element_bake().
+ *  @param data data to pass in to `func` on invocation.
+ *
+ *  @param is_post invoke `func` before or after default bake function for the
+ *  element.
+ *
+ *  @return non-zero on failure and @ref fsl_err is set accordingly.
+ */
+FSLAPI u32 fsl_ui_element_bake_callback_set_func(fsl_ui_element *element,
+        fsl_ui_bake_func func, void *data, b8 is_post);
+
+/**
+ *  @brief set a draw callback for `element`.
+ *
+ *  @note called indirectly via a macro-wrapper.
+ *
+ *  @param element element to enable draw callback for.
+ *  @param func function to call inside @ref fsl_ui_element_draw().
+ *  @param data data to pass in to `func` on invocation.
+ *
+ *  @return non-zero on failure and @ref fsl_err is set accordingly.
+ */
+FSLAPI u32 fsl_ui_element_draw_callback_set_func(fsl_ui_element *element,
+        fsl_ui_draw_func func, void *data);
 
 /**
  *  @brief attach a UI element to another (e.g., button in a menu).

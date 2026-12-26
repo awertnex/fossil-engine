@@ -208,7 +208,12 @@ void gui_menus_init(void)
     fsl_ui_element_init(p, FSL_UI_ELEMENT_TYPE_CONTAINER);
     fsl_ui_element_size_set(p, 0, 0, menu_button_size.x, menu_settings_container_height);
     fsl_ui_element_scale_set(p, settings.gui_scale, settings.gui_scale);
-    fsl_ui_element_alignment_set(p, 0, 0);
+    fsl_ui_element_alignment_set(p, 0.5f, 0.5f);
+    fsl_ui_element_justification_set(p, 0.5f, 0.5f);
+    fsl_ui_element_bake_notify_callback_set(p, gui_bake_notify_func,
+            &hhc_ui_element_gen[UI_ELEMENT_MENU_SETTINGS_CONTAINER], FALSE);
+    fsl_ui_element_pre_bake_callback_set(p, gui_pre_bake_func,
+            &hhc_ui_element_gen[UI_ELEMENT_MENU_SETTINGS_CONTAINER]);
 
     /* container menu pause buttons */
     p = &hhc_ui_element[UI_ELEMENT_MENU_PAUSE_CONTAINER];
@@ -432,12 +437,6 @@ void ui_button_label_init(fsl_ui_element *element, fsl_ui_element *button,
     }
     else
         fsl_ui_element_tint_hex_set(element, UI_TINT_TEXT_BUTTON_DISABLED);
-}
-
-void ui_button_label_update(fsl_ui_element *element)
-{
-    if (settings.flag.gui_scale_dirty)
-        fsl_ui_element_bake(element);
 }
 
 void gui_menu_title_update(void)

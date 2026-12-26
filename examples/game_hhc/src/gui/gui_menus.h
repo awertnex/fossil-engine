@@ -48,8 +48,6 @@ void ui_button_update(fsl_ui_element *element, i32 pos_x, i32 pos_y,
 void ui_button_label_init(fsl_ui_element *element, fsl_ui_element *button,
         const str *string, f32 align_x, f32 align_y);
 
-void ui_button_label_update(fsl_ui_element *element);
-
 void gui_cursor_enable(void);
 void gui_cursor_disable(void);
 void gui_cursor_center(void);
