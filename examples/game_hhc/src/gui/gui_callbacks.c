@@ -86,7 +86,6 @@ void ui_button_click_func_menu_settings_gui_scale(fsl_ui_event event, void *data
 {
     ui_button_click_func(event, data);
     settings_gui_scale_advance();
-    gui_bake();
     super_debugger_bake();
     chunk_debug_chunk_gizmo_ui_update();
 
@@ -138,10 +137,14 @@ void ui_button_click_func_menu_pause_quit_to_title(fsl_ui_event event, void *dat
 
 b8 gui_bake_notify_func(fsl_ui_element *element, void *data)
 {
-    if ((data && *(u64*)data != settings.gen.gui_scale) || settings.flag.gui_scale_dirty)
-    {
-        fsl_ui_element_scale_set(element, settings.gui_scale, settings.gui_scale);
+    if (data && *(u64*)data != settings.gen.gui_scale)
         return TRUE;
-    }
     return FALSE;
+}
+
+void gui_pre_bake_func(fsl_ui_element *element, void *data)
+{
+    fsl_ui_element_scale_set(element, settings.gui_scale, settings.gui_scale);
+    if (data)
+        *(u64*)data = settings.gen.gui_scale;
 }

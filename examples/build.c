@@ -150,6 +150,7 @@ u32 build_game(int argc, char **argv)
     cmd_push(&cmd, DIR_SRC_GAME"chunking/chunking.c");
     cmd_push(&cmd, DIR_SRC_GAME"gui/gui.c");
     cmd_push(&cmd, DIR_SRC_GAME"gui/gui_callbacks.c");
+    cmd_push(&cmd, DIR_SRC_GAME"gui/gui_graphs.c");
     cmd_push(&cmd, DIR_SRC_GAME"gui/gui_menus.c");
     cmd_push(&cmd, DIR_SRC_GAME"plugins/chunking_debug_tools/chunk_gizmo.c");
     cmd_push(&cmd, DIR_SRC_GAME"plugins/chunking_debug_tools/chunking_debug_tools.c");
@@ -158,6 +159,7 @@ u32 build_game(int argc, char **argv)
     cmd_push(&cmd, DIR_SRC_GAME"settings/settings.c");
     cmd_push(&cmd, DIR_SRC_GAME"terrain/biome.c");
     cmd_push(&cmd, DIR_SRC_GAME"terrain/terrain.c");
+    cmd_push(&cmd, DIR_SRC_GAME"terrain/terrain_shapers/default.c");
     cmd_push(&cmd, DIR_SRC_GAME"assets.c");
     cmd_push(&cmd, DIR_SRC_GAME"common.c");
     cmd_push(&cmd, DIR_SRC_GAME"dir.c");

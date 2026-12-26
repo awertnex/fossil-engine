@@ -106,6 +106,7 @@ void settings_gui_scale_set(u32 scale)
         scale = SET_GUI_SCALE_DEFAULT;
 
     settings.gui_scale = scale;
+    ++settings.gen.gui_scale;
 }
 
 void settings_gui_scale_advance(void)

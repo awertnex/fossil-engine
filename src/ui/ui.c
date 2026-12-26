@@ -85,7 +85,7 @@ static struct text_core
 static struct ui_core
 {
     GLuint vao;
-    GLuint vertex_data_curr_quad;
+    GLuint vertex_data_unit_quad;
     b8 vao_initialized;
 
     /**
@@ -140,19 +140,13 @@ static u32 ui_text_init_internal(void);
 /**
  *  @internal
  */
-static void ui_text_align_x_left_func(const str *text, fsl_glyph_render_data *buf,
+static void ui_text_align_none_func(const str *text, fsl_glyph_render_data *buf,
         i64 i, i64 cursor, f32 size_x, f32 size_y);
 
 /**
  *  @internal
  */
-static void ui_text_align_x_center_func(const str *text, fsl_glyph_render_data *buf,
-        i64 i, i64 cursor, f32 size_x, f32 size_y);
-
-/**
- *  @internal
- */
-static void ui_text_align_x_right_func(const str *text, fsl_glyph_render_data *buf,
+static void ui_text_align_horizontal_func(const str *text, fsl_glyph_render_data *buf,
         i64 i, i64 cursor, f32 size_x, f32 size_y);
 
 /* ---- section: implementation: text --------------------------------------- */
@@ -278,7 +272,7 @@ cleanup:
             MSG_ACTION_ERROR("Start Text"));
 }
 
-void fsl_text_push(const str *text, f32 pos_x, f32 pos_y, i8 align_x, i8 align_y,
+void fsl_text_push(const str *text, f32 pos_x, f32 pos_y, f32 align_x, f32 align_y,
         i32 window_x, u32 color)
 {
     i32 indent_alignment = 0;
@@ -287,7 +281,7 @@ void fsl_text_push(const str *text, f32 pos_x, f32 pos_y, i8 align_x, i8 align_y
     fsl_glyph_baked *g = NULL;
     f32 window_x_f = (f32)window_x * render_internal.ndc_scale.x;
     v2f32 pos = {0};
-    ui_text_align_func align_x_func = ui_text_align_x_left_func;
+    ui_text_align_func align_func = ui_text_align_none_func;
     u64 i = 0;
     u64 len = 0;
     u64 cursor = text_core.cursor;
@@ -334,10 +328,8 @@ void fsl_text_push(const str *text, f32 pos_x, f32 pos_y, i8 align_x, i8 align_y
         glBindBuffer(GL_ARRAY_BUFFER, 0);
     }
 
-    if (align_x == FSL_TEXT_ALIGN_CENTER)
-        align_x_func = ui_text_align_x_center_func;
-    else if (align_x == FSL_TEXT_ALIGN_RIGHT)
-        align_x_func = ui_text_align_x_right_func;
+    if (align_x > 0.0f)
+        align_func = ui_text_align_horizontal_func;
 
     descent = text_core.font->descent * text_core.text_scale.y;
     line_height = text_core.font->line_height * text_core.text_scale.y;
@@ -354,8 +346,8 @@ void fsl_text_push(const str *text, f32 pos_x, f32 pos_y, i8 align_x, i8 align_y
         }
         else if (text[i] == '\n')
         {
-            align_x_func(text, text_core.buf, (i64)i, text_core.cursor,
-                    text_core.advance, 0.0f);
+            align_func(text, text_core.buf, (i64)i, text_core.cursor,
+                    text_core.advance * align_x, 0.0f);
             text_core.line_height_total += line_height;
             text_core.advance = 0.0f;
             text_core.cursor_visual = 0;
@@ -363,8 +355,8 @@ void fsl_text_push(const str *text, f32 pos_x, f32 pos_y, i8 align_x, i8 align_y
         }
         else if (text[i] == '\r')
         {
-            align_x_func(text, text_core.buf, (i64)i, text_core.cursor,
-                    text_core.advance, 0.0f);
+            align_func(text, text_core.buf, (i64)i, text_core.cursor,
+                    text_core.advance * align_x, 0.0f);
             text_core.advance = 0.0f;
             text_core.cursor_visual = 0;
             continue;
@@ -372,8 +364,8 @@ void fsl_text_push(const str *text, f32 pos_x, f32 pos_y, i8 align_x, i8 align_y
 
         if (window_x && text_core.advance + g->advance >= window_x_f)
         {
-            align_x_func(text, text_core.buf, (i64)i, text_core.cursor,
-                    text_core.advance, 0.0f);
+            align_func(text, text_core.buf, (i64)i, text_core.cursor,
+                    text_core.advance * align_x, 0.0f);
 
             text_core.line_height_total += line_height;
             text_core.advance = 0.0f;
@@ -391,7 +383,8 @@ void fsl_text_push(const str *text, f32 pos_x, f32 pos_y, i8 align_x, i8 align_y
         text_core.advance += g->advance;
     }
 
-    align_x_func(text, text_core.buf, (i64)i, text_core.cursor, text_core.advance, 0.0f);
+    align_func(text, text_core.buf, (i64)i, text_core.cursor,
+            text_core.advance * align_x, 0.0f);
 
     if (text_core.line_height_total == 0.0f)
         text_core.line_height_total += (f32)text_core.font->ascent * text_core.text_scale.y;
@@ -408,10 +401,7 @@ skip_push:
     pos.y = -pos_y * render_internal.ndc_scale.y;
     pos.y -= (f32)text_core.font->scale.y * text_core.text_scale.y;
 
-    if (align_y == FSL_TEXT_ALIGN_CENTER)
-        pos.y += text_core.line_height_total * 0.5f;
-    else if (align_y == FSL_TEXT_ALIGN_BOTTOM)
-        pos.y += text_core.line_height_total;
+    pos.y += text_core.line_height_total * align_y;
 
     for (; cursor < text_core.cursor; ++cursor)
     {
@@ -465,7 +455,7 @@ f32 fsl_text_height_get(void)
     return text_core.line_height_total * text_core.text_scale.y;
 }
 
-static void ui_text_align_x_left_func(const str *text, fsl_glyph_render_data *buf,
+static void ui_text_align_none_func(const str *text, fsl_glyph_render_data *buf,
         i64 i, i64 cursor, f32 size_x, f32 size_y)
 {
     (void)text;
@@ -476,17 +466,7 @@ static void ui_text_align_x_left_func(const str *text, fsl_glyph_render_data *bu
     (void)size_y;
 }
 
-static void ui_text_align_x_center_func(const str *text, fsl_glyph_render_data *buf,
-        i64 i, i64 cursor, f32 size_x, f32 size_y)
-{
-    i64 j = 1;
-    (void)size_y;
-    size_x *= 0.5f;
-    for (; i - j >= 0 && text[i - j] != '\n' && text[i - j] != '\r'; ++j)
-        buf[cursor - j].pos.x -= size_x;
-}
-
-static void ui_text_align_x_right_func(const str *text, fsl_glyph_render_data *buf,
+static void ui_text_align_horizontal_func(const str *text, fsl_glyph_render_data *buf,
         i64 i, i64 cursor, f32 size_x, f32 size_y)
 {
     i64 j = 1;
@@ -517,8 +497,8 @@ u32 fsl_ui_init(void)
         glGenVertexArrays(1, &ui_core.vao);
         glBindVertexArray(ui_core.vao);
 
-        glGenBuffers(1, &ui_core.vertex_data_curr_quad);
-        glBindBuffer(GL_ARRAY_BUFFER, ui_core.vertex_data_curr_quad);
+        glGenBuffers(1, &ui_core.vertex_data_unit_quad);
+        glBindBuffer(GL_ARRAY_BUFFER, ui_core.vertex_data_unit_quad);
         glBufferData(GL_ARRAY_BUFFER, 8 * sizeof(GLfloat),
                 NULL, GL_DYNAMIC_DRAW);
 
@@ -656,7 +636,7 @@ void fsl_ui_free(void)
     if (ui_core.vao_initialized)
     {
         glDeleteVertexArrays(1, &ui_core.vao);
-        glDeleteBuffers(1, &ui_core.vertex_data_curr_quad);
+        glDeleteBuffers(1, &ui_core.vertex_data_unit_quad);
     }
 }
 
@@ -760,9 +740,9 @@ void ui_element_transform_apply_internal(fsl_ui_element *element)
     v2f32 pos = {0};
     v2f32 pos_delta = {0};
     v2f32 size = {0};
-    v2f32 size_half = {0};
     v2f32 size_delta = {0};
     v2f32 alignment = {0};
+    v2f32 justification = {0};
 
     if (element->parent)
     {
@@ -777,10 +757,10 @@ void ui_element_transform_apply_internal(fsl_ui_element *element)
 
     size.x = t->size.x + t->size_scaled.x * t->scale.x;
     size.y = t->size.y + t->size_scaled.y * t->scale.y;
-    size_half.x = size.x / 2.0f;
-    size_half.y = size.y / 2.0f;
-    alignment.x = size_half.x + t->align.x * size_half.x;
-    alignment.y = size_half.y + t->align.y * size_half.y;
+    alignment.x = t->align.x * size.x;
+    alignment.y = t->align.y * size.y;
+    justification.x = t->justify.x * size_delta.x;
+    justification.y = t->justify.y * size_delta.y;
     pos.x = t->pos.x + t->offset.x + t->offset_scaled.x * t->scale.x;
     pos.y = t->pos.y + t->offset.y + t->offset_scaled.y * t->scale.y;
 
@@ -789,27 +769,23 @@ void ui_element_transform_apply_internal(fsl_ui_element *element)
     t->baked.size.x = size.x;
     t->baked.size.y = size.y;
 
-    if (element->head.flag & FSL_FLAG_UI_CENTER_X)
-        t->baked.pos.x = pos_delta.x + size_delta.x / 2 - alignment.x;
-    else if ((element->head.flag & FSL_FLAG_UI_EXPAND_X) &&
+    if ((element->head.flag & FSL_FLAG_UI_EXPAND_X) &&
             (ui_element_capability_def_internal[element->head.type] & FSL_FLAG_UI_CAN_EXPAND_X))
     {
         t->baked.pos.x = pos_delta.x;
         t->baked.size.x = size_delta.x;
     }
     else
-        t->baked.pos.x = t->pos_local.x + pos_delta.x;
+        t->baked.pos.x = t->pos_local.x + pos_delta.x + justification.x;
 
-    if (element->head.flag & FSL_FLAG_UI_CENTER_Y)
-        t->baked.pos.y = pos_delta.y + size_delta.y / 2 - alignment.y;
-    else if ((element->head.flag & FSL_FLAG_UI_EXPAND_Y) &&
+    if ((element->head.flag & FSL_FLAG_UI_EXPAND_Y) &&
             (ui_element_capability_def_internal[element->head.type] & FSL_FLAG_UI_CAN_EXPAND_Y))
     {
         t->baked.pos.y = pos_delta.y;
         t->baked.size.y = size_delta.y;
     }
     else
-        t->baked.pos.y = t->pos_local.y + pos_delta.y;
+        t->baked.pos.y = t->pos_local.y + pos_delta.y + justification.y;
 
     LOGTRACE(FSL_FLAG_LOG_NO_VERBOSE,
             MSG_UI_ELEMENT_TRANSFORM_APPLY(ui_element_type_name_internal[element->head.type], element->head.id, element->head.gid, t->baked.pos.x, t->baked.pos.y, t->baked.size.x, t->baked.size.y));
@@ -823,6 +799,7 @@ void ui_element_transform_apply_text_internal(fsl_ui_element *element,
     v2f32 pos_delta = {0};
     v2f32 size = {0};
     v2f32 size_delta = {0};
+    v2f32 justification = {0};
 
     if (element->parent)
     {
@@ -837,6 +814,8 @@ void ui_element_transform_apply_text_internal(fsl_ui_element *element,
 
     size.x = text_dimensions.x;
     size.y = text_dimensions.y;
+    justification.x = t->justify.x * size_delta.x;
+    justification.y = t->justify.y * size_delta.y;
     pos.x = t->pos.x + t->offset.x + t->offset_scaled.x * t->scale.x;
     pos.y = t->pos.y + t->offset.y + t->offset_scaled.y * t->scale.y;
 
@@ -845,27 +824,23 @@ void ui_element_transform_apply_text_internal(fsl_ui_element *element,
     t->baked.size.x = size.x;
     t->baked.size.y = size.y;
 
-    if (element->head.flag & FSL_FLAG_UI_CENTER_X)
-        t->baked.pos.x = pos_delta.x + size_delta.x / 2;
-    else if ((element->head.flag & FSL_FLAG_UI_EXPAND_X) &&
+    if ((element->head.flag & FSL_FLAG_UI_EXPAND_X) &&
             (ui_element_capability_def_internal[element->head.type] & FSL_FLAG_UI_CAN_EXPAND_X))
     {
         t->baked.pos.x = pos_delta.x;
         t->baked.size.x = size_delta.x;
     }
     else
-        t->baked.pos.x = t->pos_local.x + pos_delta.x;
+        t->baked.pos.x = t->pos_local.x + pos_delta.x + justification.x;
 
-    if (element->head.flag & FSL_FLAG_UI_CENTER_Y)
-        t->baked.pos.y = pos_delta.y + size_delta.y / 2;
-    else if ((element->head.flag & FSL_FLAG_UI_EXPAND_Y) &&
+    if ((element->head.flag & FSL_FLAG_UI_EXPAND_Y) &&
             (ui_element_capability_def_internal[element->head.type] & FSL_FLAG_UI_CAN_EXPAND_Y))
     {
         t->baked.pos.y = pos_delta.y;
         t->baked.size.y = size_delta.y;
     }
     else
-        t->baked.pos.y = t->pos_local.y + pos_delta.y;
+        t->baked.pos.y = t->pos_local.y + pos_delta.y + justification.y;
 
     LOGTRACE(FSL_FLAG_LOG_NO_VERBOSE,
             MSG_UI_ELEMENT_TRANSFORM_APPLY(ui_element_type_name_internal[element->head.type], element->head.id, element->head.gid, t->baked.pos.x, t->baked.pos.y, t->baked.size.x, t->baked.size.y));
@@ -947,7 +922,7 @@ void ui_element_label_bake_func(fsl_ui_element *element)
     i64 i = 0;
     i64 cursor = 0;
     i64 cursor_visual = 0;
-    ui_text_align_func align_x_func = ui_text_align_x_left_func;
+    ui_text_align_func align_func = ui_text_align_none_func;
 
     if (!text)
         return;
@@ -956,10 +931,8 @@ void ui_element_label_bake_func(fsl_ui_element *element)
     if (!len || len > FSL_UI_LABEL_TEXT_CAP || !font)
         return;
 
-    if (element->transform.align.x == 0)
-        align_x_func = ui_text_align_x_center_func;
-    else if (element->transform.align.x > 0)
-        align_x_func = ui_text_align_x_right_func;
+    if (element->transform.align.x > 0.0f)
+        align_func = ui_text_align_horizontal_func;
 
     label->font_size_baked.x = (f32)label->font_size + (f32)label->font_size_scaled *
         element->transform.scale.x;
@@ -985,17 +958,17 @@ void ui_element_label_bake_func(fsl_ui_element *element)
         }
         else if (text[i] == '\n')
         {
-            align_x_func(text, label->buf, (i64)i, cursor, advance, 0.0f);
+            align_func(text, label->buf, (i64)i, cursor,
+                    advance * element->transform.align.x, 0.0f);
             line_height_total += line_height;
-#ifndef FSL_PLATFORM_WIN
             advance = 0.0f;
             cursor_visual = 0;
-#endif /* FSL_PLATFORM_WIN */
             continue;
         }
         else if (text[i] == '\r')
         {
-            align_x_func(text, label->buf, (i64)i, cursor, advance, 0.0f);
+            align_func(text, label->buf, (i64)i, cursor,
+                    advance * element->transform.align.x, 0.0f);
             advance = 0.0f;
             cursor_visual = 0;
             continue;
@@ -1014,7 +987,8 @@ void ui_element_label_bake_func(fsl_ui_element *element)
             advance_best = advance;
     }
 
-    align_x_func(text, label->buf, (i64)i, cursor, advance, 0.0f);
+    align_func(text, label->buf, (i64)i, cursor,
+            advance * element->transform.align.x, 0.0f);
 
     line_height_total += (f32)font->ascent * scale.y;
 
@@ -1027,10 +1001,7 @@ void ui_element_label_bake_func(fsl_ui_element *element)
     pos.y = -element->transform.baked.pos.y * render_internal.ndc_scale.y;
     pos.y -= (f32)font->scale.y * scale.y;
 
-    if (element->transform.align.y == 0)
-        pos.y += line_height_total * 0.5f;
-    else if (element->transform.align.y > 0)
-        pos.y += line_height_total;
+    pos.y += line_height_total * element->transform.align.y;
 
     for (i = 0; i < cursor; ++i)
     {
@@ -1344,7 +1315,7 @@ void ui_element_rectangle_draw_func(fsl_ui_element *element)
             rectangle->tint.z,
             rectangle->tint.w);
 
-    glBindBuffer(GL_ARRAY_BUFFER, ui_core.vertex_data_curr_quad);
+    glBindBuffer(GL_ARRAY_BUFFER, ui_core.vertex_data_unit_quad);
     glBufferData(GL_ARRAY_BUFFER, buf_size, &rectangle->quad.quad, GL_DYNAMIC_DRAW);
     glBindBuffer(GL_ARRAY_BUFFER, 0);
 
@@ -1366,7 +1337,7 @@ void ui_element_sprite_draw_func(fsl_ui_element *element)
                 sprite->tint.z,
                 sprite->tint.w);
 
-        glBindBuffer(GL_ARRAY_BUFFER, ui_core.vertex_data_curr_quad);
+        glBindBuffer(GL_ARRAY_BUFFER, ui_core.vertex_data_unit_quad);
         glBufferData(GL_ARRAY_BUFFER, buf_size, &sprite->quad.quad, GL_DYNAMIC_DRAW);
         glBindBuffer(GL_ARRAY_BUFFER, 0);
 
@@ -1387,7 +1358,7 @@ void ui_element_panel_draw_func(fsl_ui_element *element)
         glUniform4f(ui_core.uniform.ui.tint,
                 panel->tint.x, panel->tint.y, panel->tint.z, panel->tint.w);
 
-        glBindBuffer(GL_ARRAY_BUFFER, ui_core.vertex_data_curr_quad);
+        glBindBuffer(GL_ARRAY_BUFFER, ui_core.vertex_data_unit_quad);
         glBufferData(GL_ARRAY_BUFFER, buf_size, panel->quad.quad, GL_DYNAMIC_DRAW);
         glBindBuffer(GL_ARRAY_BUFFER, 0);
 
@@ -1411,7 +1382,7 @@ void ui_element_button_draw_func(fsl_ui_element *element)
                 button->tint.z,
                 button->tint.w);
 
-        glBindBuffer(GL_ARRAY_BUFFER, ui_core.vertex_data_curr_quad);
+        glBindBuffer(GL_ARRAY_BUFFER, ui_core.vertex_data_unit_quad);
         glBufferData(GL_ARRAY_BUFFER, buf_size, button->quad.quad, GL_DYNAMIC_DRAW);
         glBindBuffer(GL_ARRAY_BUFFER, 0);
 
@@ -1492,12 +1463,14 @@ void fsl_ui_draw(fsl_texture *texture, i32 pos_x, i32 pos_y,
     quad.uv_pos.y = 0.0f;
     quad.uv_size.x = 1.0f;
     quad.uv_size.y = 1.0f;
-    quad.pos.x = pos_x * render_internal.ndc_scale.x;
-    quad.pos.y = pos_y * render_internal.ndc_scale.y;
+    quad.pos.x = (pos_x - render_internal.size.x / 2) * render_internal.ndc_scale.x;
+    quad.pos.y = (pos_y + render_internal.size.y / 2) * render_internal.ndc_scale.y;
     quad.size.x = size_x * render_internal.ndc_scale.x;
     quad.size.y = size_y * render_internal.ndc_scale.y;
 
-    glBindBuffer(GL_ARRAY_BUFFER, ui_core.vertex_data_curr_quad);
+    glUseProgram(fsl_shader_buf[FSL_SHADER_INDEX_UI].asset.id);
+
+    glBindBuffer(GL_ARRAY_BUFFER, ui_core.vertex_data_unit_quad);
     glBufferData(GL_ARRAY_BUFFER, sizeof(fsl_ui_quad), &quad, GL_DYNAMIC_DRAW);
     glBindBuffer(GL_ARRAY_BUFFER, 0);
 
@@ -1511,6 +1484,8 @@ void fsl_ui_draw(fsl_texture *texture, i32 pos_x, i32 pos_y,
     glBindTexture(GL_TEXTURE_2D, texture->asset.id);
     glDrawArrays(GL_TRIANGLE_FAN, 0, 4);
 }
+
+/* ---- section: implementation: ui element default textures ---------------- */
 
 static void ui_panel_default_make_internal(v4u8 *buf, i32 size_x, i32 size_y, v4u8 palette[3])
 {

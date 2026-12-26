@@ -14,6 +14,47 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
    here at engine version `v0.3.3-beta` (2026-01-24), which makes `v0.3.4-beta`
    the first version of the engine as standalone in this repo.
 
+## [0.31.0-beta] - 2026-12-26
+
+#### added
+- add function `fsl_ui_element_justification_set()`: justify/align an element in
+  respect to its parent's position and size, if no parent, render size is used.
+- add function `fsl_ui_element_pre_bake_callback_set()`: set bake callback to
+  invoke before default bake routine.
+- add function `fsl_ui_element_post_bake_callback_set()`: set bake callback to
+  invoke after default bake routine.
+
+#### changed
+- change parameters from i32 to f32 for functions
+  `fsl_ui_element_alignment_set()` and `fsl_ui_element_justification_set()` to
+  support whatever alignment desired instead of just -1/0/1.
+- change alignment and justification defaults:
+    - range of alignment from left/top to right/bottom [-1, 1] -> [0.0, 1.0].
+    - range of justification from left/top to right/bottom [-1, 1] -> [0.0, 1.0].
+    - this change also applies to function `fsl_text_push()`.
+- change function name `fsl_ui_draw()` to `fsl_texture_draw()`.
+- change function `fsl_texture_draw()` to draw in the top-left corner by
+  default instead of in the center.
+- change function `fsl_texture_draw()` to bind a unit quad shader before
+  drawing.
+- make label drawing treat newline (`\n`) the same on windows and linux.
+
+#### removed
+- remove flags `FSL_FLAG_UI_CENTER_X` and `FSL_FLAG_UI_CENTER_Y`.
+- remove enum `fsl_text_alignment`, use parameter directly with range [0, 1].
+
+#### security
+- the function `fsl_projection_perspective_update()` has gimbal lock.
+- UI elements bake every time you call a modification function on them. (e.g.,
+  calling `fsl_ui_element_position_set()`)
+- 'obj' mesh loader:
+    - there's possibly a bug due to hash-table collisions, sometimes faces
+      disappear when ordered in specific ways in the obj file.
+    - concave faces are loaded as they are, no smart subdivision.
+- function `fsl_mem_arena_pop()` does not use arena's freelist properly yet.
+  (adds handles to freelist linearly, but no free-region merging or sorting)
+- label UI elements have a fixed size buffer of characters.
+
 ## [0.30.1-beta] - 2026-12-25
 
 #### fixed

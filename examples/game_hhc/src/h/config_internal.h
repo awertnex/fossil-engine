@@ -6,7 +6,7 @@
 /**
  *  @brief exit the game using the keyboard key 'Q'.
  */
-#define MODE_INTERNAL_FAST_QUIT                     0
+#define MODE_INTERNAL_FAST_QUIT                     1
 
 #define MODE_INTERNAL_SKIP_TITLE_MENU               0
 #define MODE_INTERNAL_PRINT_MENU_STACK              0

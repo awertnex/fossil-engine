@@ -89,7 +89,7 @@ page_2:
         }
 
         /* align once after all the strings' heights have accumulated */
-        fsl_text_push("", 0, 0, 0, FSL_TEXT_ALIGN_BOTTOM, render->size.x, 0x00000000);
+        fsl_text_push("", 0, 0, 0.0f, 1.0f, render->size.x, 0x00000000);
         fsl_text_render(TRUE, FSL_TEXT_COLOR_SHADOW);
 
         fsl_ui_stop();

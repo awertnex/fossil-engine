@@ -40,7 +40,7 @@ void super_debugger_init(v2i32 render_size)
             FSL_UI_ELEMENT_TYPE_PANEL);
     fsl_ui_element_position_set(&ui_element_sdb_panel[UI_ELEMENT_SDB_PANEL_CONFIG],
             0, 0, SET_MARGIN, SET_MARGIN, 0, 0);
-    fsl_ui_element_alignment_set(&ui_element_sdb_panel[UI_ELEMENT_SDB_PANEL_CONFIG], -1, -1);
+    fsl_ui_element_alignment_set(&ui_element_sdb_panel[UI_ELEMENT_SDB_PANEL_CONFIG], 0.0f, 0.0f);
     fsl_ui_element_event_callback_set(&ui_element_sdb_panel[UI_ELEMENT_SDB_PANEL_CONFIG],
             FSL_UI_EVENT_TYPE_ENTER, super_debugger_panel_enter_func, NULL);
     fsl_ui_element_event_callback_set(&ui_element_sdb_panel[UI_ELEMENT_SDB_PANEL_CONFIG],
@@ -108,10 +108,9 @@ void super_debugger_button_init_func(fsl_ui_element *button, fsl_ui_element *par
 
 void super_debugger_button_update_func(fsl_ui_element *button, i32 row)
 {
-    i32 pos_x = button->parent ? button->parent->transform.baked.size.x : 0;
-
-    fsl_ui_element_position_set(button, pos_x, 0, 0, 0, -SET_MARGIN, SET_MARGIN);
-    fsl_ui_element_alignment_set(button, 1, -(row * SDB_BUTTON_SPACING) - 1);
+    fsl_ui_element_position_set(button, 0, 0, 0, 0,
+            -SET_MARGIN, SET_MARGIN + row * SDB_BUTTON_SPACING);
+    fsl_ui_element_alignment_set(button, 1.0f, -(f32)row);
 }
 
 void super_debugger_update(v2i32 render_size)
@@ -126,7 +125,7 @@ void super_debugger_update(v2i32 render_size)
             0, render_size.y, SET_MARGIN, -SET_MARGIN, 0, 0);
     fsl_ui_element_size_set(&ui_element_sdb_panel[UI_ELEMENT_SDB_PANEL_LOGGER],
             render_size.x - SET_MARGIN * 2, 400, 0, 0);
-    fsl_ui_element_alignment_set(&ui_element_sdb_panel[UI_ELEMENT_SDB_PANEL_LOGGER], -1, 1);
+    fsl_ui_element_alignment_set(&ui_element_sdb_panel[UI_ELEMENT_SDB_PANEL_LOGGER], 0.0f, 1.0f);
 
     for (i = 0; i < UI_ELEMENT_SDB_BUTTON_COUNT; ++i)
         super_debugger_button_update(&ui_element_sdb_button[i], i);
@@ -138,6 +137,9 @@ void super_debugger_update(v2i32 render_size)
 void super_debugger_bake(void)
 {
     u32 i = 0;
+
+    for (i = 0; i < UI_ELEMENT_SDB_BUTTON_COUNT; ++i)
+        super_debugger_button_update(&ui_element_sdb_button[i], i);
 
     for (i = 0; i < UI_ELEMENT_SDB_PANEL_COUNT; ++i)
     {
@@ -196,7 +198,7 @@ void super_debugger_draw(v2i32 render_size)
                 ui_element_sdb_panel[UI_ELEMENT_SDB_PANEL_CONFIG].transform.baked.pos.x + SET_MARGIN * settings.gui_scale,
                 ui_element_sdb_button[i].transform.baked.pos.y +
                 ui_element_sdb_button[i].transform.baked.size.y / 2.0f,
-                0, FSL_TEXT_ALIGN_CENTER, 0,
+                0.0f, 0.5f, 0,
                 setting_is_active[i] ? color_setting_on : COLOR_TEXT_DEFAULT);
         fsl_text_render(TRUE, FSL_TEXT_COLOR_SHADOW);
     }
@@ -225,7 +227,7 @@ void super_debugger_draw(v2i32 render_size)
 
         /* this "useless" function call aligns all the pushed strings correctly once
          * at the end of the loop, do not touch it. */
-        fsl_text_push("", 0, 0, 0, FSL_TEXT_ALIGN_BOTTOM, 0, 0);
+        fsl_text_push("", 0, 0, 0.0f, 1.0f, 0, 0);
         fsl_text_render(TRUE, FSL_TEXT_COLOR_SHADOW);
     }
 

@@ -18,7 +18,7 @@ fsl_ui_element element_parent = {0};
 fsl_ui_element element_child = {0};
 fsl_ui_element element_panel = {0};
 v2f32 scale = {0};
-v2i32 align = {0};
+v2f32 align = {0};
 
 void ui_update(void)
 {
@@ -117,8 +117,8 @@ int main(int argc, char **argv)
 
     scale.x = 1.0f;
     scale.y = 1.0f;
-    align.x = -1;
-    align.y = -1;
+    align.x = 0.0f;
+    align.y = 0.0f;
 
     /* element: parent */
     fsl_ui_element_init(&element_parent, FSL_UI_ELEMENT_TYPE_SPRITE);
@@ -136,7 +136,7 @@ int main(int argc, char **argv)
     fsl_ui_element_position_set(&element_child, 0, 0, 0, 0, 0, 0);
     fsl_ui_element_size_set(&element_child, 0, 0, texture.size.x, texture.size.y);
     fsl_ui_element_scale_set(&element_child, 1.0f, 1.0f);
-    fsl_ui_element_alignment_set(&element_child, -1, -1);
+    fsl_ui_element_alignment_set(&element_child, 0.0f, 0.0f);
     fsl_ui_element_event_callback_set(&element_child, FSL_UI_EVENT_TYPE_ENTER, &resize, NULL);
     fsl_ui_element_event_callback_set(&element_child, FSL_UI_EVENT_TYPE_HOVER, &move, NULL);
     fsl_ui_element_event_callback_set(&element_child, FSL_UI_EVENT_TYPE_LEAVE, &reset, NULL);
@@ -149,7 +149,7 @@ int main(int argc, char **argv)
     fsl_ui_element_position_set(&element_panel, 10, 10, 0, 0, 0, 0);
     fsl_ui_element_size_set(&element_panel, 0, render->size.y - 20, 400, 0);
     fsl_ui_element_scale_set(&element_panel, 1.0f, 1.0f);
-    fsl_ui_element_alignment_set(&element_panel, -1, -1);
+    fsl_ui_element_alignment_set(&element_panel, 0.0f, 0.0f);
     fsl_ui_element_corner_size_set(&element_panel, 8);
     fsl_ui_element_event_callback_set(&element_panel, FSL_UI_EVENT_TYPE_ENTER, &enter, NULL);
     fsl_ui_element_event_callback_set(&element_panel, FSL_UI_EVENT_TYPE_LEAVE, &leave, NULL);
@@ -188,25 +188,25 @@ workspace_1:
 
         if (fsl_is_key_press(bind_align_left))
         {
-            align.x += 1;
+            align.x += 0.5f;
             ui_update();
         }
 
         if (fsl_is_key_press(bind_align_right))
         {
-            align.x -= 1;
+            align.x -= 0.5f;
             ui_update();
         }
 
         if (fsl_is_key_press(bind_align_up))
         {
-            align.y += 1;
+            align.y += 0.5f;
             ui_update();
         }
 
         if (fsl_is_key_press(bind_align_down))
         {
-            align.y -= 1;
+            align.y -= 0.5f;
             ui_update();
         }
 
