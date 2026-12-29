@@ -193,9 +193,6 @@ struct fsl_collision_info player_collision_update(struct player *player, f64 dt)
 void player_collision_resolve(struct player *player, struct fsl_collision_info collision_info,
 	u16 block);
 
-struct fsl_collision_info collision_resolve(
-	struct fsl_bounding_box a, struct fsl_bounding_box b, v3f64 displacement);
-
 void player_bounding_box_update(struct player *player);
 
 /**

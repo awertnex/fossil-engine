@@ -38,6 +38,7 @@ struct fsl_bounding_box {
 struct fsl_collision_info {
 	v3f64 normal; /* collision surface normal */
 	v3f64 diff; /* collision diff to add to position */
+	v3f64 displacement;
 	f64 entry_time;
 	f64 exit_time;
 	f64 dot;
@@ -54,5 +55,12 @@ FSLAPI b8 fsl_is_intersect_aabb(struct fsl_bounding_box a, struct fsl_bounding_b
  */
 FSLAPI struct fsl_collision_info fsl_swept_aabb_get(
 	struct fsl_bounding_box a, struct fsl_bounding_box b, v3f64 displacement);
+
+/**
+ *  @brief resolve for collision info produced by @ref fsl_swept_aabb_get().
+ *
+ *  @param displacement displacement of `a`, since this function assumes `b` is static.
+ */
+FSLAPI void fsl_swept_aabb_resolve(struct fsl_collision_info *collision_info);
 
 #endif /* FSL_COLLISION_H */

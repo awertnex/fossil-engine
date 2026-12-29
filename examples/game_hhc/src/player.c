@@ -515,10 +515,16 @@ retry_resolve:
 				block_box.size.y = 1.0;
 				block_box.size.z = 1.0;
 
-				result = collision_resolve(player->state.bbox,
-					block_box, displacement);
+				result = fsl_swept_aabb_get(player->state.bbox, block_box,
+					displacement);
 
-				if (result.hit) {
+#if 0 /* TODO: fix Swept AABB collision resolution getting stuck in blocks */
+				if (result.hit)
+#else
+				if (fsl_is_intersect_aabb(player->state.bbox, block_box))
+#endif /* temp disable */
+				{
+					fsl_swept_aabb_resolve(&result);
 					player_collision_resolve(player, result, *block);
 					resolved = TRUE;
 				}
@@ -591,39 +597,6 @@ void player_collision_resolve(struct player *player, struct fsl_collision_info c
 #endif /* MODE_INTERNAL_DIE */
 
 	player_bounding_box_update(player);
-}
-
-struct fsl_collision_info collision_resolve(
-	struct fsl_bounding_box a, struct fsl_bounding_box b, v3f64 displacement)
-{
-	struct fsl_collision_info result = {0};
-
-	result = fsl_swept_aabb_get(a, b, displacement);
-#if 0 /* TODO: fix Swept AABB collision resolution getting stuck in blocks */
-	if (result.hit)
-#endif /* temp disable */
-	if (!fsl_is_intersect_aabb(a, b))
-		goto cleanup;
-
-	result.diff.x = displacement.x * result.entry_time +
-		result.normal.x * FSL_COLLISION_EPSILON;
-	result.diff.y = displacement.y * result.entry_time +
-		result.normal.y * FSL_COLLISION_EPSILON;
-	result.diff.z = displacement.z * result.entry_time +
-		result.normal.z * FSL_COLLISION_EPSILON;
-
-	if (result.slide) {
-		displacement.x -= result.dot * result.normal.x;
-		displacement.y -= result.dot * result.normal.y;
-		displacement.z -= result.dot * result.normal.z;
-	}
-
-	result.diff.x -= displacement.x * result.entry_time;
-	result.diff.y -= displacement.y * result.entry_time;
-	result.diff.z -= displacement.z * result.entry_time;
-
-cleanup:
-	return result;
 }
 
 void player_bounding_box_update(struct player *player)

@@ -42,6 +42,8 @@ struct fsl_collision_info fsl_swept_aabb_get(
 	v3f64 entry_distance;
 	v3f64 exit_distance;
 
+	c.displacement = displacement;
+
 	/* ---- entry and exit distance ------------------------------------- */
 
 	if (displacement.x > 0.0) {
@@ -127,4 +129,23 @@ struct fsl_collision_info fsl_swept_aabb_get(
 	}
 
 	return c;
+}
+
+void fsl_swept_aabb_resolve(struct fsl_collision_info *collision_info)
+{
+	struct fsl_collision_info *c = collision_info;
+
+	c->diff.x = c->displacement.x * c->entry_time + c->normal.x * FSL_COLLISION_EPSILON;
+	c->diff.y = c->displacement.y * c->entry_time + c->normal.y * FSL_COLLISION_EPSILON;
+	c->diff.z = c->displacement.z * c->entry_time + c->normal.z * FSL_COLLISION_EPSILON;
+
+	if (c->slide) {
+		c->displacement.x -= c->dot * c->normal.x;
+		c->displacement.y -= c->dot * c->normal.y;
+		c->displacement.z -= c->dot * c->normal.z;
+	}
+
+	c->diff.x -= c->displacement.x * c->entry_time;
+	c->diff.y -= c->displacement.y * c->entry_time;
+	c->diff.z -= c->displacement.z * c->entry_time;
 }
