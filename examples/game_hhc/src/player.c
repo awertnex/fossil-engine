@@ -106,7 +106,6 @@ u32 player_init(struct player *player, const char *name)
 void player_world_join(struct player *player, const void *world_info_struct)
 {
 	const struct world_info *world = (const struct world_info *)world_info_struct;
-	u32 i = 0;
 
 	if (player_state_deserialize(world) != FSL_ERR_SUCCESS)
 	{

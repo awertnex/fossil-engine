@@ -362,8 +362,6 @@ struct fsl_ui_element_graph {
 	f32 max; /* highest value recorded in current graph window */
 	f32 min_preferred; /* lowest value set by user for graph window */
 	f32 max_preferred; /* highest value set by user for graph window */
-	f32 min_preferred_baked; /* `min_preferred`, in normalized coordinates */
-	f32 max_preferred_baked; /* `max_preferred`, in normalized coordinates */
 
 	GLuint vao;
 	GLuint vbo;

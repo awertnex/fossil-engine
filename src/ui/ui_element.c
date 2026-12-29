@@ -1051,6 +1051,11 @@ u32 fsl_ui_element_graph_range_set_func(struct fsl_ui_element *element,
 		return fsl_err;
 	}
 
+	if (max - min == 0.0) {
+		min -= FSL_EPSILON;
+		max += FSL_EPSILON;
+	}
+
 	++element->head.gen.transform;
 
 	fsl_mem_handle_cache(&element->body);

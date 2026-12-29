@@ -173,4 +173,17 @@ struct fsl_glyph_render_data {
 	u32 color;
 }; /* fsl_glyph_render_data */
 
+struct fsl_graph_baked_context {
+	f32 *buf;
+	v2f32 *buf_baked;
+	u64 cursor;
+	f32 line_stretch;
+	f32 min;
+	f32 max;
+	f32 min_baked;
+	f32 max_baked;
+	f32 min_preferred_baked;
+	f32 max_preferred_baked;
+}; /* fsl_graph_baked_context */
+
 #endif /* FSL_UI_TYPES_H */

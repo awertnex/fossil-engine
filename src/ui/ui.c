@@ -812,6 +812,7 @@ void ui_glyph_metrics_bake_internal(const struct fsl_glyph *src, struct fsl_glyp
 	u64 count, f32 scale_x, f32 scale_y)
 {
 	u32 i = 0;
+
 	for (; i < count; ++i) {
 		if (!src[i].loaded)
 			continue;
@@ -982,16 +983,9 @@ void ui_element_label_bake_func(struct fsl_ui_element *element)
 void ui_element_graph_bake_func(struct fsl_ui_element *element)
 {
 	struct fsl_ui_element_graph *graph = (struct fsl_ui_element_graph*)element->body.p;
+	struct fsl_graph_baked_context ctx = {0};
 	v2i32 texture_size = {0};
-	u64 i = 0;
-	u64 cursor = 0;
-	f32 *buf = NULL;
-	v2f32 *buf_baked = NULL;
-	f32 min = FSL_INFINITY;
-	f32 min_baked = 0.0f;
-	f32 max = -FSL_INFINITY;
-	f32 max_baked = 0.0f;
-	f32 line_stretch = 0.0f;
+	u32 i = 0;
 
 	ui_element_transform_apply_internal(element);
 	ui_element_quad_1_slice_make_internal(element, &graph->quad, texture_size);
@@ -999,83 +993,104 @@ void ui_element_graph_bake_func(struct fsl_ui_element *element)
 	fsl_mem_handle_cache(&graph->buf.data);
 	fsl_mem_handle_cache(&graph->buf.data_baked);
 
-	buf = graph->buf.data.p;
-	buf_baked = graph->buf.data_baked.p;
-	line_stretch = graph->quad.quad.size.x / (graph->buf.len - 1);
-	cursor = fsl_mod_i64(graph->buf.cursor - graph->buf.window, graph->buf.len);
+	ctx.buf = graph->buf.data.p;
+	ctx.buf_baked = graph->buf.data_baked.p;
+	ctx.cursor = fsl_mod_i64(graph->buf.cursor - graph->buf.window, graph->buf.len);
+	ctx.line_stretch = graph->quad.quad.size.x / (graph->buf.len - 1);
+	ctx.min = FSL_INFINITY;
+	ctx.max = -FSL_INFINITY;
 
-	graph->min_preferred_baked = graph->quad.quad.pos.y - graph->quad.quad.size.y +
+	ctx.min_preferred_baked = graph->quad.quad.pos.y - graph->quad.quad.size.y +
 		graph->min_preferred * render_internal.ndc_scale.y;
-	graph->max_preferred_baked = graph->quad.quad.pos.y - graph->quad.quad.size.y +
+	ctx.max_preferred_baked = graph->quad.quad.pos.y - graph->quad.quad.size.y +
 		graph->max_preferred * render_internal.ndc_scale.y;
 
-	if (element->head.flag & FSL_FLAG_UI_GRAPH_NORMALIZE) {
-		for (i = 0; i < graph->buf.window; ++i) {
-			buf_baked[i].x = graph->quad.quad.pos.x + (f32)i * line_stretch;
-			buf_baked[i].y = graph->quad.quad.pos.y - graph->quad.quad.size.y +
-				buf[cursor] * render_internal.ndc_scale.y;
+	if (element->head.flag & FSL_FLAG_UI_GRAPH_NORMALIZE)
+		goto bake_normalize;
+	else if (element->head.flag & FSL_FLAG_UI_GRAPH_CLIP)
+		goto bake_clip;
 
-			if (buf[cursor] <= min) {
-				min = buf[cursor];
-				min_baked = buf_baked[i].y;
+	for (i = 0; i < graph->buf.window; ++i) {
+		ctx.buf_baked[i].x = graph->quad.quad.pos.x + (f32)i * ctx.line_stretch;
 
-				if (min >= graph->min_preferred) {
-					min = graph->min_preferred;
-					min_baked = graph->min_preferred_baked;
-				}
-			}
+		ctx.buf_baked[i].y = graph->quad.quad.pos.y - graph->quad.quad.size.y +
+			ctx.buf[ctx.cursor] * render_internal.ndc_scale.y;
 
-			if (buf[cursor] >= max) {
-				max = buf[cursor];
-				max_baked = buf_baked[i].y;
-
-				if (max <= graph->max_preferred) {
-					max = graph->max_preferred;
-					max_baked = graph->max_preferred_baked;
-				}
-			}
-
-			cursor = (cursor + 1) % graph->buf.len;
-		}
-		for (i = 0; i < graph->buf.window; ++i) {
-			buf_baked[i].y = fsl_map_range_f32(buf_baked[i].y,
-				min_baked, max_baked,
-				graph->quad.quad.pos.y - graph->quad.quad.size.y,
-				graph->quad.quad.pos.y);
-		}
-	} else if (element->head.flag & FSL_FLAG_UI_GRAPH_CLIP) {
-		min = graph->min_preferred;
-		max = graph->max_preferred;
-		min_baked = graph->quad.quad.pos.y - graph->quad.quad.size.y +
-			min * render_internal.ndc_scale.y;
-		max_baked = graph->quad.quad.pos.y - graph->quad.quad.size.y +
-			max * render_internal.ndc_scale.y;
-
-		for (i = 0; i < graph->buf.window; ++i) {
-			buf_baked[i].x = graph->quad.quad.pos.x + (f32)i * line_stretch;
-			buf_baked[i].y = graph->quad.quad.pos.y - graph->quad.quad.size.y +
-				buf[cursor] * render_internal.ndc_scale.y;
-
-			buf_baked[i].y = fsl_clamp_f32(buf_baked[i].y, min_baked, max_baked);
-			buf_baked[i].y = fsl_map_range_f32(buf_baked[i].y, min_baked, max_baked,
-				graph->quad.quad.pos.y - graph->quad.quad.size.y,
-				graph->quad.quad.pos.y);
-			cursor = (cursor + 1) % graph->buf.len;
-		}
-	} else {
-		for (i = 0; i < graph->buf.window; ++i) {
-			buf_baked[i].x = graph->quad.quad.pos.x + (f32)i * line_stretch;
-			buf_baked[i].y = graph->quad.quad.pos.y - graph->quad.quad.size.y +
-				buf[cursor] * render_internal.ndc_scale.y;
-			cursor = (cursor + 1) % graph->buf.len;
-		}
+		ctx.cursor = (ctx.cursor + 1) % graph->buf.len;
 	}
 
-	graph->min = min;
-	graph->max = max;
+	goto finish_bake;
+
+bake_normalize:
+	for (i = 0; i < graph->buf.window; ++i) {
+		ctx.buf_baked[i].x = graph->quad.quad.pos.x + (f32)i * ctx.line_stretch;
+
+		ctx.buf_baked[i].y = graph->quad.quad.pos.y - graph->quad.quad.size.y +
+			ctx.buf[ctx.cursor] * render_internal.ndc_scale.y;
+
+		if (ctx.buf[ctx.cursor] <= ctx.min) {
+			ctx.min = ctx.buf[ctx.cursor];
+			ctx.min_baked = ctx.buf_baked[i].y;
+
+			if (ctx.min >= graph->min_preferred) {
+				ctx.min = graph->min_preferred;
+				ctx.min_baked = ctx.min_preferred_baked;
+			}
+		}
+
+		if (ctx.buf[ctx.cursor] >= ctx.max) {
+			ctx.max = ctx.buf[ctx.cursor];
+			ctx.max_baked = ctx.buf_baked[i].y;
+
+			if (ctx.max <= graph->max_preferred) {
+				ctx.max = graph->max_preferred;
+				ctx.max_baked = ctx.max_preferred_baked;
+			}
+		}
+
+		ctx.cursor = (ctx.cursor + 1) % graph->buf.len;
+	}
+
+	for (i = 0; i < graph->buf.window; ++i) {
+		ctx.buf_baked[i].y = fsl_map_range_f32(ctx.buf_baked[i].y,
+			ctx.min_baked, ctx.max_baked,
+			graph->quad.quad.pos.y - graph->quad.quad.size.y,
+			graph->quad.quad.pos.y);
+	}
+
+	goto finish_bake;
+
+bake_clip:
+	ctx.min = graph->min_preferred;
+	ctx.max = graph->max_preferred;
+	ctx.min_baked = graph->quad.quad.pos.y - graph->quad.quad.size.y +
+		ctx.min * render_internal.ndc_scale.y;
+	ctx.max_baked = graph->quad.quad.pos.y - graph->quad.quad.size.y +
+		ctx.max * render_internal.ndc_scale.y;
+
+	for (i = 0; i < graph->buf.window; ++i) {
+		ctx.buf_baked[i].x = graph->quad.quad.pos.x + (f32)i * ctx.line_stretch;
+
+		ctx.buf_baked[i].y = graph->quad.quad.pos.y - graph->quad.quad.size.y +
+			ctx.buf[ctx.cursor] * render_internal.ndc_scale.y;
+
+		ctx.buf_baked[i].y = fsl_clamp_f32(ctx.buf_baked[i].y,
+			ctx.min_baked, ctx.max_baked);
+
+		ctx.buf_baked[i].y = fsl_map_range_f32(ctx.buf_baked[i].y,
+			ctx.min_baked, ctx.max_baked,
+			graph->quad.quad.pos.y - graph->quad.quad.size.y,
+			graph->quad.quad.pos.y);
+
+		ctx.cursor = (ctx.cursor + 1) % graph->buf.len;
+	}
+
+finish_bake:
+	graph->min = ctx.min;
+	graph->max = ctx.max;
 
 	glBindBuffer(GL_ARRAY_BUFFER, graph->vbo);
-	glBufferData(GL_ARRAY_BUFFER, graph->buf.window * sizeof(v2f32), buf_baked,
+	glBufferData(GL_ARRAY_BUFFER, graph->buf.window * sizeof(v2f32), ctx.buf_baked,
 		GL_DYNAMIC_DRAW);
 	glBindBuffer(GL_ARRAY_BUFFER, 0);
 }
