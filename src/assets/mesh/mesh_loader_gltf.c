@@ -26,15 +26,17 @@
 #include "mesh_loader_internal.h"
 
 /* TODO: make function `fsl_mesh_load_gltf_internal()` */
-u32 mesh_load_gltf_internal(const fsl_fs_path *path, fsl_array *vertex_buf, fsl_array *index_buf)
+u32 mesh_load_gltf_internal(const fsl_fs_path *path,
+	struct fsl_array *vertex_buf, struct fsl_array *index_buf)
 {
-    fsl_err = FSL_ERR_SUCCESS;
-    return fsl_err;
+	fsl_err = FSL_ERR_SUCCESS;
+	return fsl_err;
 }
 
 /* TODO: make function `fsl_mesh_load_glb_internal()` */
-u32 mesh_load_glb_internal(const fsl_fs_path *path, fsl_array *vertex_buf, fsl_array *index_buf)
+u32 mesh_load_glb_internal(const fsl_fs_path *path,
+	struct fsl_array *vertex_buf, struct fsl_array *index_buf)
 {
-    fsl_err = FSL_ERR_SUCCESS;
-    return fsl_err;
+	fsl_err = FSL_ERR_SUCCESS;
+	return fsl_err;
 }

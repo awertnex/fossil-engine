@@ -19,6 +19,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 #### added
 - add parameter `diff` to struct `fsl_collision_info`.
 
+#### changed
+- change contributing rules:
+    - tabs instead of spaces.
+    - indent width is 8.
+    - opening braces are on the same line as its relevant code.
+- change type `fsl_mem_arena_remap_func` from function pointer typedef to
+  function typedef.
+- change macro name `FSL_SUFFIX_CONCAT` -> `FSL_SUFFIX`.
+- change macro name `FSL_PLATFORM_SUFFIX_*` -> `FSL_SUFFIX_*`.
+- make graph normalization respect min and max range preferences.
+
+#### removed
+- remove most typedeffed structs, use keyword `struct` along with the type.
+- remove most typedeffed enums, use keyword `enum` along with the type.
+- remove type `str`, use `char` instead.
+
 #### security
 - the function `fsl_projection_perspective_update()` has gimbal lock.
 - UI elements bake every time you call a modification function on them. (e.g.,

@@ -60,27 +60,25 @@ a simple window:
 ```c
 #include "fossil/fossil_engine.h" /* or wherever it's located */
 
-fsl_key_bind bind_quit = {0}; /* to exit */
+struct fsl_key_bind bind_quit = {0}; /* to exit */
 
 int main(int argc, char **argv)
 {
-    if (fsl_engine_init(argc, argv, "Title", 800, 800, 0) != FSL_ERR_SUCCESS)
-        goto cleanup;
+        if (fsl_engine_init(argc, argv, "Title", 800, 800, 0) != FSL_ERR_SUCCESS)
+                goto cleanup;
 
-    bind_quit = fsl_key_bind_init(FSL_KEY_Q, 0, 0, 0, 0);
+        bind_quit = fsl_key_bind_init(FSL_KEY_Q, 0, 0, 0, 0);
 
-    while (fsl_engine_is_running(NULL)) /* main loop function */
-    {
-        glClearColor(0.1f, 0.1f, 0.1f, 1.0f);
+        while (fsl_engine_is_running(NULL)) { /* main loop function */
+                glClearColor(0.1f, 0.1f, 0.1f, 1.0f);
 
-        if (fsl_is_key_press(bind_quit))
-            fsl_request_engine_close();
-    }
+                if (fsl_is_key_press(bind_quit))
+                        fsl_request_engine_close();
+        }
 
 cleanup:
-
-    fsl_engine_close(); /* engine cleanup */
-    return 0;
+        fsl_engine_close(); /* engine cleanup */
+        return 0;
 }
 ```
 
@@ -88,34 +86,32 @@ a simple UI panel:
 ```c
 #include "fossil/fossil_engine.h"
 
-fsl_key_bind bind_quit = {0};
-fsl_ui_element panel = {0};
+struct fsl_key_bind bind_quit = {0};
+struct fsl_ui_element panel = {0};
 
 int main(int argc, char **argv)
 {
-    if (fsl_engine_init(argc, argv, "Title", 800, 800, 0) != FSL_ERR_SUCCESS)
-        goto cleanup;
+        if (fsl_engine_init(argc, argv, "Title", 800, 800, 0) != FSL_ERR_SUCCESS)
+                goto cleanup;
 
-    bind_quit = fsl_key_bind_init(FSL_KEY_Q, 0, 0, 0, 0);
+        bind_quit = fsl_key_bind_init(FSL_KEY_Q, 0, 0, 0, 0);
 
-    /* initialize, with engine defaults */
-    fsl_ui_element_init(&panel, FSL_UI_ELEMENT_TYPE_PANEL);
+        /* initialize, with engine defaults */
+        fsl_ui_element_init(&panel, FSL_UI_ELEMENT_TYPE_PANEL);
 
-    while (fsl_engine_is_running(NULL))
-    {
-        fsl_ui_start(TRUE); /* TRUE for "clear framebuffer" */
-        fsl_ui_element_draw(&panel);
-        fsl_ui_stop();
-        fsl_fbo_blit(0); /* draw to screen framebuffer */
+        while (fsl_engine_is_running(NULL)) {
+                fsl_ui_start(TRUE); /* TRUE for "clear framebuffer" */
+                fsl_ui_element_draw(&panel);
+                fsl_ui_stop();
+                fsl_fbo_blit(0); /* draw to screen framebuffer */
 
-        if (fsl_is_key_press(bind_quit))
-            fsl_request_engine_close();
-    }
+                if (fsl_is_key_press(bind_quit))
+                        fsl_request_engine_close();
+        }
 
 cleanup:
-
-    fsl_engine_close();
-    return 0;
+        fsl_engine_close();
+        return 0;
 }
 ```
 
@@ -123,49 +119,54 @@ a simple FPS graph:
 ```c
 #include "fossil/fossil_engine.h"
 
-fsl_render *render = NULL;
-fsl_key_bind bind_quit = {0};
-fsl_ui_element panel = {0}; /* we don't need this, it just looks better */
-fsl_ui_element graph = {0};
+struct fsl_render *render = NULL;
+struct fsl_key_bind bind_quit = {0};
+struct fsl_ui_element panel = {0}; /* we don't need this, it just looks better */
+struct fsl_ui_element graph = {0};
 
 int main(int argc, char **argv)
 {
-    if (fsl_engine_init(argc, argv, "Title", 800, 800, 0) != FSL_ERR_SUCCESS)
-        goto cleanup;
+        if (fsl_engine_init(argc, argv, "Title", 800, 800, 0) != FSL_ERR_SUCCESS)
+                goto cleanup;
 
-    render = fsl_render_get(); /* for delta time */
-    bind_quit = fsl_key_bind_init(FSL_KEY_Q, 0, 0, 0, 0);
+        render = fsl_render_get(); /* for delta time */
+        bind_quit = fsl_key_bind_init(FSL_KEY_Q, 0, 0, 0, 0);
 
-    fsl_ui_element_init(&panel, FSL_UI_ELEMENT_TYPE_PANEL);
-    fsl_ui_element_size_set(&panel, 600, 200, 0, 0);
+        fsl_ui_element_init(&panel, FSL_UI_ELEMENT_TYPE_PANEL);
+        fsl_ui_element_size_set(&panel, 600, 200, 0, 0);
 
-    /* initialize, with engine defaults */
-    fsl_ui_element_init(&graph, FSL_UI_ELEMENT_TYPE_GRAPH);
-    /* allocate the graph buffer with buffer size and refresh rate respectively */
-    fsl_ui_element_graph_init(&graph, 256, 60);
-    fsl_ui_element_flags_add(&graph, FSL_FLAG_UI_EXPAND_X | FSL_FLAG_UI_EXPAND_Y |
-            FSL_FLAG_UI_GRAPH_NORMALIZE); /* set preferred flags */
-    fsl_ui_element_attach(&panel, &graph);
+        /* initialize, with engine defaults */
+        fsl_ui_element_init(&graph, FSL_UI_ELEMENT_TYPE_GRAPH);
+        /* allocate the graph buffer with buffer size and refresh rate respectively */
+        fsl_ui_element_graph_init(&graph, 256, 60);
+        fsl_ui_element_flags_add(&graph, FSL_FLAG_UI_EXPAND_X | FSL_FLAG_UI_EXPAND_Y |
+                FSL_FLAG_UI_GRAPH_NORMALIZE); /* set preferred flags */
+        fsl_ui_element_attach(&panel, &graph);
 
-    while (fsl_engine_is_running(NULL))
-    {
-        glClearColor(0.1f, 0.1f, 0.1f, 1.0f);
+        /*
+         * map vertical range of graph to its window, if paired with flag
+         * FSL_FLAG_UI_GRAPH_NORMALIZE, normalization will not go below this
+         * range.
+         */
+        fsl_ui_element_graph_range_set(&graph, 0.0, 30.0);
 
-        /* push data as per refresh rate specified, here we're pushing FPS */
-        fsl_ui_element_graph_push(&graph, 1.0f / render->time_delta_f);
+        while (fsl_engine_is_running(NULL)) {
+                glClearColor(0.1f, 0.1f, 0.1f, 1.0f);
 
-        fsl_ui_start(TRUE);
-        fsl_ui_element_draw(&panel);
-        fsl_ui_element_draw(&graph);
-        fsl_ui_stop();
-        fsl_fbo_blit(0);
+                /* push data as per refresh rate specified, here we're pushing FPS */
+                fsl_ui_element_graph_push(&graph, 1.0f / render->time_delta_f);
 
-        if (fsl_is_key_press(bind_quit))
-            fsl_request_engine_close();
-    }
+                fsl_ui_start(TRUE);
+                fsl_ui_element_draw(&panel);
+                fsl_ui_element_draw(&graph);
+                fsl_ui_stop();
+                fsl_fbo_blit(0);
+
+                if (fsl_is_key_press(bind_quit))
+                    fsl_request_engine_close();
+        }
 
 cleanup:
-
     fsl_engine_close(); /* automatically releases graph buffer */
     return 0;
 }

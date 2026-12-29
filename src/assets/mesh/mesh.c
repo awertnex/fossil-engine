@@ -60,7 +60,7 @@
  *
  *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
-static u32 mesh_file_format_get_internal(const str *file, fsl_mesh_format *format);
+static u32 mesh_file_format_get_internal(const char *file, enum fsl_mesh_format *format);
 
 /**
  *  @brief generate vertex arrays and transforms for a mesh and upload to VRAM.
@@ -69,458 +69,448 @@ static u32 mesh_file_format_get_internal(const str *file, fsl_mesh_format *forma
  *
  *  @return non-zero on failure and @ref fsl_err is set accordingly on failure.
  */
-static u32 mesh_arrays_generate_internal(fsl_mesh *mesh, fsl_array vertex_buf, fsl_array index_buf);
+static u32 mesh_arrays_generate_internal(struct fsl_mesh *mesh,
+	struct fsl_array vertex_buf, struct fsl_array index_buf);
 
 /* ---- section: implementation --------------------------------------------- */
 
-static u32 mesh_file_format_get_internal(const str *file, fsl_mesh_format *format)
+static u32 mesh_file_format_get_internal(const char *file, enum fsl_mesh_format *format)
 {
-    str base_name[FSL_ID_CAP] = {0};
-    str *extension = {0};
-    u64 i = 0;
-    u64 len = 0;
+	char base_name[FSL_ID_CAP] = {0};
+	char *extension = {0};
+	u64 i = 0;
+	u64 len = 0;
 
-    if (!file || !format)
-    {
-        LOGERROR(FSL_ERR_POINTER_NULL, FSL_FLAG_LOG_NO_VERBOSE,
-                MSG_ACTION_REASON_ERROR("Get Mesh Format", "Pointer `NULL`"));
-        return fsl_err;
-    }
+	if (!file || !format) {
+		LOGERROR(FSL_ERR_POINTER_NULL, FSL_FLAG_LOG_NO_VERBOSE,
+			MSG_ACTION_REASON_ERROR("Get Mesh Format", "Pointer `NULL`"));
+		return fsl_err;
+	}
 
-    snprintf(base_name, FSL_ID_CAP, "%s", file);
-    extension = strrchr(base_name, '.');
-    if (extension)
-    {
-        ++extension;
-        len = strnlen(extension, FSL_ID_CAP - (extension - base_name));
-        for (i = 0; i < len; ++i)
-            extension[i] = tolower(extension[i]);
-    }
-    else
-    {
-        LOGERROR(FSL_ERR_MESH_FORMAT_UNKNOWN, FSL_FLAG_LOG_NO_VERBOSE,
-                MSG_ACTION_REASON_ERROR("Get Mesh Format", "Format Unknown"));
-        return fsl_err;
-    }
+	snprintf(base_name, FSL_ID_CAP, "%s", file);
+	extension = strrchr(base_name, '.');
+	if (extension) {
+		++extension;
+		len = strnlen(extension, FSL_ID_CAP - (extension - base_name));
+		for (i = 0; i < len; ++i)
+			extension[i] = tolower(extension[i]);
+	} else {
+		LOGERROR(FSL_ERR_MESH_FORMAT_UNKNOWN, FSL_FLAG_LOG_NO_VERBOSE,
+			MSG_ACTION_REASON_ERROR("Get Mesh Format", "Format Unknown"));
+		return fsl_err;
+	}
 
-    if (!strncmp(extension, FSL_FILE_FORMAT_NAME_FOSSIL_MESH"\0", strlen(FSL_FILE_FORMAT_NAME_FOSSIL_MESH) + 1))
-    {
-        *format = FSL_MESH_FORMAT_FMESH;
-        fsl_err = FSL_ERR_SUCCESS;
-        return fsl_err;
-    }
-    if (!strncmp(extension, "obj\0", 4))
-    {
-        *format = FSL_MESH_FORMAT_OBJ;
-        fsl_err = FSL_ERR_SUCCESS;
-        return fsl_err;
-    }
-    if (!strncmp(extension, "gltf\0", 5))
-    {
-        *format = FSL_MESH_FORMAT_GLTF;
-        fsl_err = FSL_ERR_SUCCESS;
-        return fsl_err;
-    }
-    if (!strncmp(extension, "glb\0", 4))
-    {
-        *format = FSL_MESH_FORMAT_GLB;
-        fsl_err = FSL_ERR_SUCCESS;
-        return fsl_err;
-    }
+	if (!strncmp(extension, FSL_FILE_FORMAT_NAME_FOSSIL_MESH"\0",
+	    strlen(FSL_FILE_FORMAT_NAME_FOSSIL_MESH) + 1)) {
+		*format = FSL_MESH_FORMAT_FMESH;
+		fsl_err = FSL_ERR_SUCCESS;
+		return fsl_err;
+	}
+	if (!strncmp(extension, "obj\0", 4)) {
+		*format = FSL_MESH_FORMAT_OBJ;
+		fsl_err = FSL_ERR_SUCCESS;
+		return fsl_err;
+	}
+	if (!strncmp(extension, "gltf\0", 5)) {
+		*format = FSL_MESH_FORMAT_GLTF;
+		fsl_err = FSL_ERR_SUCCESS;
+		return fsl_err;
+	}
+	if (!strncmp(extension, "glb\0", 4)) {
+		*format = FSL_MESH_FORMAT_GLB;
+		fsl_err = FSL_ERR_SUCCESS;
+		return fsl_err;
+	}
 
-    LOGERROR(FSL_ERR_MESH_FORMAT_UNKNOWN, FSL_FLAG_LOG_NO_VERBOSE,
-            MSG_ACTION_SUBJECT_REASON_ERROR("Get Mesh Format", base_name, "Format Detection Failed"));
-    return fsl_err;
+	LOGERROR(FSL_ERR_MESH_FORMAT_UNKNOWN, FSL_FLAG_LOG_NO_VERBOSE,
+		MSG_ACTION_SUBJECT_REASON_ERROR("Get Mesh Format", base_name, "Format Detection Failed"));
+	return fsl_err;
 }
 
-u32 fsl_mesh_load(fsl_mesh *mesh,
-        const fsl_name *name, const fsl_name_id *name_id, const fsl_file *file, const fsl_path *path)
+u32 fsl_mesh_load(struct fsl_mesh *mesh,
+	const fsl_name *name, const fsl_name_id *name_id,
+	const fsl_file *file, const fsl_path *path)
 {
-    fsl_mesh mesh_temp = {0};
-    fsl_fs_path path_temp[FSL_PATH_CAP] = {0};
-    str file_temp[FSL_ID_CAP] = {0};
-    str *extension = NULL;
-    fsl_mesh_format format = 0;
-    fsl_array vertex_buf = {0};
-    fsl_array index_buf = {0};
-    u32 i = 0;
-    b8 is_cooked = FALSE;
+	struct fsl_mesh mesh_temp = {0};
+	fsl_fs_path path_temp[FSL_PATH_CAP] = {0};
+	char file_temp[FSL_ID_CAP] = {0};
+	char *extension = NULL;
+	enum fsl_mesh_format format = 0;
+	struct fsl_array vertex_buf = {0};
+	struct fsl_array index_buf = {0};
+	u32 i = 0;
+	b8 is_cooked = FALSE;
 
-    if (!mesh)
-    {
-        LOGERROR(FSL_ERR_POINTER_NULL,
-                FSL_FLAG_LOG_NO_VERBOSE,
-                MSG_ACTION_SUBJECT_REASON_ERROR("Load Mesh", name_id, "Pointer `NULL`"));
-        return fsl_err;
-    }
+	if (!mesh) {
+		LOGERROR(FSL_ERR_POINTER_NULL,
+			FSL_FLAG_LOG_NO_VERBOSE,
+			MSG_ACTION_SUBJECT_REASON_ERROR("Load Mesh", name_id, "Pointer `NULL`"));
+		return fsl_err;
+	}
 
-    snprintf(path_temp, FSL_PATH_CAP, "%s%s", path, file);
-    snprintf(file_temp, FSL_ID_CAP, "%s", file);
-    is_cooked = mesh_is_cooked_internal(path_temp);
-    if (is_cooked)
-    {
-        extension = strrchr(file_temp, '.');
-        if (extension)
-        {
-            ++extension;
-            snprintf(extension, strlen(FSL_FILE_FORMAT_NAME_FOSSIL_MESH) + 1, "%s", FSL_FILE_FORMAT_NAME_FOSSIL_MESH);
-        }
+	snprintf(path_temp, FSL_PATH_CAP, "%s%s", path, file);
+	snprintf(file_temp, FSL_ID_CAP, "%s", file);
+	is_cooked = mesh_is_cooked_internal(path_temp);
+	if (is_cooked) {
+		extension = strrchr(file_temp, '.');
+		if (extension) {
+			++extension;
+			snprintf(extension, strlen(FSL_FILE_FORMAT_NAME_FOSSIL_MESH) + 1,
+				"%s", FSL_FILE_FORMAT_NAME_FOSSIL_MESH);
+		}
 
-        extension = strrchr(path_temp, '.');
-        if (extension)
-        {
-            ++extension;
-            snprintf(extension, strlen(FSL_FILE_FORMAT_NAME_FOSSIL_MESH) + 1, "%s", FSL_FILE_FORMAT_NAME_FOSSIL_MESH);
-        }
-    }
+		extension = strrchr(path_temp, '.');
+		if (extension) {
+			++extension;
+			snprintf(extension, strlen(FSL_FILE_FORMAT_NAME_FOSSIL_MESH) + 1,
+				"%s", FSL_FILE_FORMAT_NAME_FOSSIL_MESH);
+		}
+	}
 
-    if (!is_cooked && fsl_file_is_exists(path_temp, FALSE) != FSL_ERR_SUCCESS)
-    {
-        snprintf(path_temp, FSL_PATH_CAP, "%s%s", path, file);
-        LOGERROR(FSL_ERR_MESH_LOAD_FAIL,
-                FSL_FLAG_LOG_NO_VERBOSE,
-                MSG_ACTION_SUBJECT_REASON_ERROR("Load Mesh", path_temp, "File Not Found"));
-        return fsl_err;
-    }
+	if (!is_cooked && fsl_file_is_exists(path_temp, FALSE) != FSL_ERR_SUCCESS) {
+		snprintf(path_temp, FSL_PATH_CAP, "%s%s", path, file);
+		LOGERROR(FSL_ERR_MESH_LOAD_FAIL,
+			FSL_FLAG_LOG_NO_VERBOSE,
+			MSG_ACTION_SUBJECT_REASON_ERROR("Load Mesh", path_temp, "File Not Found"));
+		return fsl_err;
+	}
 
 fallback:
 
-    if (mesh_file_format_get_internal(file_temp, &format) != FSL_ERR_SUCCESS)
-        return fsl_err;
+	if (mesh_file_format_get_internal(file_temp, &format) != FSL_ERR_SUCCESS)
+		return fsl_err;
 
-    switch(format)
-    {
-        case FSL_MESH_FORMAT_FMESH:
-            if (mesh_load_fmesh_internal(path_temp, &vertex_buf, &index_buf) != FSL_ERR_SUCCESS)
-            {
-                for (i = 0; i < FSL_ID_CAP && (file_temp[i] || file[i]); ++i)
-                {
-                    if (file_temp[i] != file[i])
-                    {
-                        snprintf(path_temp, FSL_PATH_CAP, "%s%s", path, file);
-                        snprintf(file_temp, FSL_ID_CAP, "%s", file);
-                        format = 0;
-                        goto fallback;
-                    }
-                }
-                goto cleanup;
-            }
-            break;
-        case FSL_MESH_FORMAT_OBJ:
-            if (mesh_load_obj_internal(path_temp, &vertex_buf, &index_buf) != FSL_ERR_SUCCESS)
-                goto cleanup;
-            break;
-        case FSL_MESH_FORMAT_GLTF:
-            if (mesh_load_gltf_internal(path_temp, &vertex_buf, &index_buf) != FSL_ERR_SUCCESS)
-                goto cleanup;
-            break;
-        case FSL_MESH_FORMAT_GLB:
-            if (mesh_load_glb_internal(path_temp, &vertex_buf, &index_buf) != FSL_ERR_SUCCESS)
-                goto cleanup;
-            break;
-        default: /* error logging not needed here, already handled earlier */
-            return fsl_err;
-    }
+	switch(format) {
+	case FSL_MESH_FORMAT_FMESH:
+		if (mesh_load_fmesh_internal(path_temp,
+		    &vertex_buf, &index_buf) != FSL_ERR_SUCCESS) {
+			for (i = 0; i < FSL_ID_CAP && (file_temp[i] || file[i]); ++i) {
+				if (file_temp[i] != file[i]) {
+					snprintf(path_temp, FSL_PATH_CAP, "%s%s", path, file);
+					snprintf(file_temp, FSL_ID_CAP, "%s", file);
+					format = 0;
+					goto fallback;
+				}
+			}
+			goto cleanup;
+		}
+		break;
+	case FSL_MESH_FORMAT_OBJ:
+		if (mesh_load_obj_internal(path_temp, &vertex_buf, &index_buf) != FSL_ERR_SUCCESS)
+			goto cleanup;
+		break;
+	case FSL_MESH_FORMAT_GLTF:
+		if (mesh_load_gltf_internal(path_temp, &vertex_buf, &index_buf) != FSL_ERR_SUCCESS)
+			goto cleanup;
+		break;
+	case FSL_MESH_FORMAT_GLB:
+		if (mesh_load_glb_internal(path_temp, &vertex_buf, &index_buf) != FSL_ERR_SUCCESS)
+			goto cleanup;
+		break;
+	default: /* error logging not needed here, already handled earlier */
+		return fsl_err;
+	}
 
-    if (fsl_asset_metadata_set(&mesh_temp.asset, FSL_ASSET_MESH, name, name_id, file, path) != FSL_ERR_SUCCESS)
-    {
-        LOGERROR(FSL_ERR_MESH_GENERATION_FAIL,
-                FSL_FLAG_LOG_NO_VERBOSE,
-                MSG_ACTION_SUBJECT_REASON_ERROR("Load Mesh", name_id, "`fsl_asset_metadata_set()` Failed"));
-        goto cleanup;
-    }
+	if (fsl_asset_metadata_set(&mesh_temp.head, FSL_ASSET_MESH,
+	    name, name_id, file, path) != FSL_ERR_SUCCESS) {
+		LOGERROR(FSL_ERR_MESH_GENERATION_FAIL,
+			FSL_FLAG_LOG_NO_VERBOSE,
+			MSG_ACTION_SUBJECT_REASON_ERROR("Load Mesh", name_id, "`fsl_asset_metadata_set()` Failed"));
+		goto cleanup;
+	}
 
-    if (mesh_arrays_generate_internal(&mesh_temp, vertex_buf, index_buf) != FSL_ERR_SUCCESS)
-        goto cleanup;
+	if (mesh_arrays_generate_internal(&mesh_temp, vertex_buf, index_buf) != FSL_ERR_SUCCESS)
+		goto cleanup;
 
-    snprintf(path_temp, FSL_PATH_CAP, "%s%s", path, file);
-    extension = strrchr(path_temp, '.');
-    if (extension)
-    {
-        ++extension;
-        snprintf(extension, strlen(FSL_FILE_FORMAT_NAME_FOSSIL_MESH) + 1, "%s",
-                FSL_FILE_FORMAT_NAME_FOSSIL_MESH);
-    }
-    if (fsl_file_is_exists(path_temp, FALSE) != FSL_ERR_SUCCESS &&
-            mesh_export_fmesh_internal(path_temp, vertex_buf, index_buf) != FSL_ERR_SUCCESS)
-        goto cleanup;
+	snprintf(path_temp, FSL_PATH_CAP, "%s%s", path, file);
+	extension = strrchr(path_temp, '.');
+	if (extension) {
+		++extension;
+		snprintf(extension, strlen(FSL_FILE_FORMAT_NAME_FOSSIL_MESH) + 1, "%s",
+				FSL_FILE_FORMAT_NAME_FOSSIL_MESH);
+	}
+	if (fsl_file_is_exists(path_temp, FALSE) != FSL_ERR_SUCCESS &&
+	    mesh_export_fmesh_internal(path_temp, vertex_buf, index_buf) != FSL_ERR_SUCCESS)
+		goto cleanup;
 
-    fsl_mem_array_free(&vertex_buf);
-    fsl_mem_array_free(&index_buf);
+	fsl_mem_array_free(&vertex_buf);
+	fsl_mem_array_free(&index_buf);
 
-    mesh_temp.asset.initialized = TRUE;
-    *mesh = mesh_temp;
-    LOGTRACE(FSL_FLAG_LOG_NO_VERBOSE,
-            MSG_MESH_INIT(name_id));
+	mesh_temp.head.initialized = TRUE;
+	*mesh = mesh_temp;
+	LOGTRACE(FSL_FLAG_LOG_NO_VERBOSE,
+		MSG_MESH_INIT(name_id));
 
-    fsl_err = FSL_ERR_SUCCESS;
-    return fsl_err;
+	fsl_err = FSL_ERR_SUCCESS;
+	return fsl_err;
 
 cleanup:
 
-    fsl_mem_array_free(&vertex_buf);
-    fsl_mem_array_free(&index_buf);
-    fsl_mesh_free(&mesh_temp);
-    return fsl_err;
+	fsl_mem_array_free(&vertex_buf);
+	fsl_mem_array_free(&index_buf);
+	fsl_mesh_free(&mesh_temp);
+	return fsl_err;
 }
 
-void fsl_mesh_draw(const fsl_mesh *mesh, const fsl_camera *camera,
-        GLuint texture_id,
-        f32 pos_x, f32 pos_y, f32 pos_z,
-        f32 roll, f32 pitch, f32 yaw,
-        f32 scale_x, f32 scale_y, f32 scale_z)
+void fsl_mesh_draw(const struct fsl_mesh *mesh, const struct fsl_camera *camera,
+	GLuint texture_id,
+	f32 pos_x, f32 pos_y, f32 pos_z,
+	f32 roll, f32 pitch, f32 yaw,
+	f32 scale_x, f32 scale_y, f32 scale_z)
 {
-    f32 SROL = 0.0f, CROL = 0.0f, SPCH = 0.0f, CPCH = 0.0f, SYAW = 0.0f, CYAW = 0.0f;
-    m4f32 transform = {0};
-    m4f32 location = {0};
-    m4f32 rotation_roll = {0};
-    m4f32 rotation_pitch = {0};
-    m4f32 rotation_yaw = {0};
-    m4f32 scale = {0};
+	f32 SROL = 0.0f, CROL = 0.0f, SPCH = 0.0f, CPCH = 0.0f, SYAW = 0.0f, CYAW = 0.0f;
+	m4f32 transform = {0};
+	m4f32 location = {0};
+	m4f32 rotation_roll = {0};
+	m4f32 rotation_pitch = {0};
+	m4f32 rotation_yaw = {0};
+	m4f32 scale = {0};
 
-    SROL = fsl_sin_f32(roll * FSL_DEG2RAD);
-    CROL = fsl_cos_f32(roll * FSL_DEG2RAD);
-    SPCH = fsl_sin_f32(pitch * FSL_DEG2RAD);
-    CPCH = fsl_cos_f32(pitch * FSL_DEG2RAD);
-    SYAW = fsl_sin_f32(yaw * FSL_DEG2RAD);
-    CYAW = fsl_cos_f32(yaw * FSL_DEG2RAD);
+	SROL = fsl_sin_f32(roll * FSL_DEG2RAD);
+	CROL = fsl_cos_f32(roll * FSL_DEG2RAD);
+	SPCH = fsl_sin_f32(pitch * FSL_DEG2RAD);
+	CPCH = fsl_cos_f32(pitch * FSL_DEG2RAD);
+	SYAW = fsl_sin_f32(yaw * FSL_DEG2RAD);
+	CYAW = fsl_cos_f32(yaw * FSL_DEG2RAD);
 
-    location.a11 = 1.0f;
-    location.a22 = 1.0f;
-    location.a33 = 1.0f;
-    location.a41 = pos_x;
-    location.a42 = pos_y;
-    location.a43 = pos_z;
-    location.a44 = 1.0f;
+	location.a11 = 1.0f;
+	location.a22 = 1.0f;
+	location.a33 = 1.0f;
+	location.a41 = pos_x;
+	location.a42 = pos_y;
+	location.a43 = pos_z;
+	location.a44 = 1.0f;
 
-    rotation_roll.a11 = 1.0f;
-    rotation_roll.a22 = CROL;
-    rotation_roll.a23 = -SROL;
-    rotation_roll.a32 = SROL;
-    rotation_roll.a33 = CROL;
-    rotation_roll.a44 = 1.0f;
+	rotation_roll.a11 = 1.0f;
+	rotation_roll.a22 = CROL;
+	rotation_roll.a23 = -SROL;
+	rotation_roll.a32 = SROL;
+	rotation_roll.a33 = CROL;
+	rotation_roll.a44 = 1.0f;
 
-    rotation_pitch.a11 = CPCH;
-    rotation_pitch.a13 = -SPCH;
-    rotation_pitch.a22 = 1.0f;
-    rotation_pitch.a31 = SPCH;
-    rotation_pitch.a33 = CPCH;
-    rotation_pitch.a44 = 1.0f;
+	rotation_pitch.a11 = CPCH;
+	rotation_pitch.a13 = -SPCH;
+	rotation_pitch.a22 = 1.0f;
+	rotation_pitch.a31 = SPCH;
+	rotation_pitch.a33 = CPCH;
+	rotation_pitch.a44 = 1.0f;
 
-    rotation_yaw.a11 = CYAW;
-    rotation_yaw.a12 = -SYAW;
-    rotation_yaw.a21 = SYAW;
-    rotation_yaw.a22 = CYAW;
-    rotation_yaw.a33 = 1.0f;
-    rotation_yaw.a44 = 1.0f;
+	rotation_yaw.a11 = CYAW;
+	rotation_yaw.a12 = -SYAW;
+	rotation_yaw.a21 = SYAW;
+	rotation_yaw.a22 = CYAW;
+	rotation_yaw.a33 = 1.0f;
+	rotation_yaw.a44 = 1.0f;
 
-    scale.a11 = scale_x;
-    scale.a22 = scale_y;
-    scale.a33 = scale_z;
-    scale.a44 = 1.0f;
+	scale.a11 = scale_x;
+	scale.a22 = scale_y;
+	scale.a33 = scale_z;
+	scale.a44 = 1.0f;
 
-    transform = fsl_multiply_m4f32(scale, location);
-    transform = fsl_multiply_m4f32(rotation_pitch, transform);
-    transform = fsl_multiply_m4f32(rotation_yaw, transform);
-    transform = fsl_multiply_m4f32(transform, camera->projection.perspective);
+	transform = fsl_multiply_m4f32(scale, location);
+	transform = fsl_multiply_m4f32(rotation_pitch, transform);
+	transform = fsl_multiply_m4f32(rotation_yaw, transform);
+	transform = fsl_multiply_m4f32(transform, camera->projection.perspective);
 
-    glBindBuffer(GL_ARRAY_BUFFER, mesh->transform_buf.id);
-    glBufferData(GL_ARRAY_BUFFER, sizeof(m4f32), &transform, GL_DYNAMIC_DRAW);
-    glBindBuffer(GL_ARRAY_BUFFER, 0);
+	glBindBuffer(GL_ARRAY_BUFFER, mesh->transform_buf.id);
+	glBufferData(GL_ARRAY_BUFFER, sizeof(m4f32), &transform, GL_DYNAMIC_DRAW);
+	glBindBuffer(GL_ARRAY_BUFFER, 0);
 
-    glUseProgram(fsl_shader_buf[FSL_SHADER_INDEX_OBJECT].asset.id);
-    glActiveTexture(GL_TEXTURE0);
-    glBindTexture(GL_TEXTURE_2D, texture_id);
-    glBindVertexArray(mesh->vao);
-    glDrawElementsInstanced(GL_TRIANGLES, mesh->index_buf.len, GL_UNSIGNED_INT, NULL, 1);
+	glUseProgram(fsl_shader_buf[FSL_SHADER_INDEX_OBJECT].head.id);
+	glActiveTexture(GL_TEXTURE0);
+	glBindTexture(GL_TEXTURE_2D, texture_id);
+	glBindVertexArray(mesh->vao);
+	glDrawElementsInstanced(GL_TRIANGLES, mesh->index_buf.len, GL_UNSIGNED_INT, NULL, 1);
 
-    glBindVertexArray(0);
-    glBindTexture(GL_TEXTURE_2D, 0);
+	glBindVertexArray(0);
+	glBindTexture(GL_TEXTURE_2D, 0);
 }
 
-u32 fsl_mesh_generate(fsl_mesh *mesh,
-        const fsl_name *name, const fsl_name_id *name_id, const fsl_file *file, const fsl_path *path,
-        void (*attrib)(void), GLenum usage,
-        GLuint vertex_buf_len, GLuint index_buf_len, GLfloat *vertex_data, GLuint *index_data)
+u32 fsl_mesh_generate(struct fsl_mesh *mesh,
+	const fsl_name *name, const fsl_name_id *name_id,
+	const fsl_file *file, const fsl_path *path,
+	void attrib(void), GLenum usage,
+	GLuint vertex_buf_len, GLuint index_buf_len,
+	GLfloat *vertex_data, GLuint *index_data)
 {
-    fsl_draw_type draw_type = 0;
-    fsl_asset_metadata metadata = {0};
+	enum fsl_draw_type draw_type = 0;
+	struct fsl_asset_metadata metadata = {0};
 
-    switch(usage)
-    {
-        case GL_STREAM_DRAW:
-            draw_type = FSL_DRAW_TYPE_STREAM;
-            break;
-        case GL_STATIC_DRAW:
-            draw_type = FSL_DRAW_TYPE_STATIC;
-            break;
-        case GL_DYNAMIC_DRAW:
-            draw_type = FSL_DRAW_TYPE_DYNAMIC;
-            break;
-        default:
-            draw_type = FSL_DRAW_TYPE_STATIC;
-    }
+	switch(usage) {
+	case GL_STREAM_DRAW:
+		draw_type = FSL_DRAW_TYPE_STREAM;
+		break;
+	case GL_STATIC_DRAW:
+		draw_type = FSL_DRAW_TYPE_STATIC;
+		break;
+	case GL_DYNAMIC_DRAW:
+		draw_type = FSL_DRAW_TYPE_DYNAMIC;
+		break;
+	default:
+		draw_type = FSL_DRAW_TYPE_STATIC;
+	}
 
-    if (fsl_vbo_init(&mesh->vertex_buf, sizeof(GLfloat), vertex_buf_len, vertex_data,
-            GL_ARRAY_BUFFER, draw_type) != FSL_ERR_SUCCESS)
-    {
-        LOGERROR(FSL_ERR_MESH_GENERATION_FAIL,
-                FSL_FLAG_LOG_NO_VERBOSE,
-                MSG_ACTION_SUBJECT_REASON_ERROR("Generate Mesh", name_id, "`fsl_vbo_init()` Failed"));
-        goto cleanup;
-    }
+	if (fsl_vbo_init(&mesh->vertex_buf, sizeof(GLfloat), vertex_buf_len, vertex_data,
+	    GL_ARRAY_BUFFER, draw_type) != FSL_ERR_SUCCESS) {
+		LOGERROR(FSL_ERR_MESH_GENERATION_FAIL,
+			FSL_FLAG_LOG_NO_VERBOSE,
+			MSG_ACTION_SUBJECT_REASON_ERROR("Generate Mesh", name_id, "`fsl_vbo_init()` Failed"));
+		goto cleanup;
+	}
 
-    if (index_data && fsl_vbo_init(&mesh->index_buf, sizeof(GLuint), index_buf_len, index_data,
-            GL_ELEMENT_ARRAY_BUFFER, draw_type) != FSL_ERR_SUCCESS)
-    {
-        LOGERROR(FSL_ERR_MESH_GENERATION_FAIL,
-                FSL_FLAG_LOG_NO_VERBOSE,
-                MSG_ACTION_SUBJECT_REASON_ERROR("Generate Mesh", name_id, "`fsl_vbo_init()` Failed"));
-        goto cleanup;
-    }
+	if (index_data && fsl_vbo_init(&mesh->index_buf, sizeof(GLuint),
+	    index_buf_len, index_data, GL_ELEMENT_ARRAY_BUFFER, draw_type) != FSL_ERR_SUCCESS) {
+		LOGERROR(FSL_ERR_MESH_GENERATION_FAIL,
+			FSL_FLAG_LOG_NO_VERBOSE,
+			MSG_ACTION_SUBJECT_REASON_ERROR("Generate Mesh", name_id, "`fsl_vbo_init()` Failed"));
+		goto cleanup;
+	}
 
-    if (fsl_asset_metadata_set(&mesh->asset, FSL_ASSET_MESH, name, name_id, file, path) != FSL_ERR_SUCCESS)
-    {
-        LOGERROR(FSL_ERR_MESH_GENERATION_FAIL,
-                FSL_FLAG_LOG_NO_VERBOSE,
-                MSG_ACTION_SUBJECT_REASON_ERROR("Generate Mesh", name_id, "`fsl_asset_metadata_set()` Failed"));
-        goto cleanup;
-    }
+	if (fsl_asset_metadata_set(&mesh->head, FSL_ASSET_MESH,
+	    name, name_id, file, path) != FSL_ERR_SUCCESS) {
+		LOGERROR(FSL_ERR_MESH_GENERATION_FAIL,
+			FSL_FLAG_LOG_NO_VERBOSE,
+			MSG_ACTION_SUBJECT_REASON_ERROR("Generate Mesh", name_id, "`fsl_asset_metadata_set()` Failed"));
+		goto cleanup;
+	}
 
-    metadata = fsl_asset_metadata_get(mesh->asset);
+	metadata = fsl_asset_metadata_get(mesh->head);
 
-    /* ---- bind mesh ------------------------------------------------------- */
+	/* ---- bind mesh --------------------------------------------------- */
 
-    glGenVertexArrays(1, &mesh->vao);
-    glBindVertexArray(mesh->vao);
+	glGenVertexArrays(1, &mesh->vao);
+	glBindVertexArray(mesh->vao);
 
-    glBindBuffer(GL_ARRAY_BUFFER, mesh->vertex_buf.id);
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, mesh->index_buf.id);
+	glBindBuffer(GL_ARRAY_BUFFER, mesh->vertex_buf.id);
+	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, mesh->index_buf.id);
 
-    if (attrib) attrib();
+	if (attrib) attrib();
 
-    glBindVertexArray(0);
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);
-    glBindBuffer(GL_ARRAY_BUFFER, 0);
+	glBindVertexArray(0);
+	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);
+	glBindBuffer(GL_ARRAY_BUFFER, 0);
 
-    mesh->asset.initialized = TRUE;
-    LOGTRACE(FSL_FLAG_LOG_NO_VERBOSE,
-            MSG_MESH_INIT(metadata.name_id));
+	mesh->head.initialized = TRUE;
+	LOGTRACE(FSL_FLAG_LOG_NO_VERBOSE,
+			MSG_MESH_INIT(metadata.name_id));
 
-    fsl_err = FSL_ERR_SUCCESS;
-    return fsl_err;
+	fsl_err = FSL_ERR_SUCCESS;
+	return fsl_err;
 
 cleanup:
-
-    fsl_mesh_free(mesh);
-    fsl_err = FSL_ERR_MESH_GENERATION_FAIL;
-    return fsl_err;
+	fsl_mesh_free(mesh);
+	fsl_err = FSL_ERR_MESH_GENERATION_FAIL;
+	return fsl_err;
 }
 
-static u32 mesh_arrays_generate_internal(fsl_mesh *mesh, fsl_array vertex_buf, fsl_array index_buf)
+static u32 mesh_arrays_generate_internal(struct fsl_mesh *mesh,
+	struct fsl_array vertex_buf, struct fsl_array index_buf)
 {
-    u64 stride_vertex = 2 * sizeof(v3f32) + sizeof(v2f32);
-    u64 stride_instance = sizeof(m4f32);
-    fsl_asset_metadata metadata = {0};
-    i32 i = 0;
+	u64 stride_vertex = 2 * sizeof(v3f32) + sizeof(v2f32);
+	u64 stride_instance = sizeof(m4f32);
+	struct fsl_asset_metadata metadata = {0};
+	i32 i = 0;
 
-    metadata = fsl_asset_metadata_get(mesh->asset);
+	metadata = fsl_asset_metadata_get(mesh->head);
 
-    if (
-            fsl_mem_arena_push(&mem_arena_sub_data_internal, &mesh->vertex_buf.buf, vertex_buf.cursor,
-                stringf_internal("mesh_arrays_generate_internal().%s", metadata.name_id)) != FSL_ERR_SUCCESS ||
-            fsl_mem_arena_push(&mem_arena_sub_data_internal, &mesh->transform_buf.buf, stride_instance,
-                stringf_internal("mesh_arrays_generate_internal().%s", metadata.name_id)) != FSL_ERR_SUCCESS)
-    {
-        LOGERROR(FSL_ERR_MESH_GENERATION_FAIL,
-                FSL_FLAG_LOG_NO_VERBOSE,
-                MSG_ACTION_SUBJECT_REASON_ERROR("Generate Mesh Arrays", metadata.name_id, "`fsl_mem_arena_push()` Failed"));
-        goto cleanup;
-    }
+	if (fsl_mem_arena_push(&mem_arena_sub_data_internal,
+	    &mesh->vertex_buf.buf, vertex_buf.cursor,
+	    stringf_internal("mesh_arrays_generate_internal().%s",
+	    metadata.name_id)) != FSL_ERR_SUCCESS ||
 
-    if (index_buf.cursor &&
-            fsl_mem_arena_push(&mem_arena_sub_data_internal, &mesh->index_buf.buf, index_buf.cursor,
-                stringf_internal("mesh_arrays_generate_internal().%s", metadata.name_id)) != FSL_ERR_SUCCESS)
-    {
-        LOGERROR(FSL_ERR_MESH_GENERATION_FAIL,
-                FSL_FLAG_LOG_NO_VERBOSE,
-                MSG_ACTION_SUBJECT_REASON_ERROR("Generate Mesh Arrays", metadata.name_id, "`fsl_mem_arena_push()` Failed"));
-        goto cleanup;
-    }
+	    fsl_mem_arena_push(&mem_arena_sub_data_internal,
+	    &mesh->transform_buf.buf, stride_instance,
+	    stringf_internal("mesh_arrays_generate_internal().%s",
+	    metadata.name_id)) != FSL_ERR_SUCCESS) {
+		LOGERROR(FSL_ERR_MESH_GENERATION_FAIL,
+			FSL_FLAG_LOG_NO_VERBOSE,
+			MSG_ACTION_SUBJECT_REASON_ERROR("Generate Mesh Arrays", metadata.name_id, "`fsl_mem_arena_push()` Failed"));
+		goto cleanup;
+	}
 
-    /* ---- bind mesh ------------------------------------------------------- */
+	if (index_buf.cursor &&
+	    fsl_mem_arena_push(&mem_arena_sub_data_internal,
+	    &mesh->index_buf.buf, index_buf.cursor,
+	    stringf_internal("mesh_arrays_generate_internal().%s",
+	    metadata.name_id)) != FSL_ERR_SUCCESS) {
+		LOGERROR(FSL_ERR_MESH_GENERATION_FAIL,
+			FSL_FLAG_LOG_NO_VERBOSE,
+			MSG_ACTION_SUBJECT_REASON_ERROR("Generate Mesh Arrays", metadata.name_id, "`fsl_mem_arena_push()` Failed"));
+		goto cleanup;
+	}
 
-    glGenVertexArrays(1, &mesh->vao);
-    glBindVertexArray(mesh->vao);
+	/* ---- bind mesh --------------------------------------------------- */
 
-    fsl_vbo_init(&mesh->vertex_buf, 1, vertex_buf.cursor, vertex_buf.buf,
-            GL_ARRAY_BUFFER, FSL_DRAW_TYPE_STATIC);
+	glGenVertexArrays(1, &mesh->vao);
+	glBindVertexArray(mesh->vao);
 
-    if (index_buf.cursor)
-        fsl_vbo_init(&mesh->index_buf, 1, index_buf.cursor, index_buf.buf,
-                GL_ELEMENT_ARRAY_BUFFER, FSL_DRAW_TYPE_STATIC);
+	fsl_vbo_init(&mesh->vertex_buf, 1, vertex_buf.cursor, vertex_buf.buf,
+		GL_ARRAY_BUFFER, FSL_DRAW_TYPE_STATIC);
 
-    /* position */
-    glEnableVertexAttribArray(0);
-    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, stride_vertex, (void*)0);
+	if (index_buf.cursor)
+		fsl_vbo_init(&mesh->index_buf, 1, index_buf.cursor, index_buf.buf,
+			GL_ELEMENT_ARRAY_BUFFER, FSL_DRAW_TYPE_STATIC);
 
-    /* normal */
-    glEnableVertexAttribArray(1);
-    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, stride_vertex, (void*)(3 * sizeof(GLfloat)));
+	/* position */
+	glEnableVertexAttribArray(0);
+	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, stride_vertex, (void*)0);
 
-    /* uv */
-    glEnableVertexAttribArray(2);
-    glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, stride_vertex, (void*)(6 * sizeof(GLfloat)));
+	/* normal */
+	glEnableVertexAttribArray(1);
+	glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, stride_vertex,
+		(void*)(3 * sizeof(GLfloat)));
 
-    fsl_vbo_init(&mesh->transform_buf, sizeof(GLfloat), 16, NULL,
-            GL_ARRAY_BUFFER, FSL_DRAW_TYPE_DYNAMIC);
+	/* uv */
+	glEnableVertexAttribArray(2);
+	glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, stride_vertex,
+		(void*)(6 * sizeof(GLfloat)));
 
-    /* transform */
-    for (i = 0; i < 4; ++i)
-    {
-        glEnableVertexAttribArray(3 + i);
-        glVertexAttribPointer(3 + i, 4, GL_FLOAT, GL_FALSE, stride_instance,
-                (void*)(i * 4 * sizeof(GLfloat)));
-        glVertexAttribDivisor(3 + i, 1);
-    }
+	fsl_vbo_init(&mesh->transform_buf, sizeof(GLfloat), 16, NULL,
+		GL_ARRAY_BUFFER, FSL_DRAW_TYPE_DYNAMIC);
 
-    glBindVertexArray(0);
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);
-    glBindBuffer(GL_ARRAY_BUFFER, 0);
+	/* transform */
+	for (i = 0; i < 4; ++i) {
+		glEnableVertexAttribArray(3 + i);
+		glVertexAttribPointer(3 + i, 4, GL_FLOAT, GL_FALSE, stride_instance,
+			(void*)(i * 4 * sizeof(GLfloat)));
+		glVertexAttribDivisor(3 + i, 1);
+	}
 
-    fsl_err = FSL_ERR_SUCCESS;
-    return fsl_err;
+	glBindVertexArray(0);
+	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);
+	glBindBuffer(GL_ARRAY_BUFFER, 0);
+
+	fsl_err = FSL_ERR_SUCCESS;
+	return fsl_err;
 
 cleanup:
-
-    fsl_mesh_free(mesh);
-    fsl_err = FSL_ERR_MESH_GENERATION_FAIL;
-    return fsl_err;
+	fsl_mesh_free(mesh);
+	fsl_err = FSL_ERR_MESH_GENERATION_FAIL;
+	return fsl_err;
 }
 
-void fsl_mesh_free(fsl_mesh *mesh)
+void fsl_mesh_free(struct fsl_mesh *mesh)
 {
-    fsl_mesh nomesh = {0};
+	struct fsl_mesh nomesh = {0};
 
-    if (!mesh || !mesh->asset.initialized)
-        return;
+	if (!mesh || !mesh->head.initialized)
+		return;
 
-    if (mesh->vertex_buf.initialized)
-        fsl_vbo_free(&mesh->vertex_buf);
+	if (mesh->vertex_buf.initialized)
+		fsl_vbo_free(&mesh->vertex_buf);
 
-    if (mesh->index_buf.initialized)
-        fsl_vbo_free(&mesh->index_buf);
+	if (mesh->index_buf.initialized)
+		fsl_vbo_free(&mesh->index_buf);
 
-    if (mesh->transform_buf.initialized)
-        fsl_vbo_free(&mesh->transform_buf);
+	if (mesh->transform_buf.initialized)
+		fsl_vbo_free(&mesh->transform_buf);
 
-    if (mesh->asset.initialized)
-    {
-        mesh->asset.initialized = FALSE;
-        glDeleteVertexArrays(1, &mesh->vao);
-    }
+	if (mesh->head.initialized) {
+		mesh->head.initialized = FALSE;
+		glDeleteVertexArrays(1, &mesh->vao);
+	}
 
-    LOGTRACE(FSL_FLAG_LOG_NO_VERBOSE,
-            MSG_MESH_UNLOAD(fsl_mem_handle_get(mesh->asset.name_id)));
-    *mesh = nomesh;
+	LOGTRACE(FSL_FLAG_LOG_NO_VERBOSE,
+		MSG_MESH_UNLOAD(fsl_mem_handle_get(mesh->head.name_id)));
+	*mesh = nomesh;
 }

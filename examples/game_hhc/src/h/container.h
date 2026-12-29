@@ -3,13 +3,14 @@
 
 #include "deps/fossil/common/types.h"
 
-#define CONTAINER_HOTBAR_SLOTS_MAX 10
-#define CONTAINER_INVENTORY_SLOTS_MAX (CONTAINER_HOTBAR_SLOTS_MAX * 4)
+#define CONTAINER_ROW_MAX 10
+#define CONTAINER_INVENTORY_MAX (CONTAINER_ROW_MAX * 5)
+#define CONTAINER_INVENTORY_HOTBAR_OFFSET (CONTAINER_INVENTORY_MAX - CONTAINER_ROW_MAX)
 
-typedef struct hhc_container_slot
-{
+struct container_slot {
     u32 id;
     u32 count;
-} hhc_container_slot;
+    void *data;
+}; /* container_slot */
 
 #endif /* HHC_CONTAINER_H */

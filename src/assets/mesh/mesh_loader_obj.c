@@ -41,31 +41,29 @@
 
 #define HASH_TABLE_MAX 8192
 
-typedef struct hash_node hash_node;
+struct hash_node;
 
-struct hash_node
-{
-    u64 hash;
-    u64 index;
-    hash_node *next;
+struct hash_node {
+	u64 hash;
+	u64 index;
+	struct hash_node *next;
 }; /* hash_node */
 
-struct vertex_indices
-{
-    u32 pos;
-    u32 normal;
-    u32 uv;
+struct vertex_indices {
+	u32 pos;
+	u32 normal;
+	u32 uv;
 }; /* vertex_indices */
 
-struct triangle_indices
-{
-    u32 first;
-    u32 curr;
-    u32 prev;
+struct triangle_indices {
+	u32 first;
+	u32 curr;
+	u32 prev;
 }; /* triangle_indices */
 
 /**
- *  @brief extract vertex index data from face vertex string (e.g., "f 1/2/4", "f v1/vt2/vn4").
+ *  @brief extract vertex index data from face vertex string. (e.g., "f 1/2/4",
+ *  "f v1/vt2/vn4")
  *
  *  @internal
  *
@@ -78,255 +76,240 @@ struct triangle_indices
  *
  *  @remark result indices are 1-based so to separate 0 (first index) from 0 (no index).
  */
-static void vertex_indices_get_internal(str *token, struct vertex_indices *vertex,
-        fsl_len pos_len, fsl_len uv_len, fsl_len normal_len);
+static void vertex_indices_get_internal(char *token, struct vertex_indices *vertex,
+	fsl_len pos_len, fsl_len uv_len, fsl_len normal_len);
 
-u32 mesh_load_obj_internal(const fsl_fs_path *path, fsl_array *vertex_dst, fsl_array *index_dst)
+u32 mesh_load_obj_internal(const fsl_fs_path *path,
+	struct fsl_array *vertex_dst, struct fsl_array *index_dst)
 {
-    FILE *file = NULL;
-    str line_buf[FSL_STRING_MAX] = {0};
-    str *line = NULL;
-    str *token = NULL;
-    str *token_save[1] = {0};
-    str delim[] = " ";
-    u32 i = 0;
-    u32 err_cache = 0;
+	FILE *file = NULL;
+	char line_buf[FSL_STRING_MAX] = {0};
+	char *line = NULL;
+	char *token = NULL;
+	char *token_save[1] = {0};
+	char delim[] = " ";
+	u32 i = 0;
+	u32 err_cache = 0;
 
-    fsl_mesh_vertex vertex = {0};
-    fsl_mesh_vertex novertex = {0}; /* to zero-out `vertex` */
-    struct vertex_indices vertex_indices = {0};
-    struct triangle_indices triangle = {0};
-    f32 vertex_w = 0.0f;
-    u64 vertex_hash = 0;
-    u64 vertex_hash_index = 0;
+	struct fsl_mesh_vertex vertex = {0};
+	struct fsl_mesh_vertex novertex = {0}; /* to zero-out `vertex` */
+	struct vertex_indices vertex_indices = {0};
+	struct triangle_indices triangle = {0};
+	f32 vertex_w = 0.0f;
+	u64 vertex_hash = 0;
+	u64 vertex_hash_index = 0;
 
-    fsl_array vertex_buf = {0};
-    fsl_array uv_buf = {0};
-    fsl_array normal_buf = {0};
+	struct fsl_array vertex_buf = {0};
+	struct fsl_array uv_buf = {0};
+	struct fsl_array normal_buf = {0};
 
-    hash_node *node_curr = NULL;
-    hash_node *node_new = NULL;
-    hash_node *hash_table = NULL;
-    u64 bucket_index = 0;
-    b8 hash_found = FALSE;
+	struct hash_node *node_curr = NULL;
+	struct hash_node *node_new = NULL;
+	struct hash_node *hash_table = NULL;
+	u64 bucket_index = 0;
+	b8 hash_found = FALSE;
 
-    if (
-            fsl_mem_map((void*)&hash_table, HASH_TABLE_MAX * sizeof(hash_node),
-                "mesh_load_obj_internal().hash_table") != FSL_ERR_SUCCESS ||
-            fsl_mem_array_init(&vertex_buf) != FSL_ERR_SUCCESS ||
-            fsl_mem_array_init(&uv_buf) != FSL_ERR_SUCCESS ||
-            fsl_mem_array_init(&normal_buf) != FSL_ERR_SUCCESS ||
-            fsl_mem_array_init(vertex_dst) != FSL_ERR_SUCCESS)
-        goto cleanup;
+	if (fsl_mem_map((void*)&hash_table, HASH_TABLE_MAX * sizeof(struct hash_node),
+	    "mesh_load_obj_internal().hash_table") != FSL_ERR_SUCCESS ||
+	    fsl_mem_array_init(&vertex_buf) != FSL_ERR_SUCCESS ||
+	    fsl_mem_array_init(&uv_buf) != FSL_ERR_SUCCESS ||
+	    fsl_mem_array_init(&normal_buf) != FSL_ERR_SUCCESS ||
+	    fsl_mem_array_init(vertex_dst) != FSL_ERR_SUCCESS)
+		goto cleanup;
 
-    if ((file = fopen(path, "rb")) == NULL)
-    {
-        LOGERROR(FSL_ERR_FILE_OPEN_FAIL,
-                FSL_FLAG_LOG_NO_VERBOSE,
-                MSG_FILE_OPEN_FAIL(path));
-        return fsl_err;
-    }
+	if ((file = fopen(path, "rb")) == NULL) {
+		LOGERROR(FSL_ERR_FILE_OPEN_FAIL,
+			FSL_FLAG_LOG_NO_VERBOSE,
+			MSG_FILE_OPEN_FAIL(path));
+		return fsl_err;
+	}
 
-    while (fgets(line_buf, FSL_STRING_MAX, file) != NULL)
-    {
-        line = line_buf;
-        fsl_non_printable_strip(line_buf);
-        fsl_whitespace_skip(&line);
-        if (!line[0] || line[0] == '#')
-            continue;
+	while (fgets(line_buf, FSL_STRING_MAX, file) != NULL) {
+		line = line_buf;
+		fsl_non_printable_strip(line_buf);
+		fsl_whitespace_skip(&line);
+		if (!line[0] || line[0] == '#')
+			continue;
 
-        token = strtok_r(line, delim, &token_save[0]);
+		token = strtok_r(line, delim, &token_save[0]);
 
-        if (token[0] == 'v')
-        {
-            if (!token[1])
-            {
-                token = strtok_r(NULL, delim, &token_save[0]);
-                fsl_str_to_f32(token, &vertex.pos.x);
+		if (token[0] == 'v') {
+			if (!token[1]) {
+				token = strtok_r(NULL, delim, &token_save[0]);
+				fsl_str_to_f32(token, &vertex.pos.x);
 
-                token = strtok_r(NULL, delim, &token_save[0]);
-                fsl_str_to_f32(token, &vertex.pos.y);
+				token = strtok_r(NULL, delim, &token_save[0]);
+				fsl_str_to_f32(token, &vertex.pos.y);
 
-                token = strtok_r(NULL, delim, &token_save[0]);
-                fsl_str_to_f32(token, &vertex.pos.z);
+				token = strtok_r(NULL, delim, &token_save[0]);
+				fsl_str_to_f32(token, &vertex.pos.z);
 
-                token = strtok_r(NULL, delim, &token_save[0]);
-                if (token)
-                    fsl_str_to_f32(token, &vertex_w);
-                else
-                    vertex_w = 1.0;
+				token = strtok_r(NULL, delim, &token_save[0]);
+				if (token)
+					fsl_str_to_f32(token, &vertex_w);
+				else
+					vertex_w = 1.0;
 
-                if (vertex_w != 0.0)
-                {
-                    vertex.pos.x /= vertex_w;
-                    vertex.pos.y /= vertex_w;
-                    vertex.pos.z /= vertex_w;
-                }
+				if (vertex_w != 0.0) {
+					vertex.pos.x /= vertex_w;
+					vertex.pos.y /= vertex_w;
+					vertex.pos.z /= vertex_w;
+				}
 
-                fsl_mem_array_push(&vertex_buf, &vertex.pos, sizeof(v3f32));
-            }
-            else if (token[1] == 't' && !token[2])
-            {
-                token = strtok_r(NULL, delim, &token_save[0]);
-                fsl_str_to_f32(token, &vertex.uv.x);
+				fsl_mem_array_push(&vertex_buf, &vertex.pos, sizeof(v3f32));
+			} else if (token[1] == 't' && !token[2]) {
+				token = strtok_r(NULL, delim, &token_save[0]);
+				fsl_str_to_f32(token, &vertex.uv.x);
 
-                token = strtok_r(NULL, delim, &token_save[0]);
-                if (token)
-                    fsl_str_to_f32(token, &vertex.uv.y);
-                else
-                    vertex.uv.y = 0.0;
+				token = strtok_r(NULL, delim, &token_save[0]);
+				if (token)
+					fsl_str_to_f32(token, &vertex.uv.y);
+				else
+					vertex.uv.y = 0.0;
 
-                fsl_mem_array_push(&uv_buf, &vertex.uv, sizeof(v2f32));
-            }
-            else if (token[1] == 'n' && !token[2])
-            {
-                token = strtok_r(NULL, delim, &token_save[0]);
-                fsl_str_to_f32(token, &vertex.normal.x);
+				fsl_mem_array_push(&uv_buf, &vertex.uv, sizeof(v2f32));
+			} else if (token[1] == 'n' && !token[2]) {
+				token = strtok_r(NULL, delim, &token_save[0]);
+				fsl_str_to_f32(token, &vertex.normal.x);
 
-                token = strtok_r(NULL, delim, &token_save[0]);
-                fsl_str_to_f32(token, &vertex.normal.y);
+				token = strtok_r(NULL, delim, &token_save[0]);
+				fsl_str_to_f32(token, &vertex.normal.y);
 
-                token = strtok_r(NULL, delim, &token_save[0]);
-                fsl_str_to_f32(token, &vertex.normal.z);
+				token = strtok_r(NULL, delim, &token_save[0]);
+				fsl_str_to_f32(token, &vertex.normal.z);
 
-                fsl_mem_array_push(&normal_buf, &vertex.normal, sizeof(v3f32));
-            }
-        }
-        else if (token[0] == 'f' && token[1] == '\0')
-        {
-            if (!index_dst->cap && fsl_mem_array_init(index_dst) != FSL_ERR_SUCCESS)
-                goto cleanup;
+				fsl_mem_array_push(&normal_buf, &vertex.normal, sizeof(v3f32));
+			}
+		} else if (token[0] == 'f' && token[1] == '\0') {
+			if (!index_dst->cap && fsl_mem_array_init(index_dst) != FSL_ERR_SUCCESS)
+				goto cleanup;
 
-            i = 0;
-            while ((token = strtok_r(NULL, delim, &token_save[0])) != NULL)
-            {
-                vertex_indices_get_internal(token, &vertex_indices,
-                        vertex_buf.cursor / sizeof(v3f32),
-                        uv_buf.cursor / sizeof(v2f32),
-                        normal_buf.cursor / sizeof(v3f32));
-                vertex_hash = fsl_hash_djb2_u64(&vertex_indices, 3 * sizeof(u32));
-                bucket_index = vertex_hash & (HASH_TABLE_MAX - 1);
-                node_curr = &hash_table[bucket_index];
+			i = 0;
+			while ((token = strtok_r(NULL, delim, &token_save[0])) != NULL) {
+				vertex_indices_get_internal(token, &vertex_indices,
+					vertex_buf.cursor / sizeof(v3f32),
+					uv_buf.cursor / sizeof(v2f32),
+					normal_buf.cursor / sizeof(v3f32));
+				vertex_hash = fsl_hash_djb2_u64(&vertex_indices, 3 * sizeof(u32));
+				bucket_index = vertex_hash & (HASH_TABLE_MAX - 1);
+				node_curr = &hash_table[bucket_index];
 
-                while (node_curr)
-                {
-                    if (node_curr->hash == vertex_hash)
-                    {
-                        vertex_hash_index = node_curr->index;
-                        hash_found = TRUE;
-                        break;
-                    }
-                    node_curr = node_curr->next;
-                }
+				while (node_curr) {
+					if (node_curr->hash == vertex_hash) {
+						vertex_hash_index = node_curr->index;
+						hash_found = TRUE;
+						break;
+					}
+					node_curr = node_curr->next;
+				}
 
-                if (!hash_found)
-                {
-                    node_new = &hash_table[bucket_index];
-                    node_new->hash = vertex_hash;
-                    node_new->index = vertex_dst->cursor / sizeof(fsl_mesh_vertex);
-                    node_new->next = node_curr;
+				if (!hash_found) {
+					node_new = &hash_table[bucket_index];
+					node_new->hash = vertex_hash;
+					node_new->index = vertex_dst->cursor /
+						sizeof(struct fsl_mesh_vertex);
+					node_new->next = node_curr;
 
-                    vertex_hash_index = node_new->index;
-                    vertex = novertex;
-                    if (vertex_indices.pos)
-                        vertex.pos = *((v3f32*)vertex_buf.buf + vertex_indices.pos - 1);
-                    if (vertex_indices.uv)
-                        vertex.uv = *((v2f32*)uv_buf.buf + vertex_indices.uv - 1);
-                    if (vertex_indices.normal)
-                        vertex.normal = *((v3f32*)normal_buf.buf + vertex_indices.normal - 1);
-                    fsl_mem_array_push(vertex_dst, &vertex, sizeof(fsl_mesh_vertex));
-                }
+					vertex_hash_index = node_new->index;
+					vertex = novertex;
+					if (vertex_indices.pos)
+						vertex.pos = *((v3f32*)vertex_buf.buf +
+							vertex_indices.pos - 1);
+					if (vertex_indices.uv)
+						vertex.uv = *((v2f32*)uv_buf.buf +
+							vertex_indices.uv - 1);
+					if (vertex_indices.normal)
+						vertex.normal = *((v3f32*)normal_buf.buf +
+							vertex_indices.normal - 1);
+					fsl_mem_array_push(vertex_dst, &vertex,
+						sizeof(struct fsl_mesh_vertex));
+				}
 
-                triangle.curr = vertex_hash_index;
-                if (i == 0)
-                    triangle.first = triangle.curr;
-                else if (i > 1)
-                    fsl_mem_array_push(index_dst, &triangle, 3 * sizeof(u32));
-                triangle.prev = triangle.curr;
-                ++i;
-            }
-        }
-    }
+				triangle.curr = vertex_hash_index;
+				if (i == 0)
+					triangle.first = triangle.curr;
+				else if (i > 1)
+					fsl_mem_array_push(index_dst, &triangle, 3 * sizeof(u32));
+				triangle.prev = triangle.curr;
+				++i;
+			}
+		}
+	}
 
-    fclose(file);
-    fsl_mem_unmap((void*)&hash_table, HASH_TABLE_MAX * sizeof(hash_node*),
-            "mesh_load_obj_internal().hash_table");
-    fsl_mem_array_free(&vertex_buf);
-    fsl_mem_array_free(&uv_buf);
-    fsl_mem_array_free(&normal_buf);
+	fclose(file);
+	fsl_mem_unmap((void*)&hash_table, HASH_TABLE_MAX * sizeof(struct hash_node *),
+		"mesh_load_obj_internal().hash_table");
+	fsl_mem_array_free(&vertex_buf);
+	fsl_mem_array_free(&uv_buf);
+	fsl_mem_array_free(&normal_buf);
 
-    fsl_err = FSL_ERR_SUCCESS;
-    return fsl_err;
+	fsl_err = FSL_ERR_SUCCESS;
+	return fsl_err;
 
 cleanup:
-
-    if (file)
-        fclose(file);
-    err_cache = fsl_err;
-    fsl_mem_unmap((void*)&hash_table, HASH_TABLE_MAX * sizeof(hash_node*),
-            "mesh_load_obj_internal().hash_table");
-    fsl_mem_array_free(vertex_dst);
-    fsl_mem_array_free(index_dst);
-    fsl_mem_array_free(&vertex_buf);
-    fsl_mem_array_free(&uv_buf);
-    fsl_mem_array_free(&normal_buf);
-    fsl_err = err_cache;
-    return fsl_err;
+	if (file)
+		fclose(file);
+	err_cache = fsl_err;
+	fsl_mem_unmap((void*)&hash_table, HASH_TABLE_MAX * sizeof(struct hash_node *),
+		"mesh_load_obj_internal().hash_table");
+	fsl_mem_array_free(vertex_dst);
+	fsl_mem_array_free(index_dst);
+	fsl_mem_array_free(&vertex_buf);
+	fsl_mem_array_free(&uv_buf);
+	fsl_mem_array_free(&normal_buf);
+	fsl_err = err_cache;
+	return fsl_err;
 }
 
-static void vertex_indices_get_internal(str *token, struct vertex_indices *vertex,
-        fsl_len pos_len, fsl_len uv_len, fsl_len normal_len)
+static void vertex_indices_get_internal(char *token, struct vertex_indices *vertex,
+	fsl_len pos_len, fsl_len uv_len, fsl_len normal_len)
 {
-    str *p = token;
-    str temp[FSL_ID_CAP] = {0};
-    u32 i = 0;
-    u32 j = 0;
-    i32 sign = 1;
-    i64 index[3] = {0};
-    fsl_len len[3] = {0};
-    len[0] = pos_len;
-    len[1] = uv_len;
-    len[2] = normal_len;
+	char *p = token;
+	char temp[FSL_ID_CAP] = {0};
+	u32 i = 0;
+	u32 j = 0;
+	i32 sign = 1;
+	i64 index[3] = {0};
+	fsl_len len[3] = {0};
+	len[0] = pos_len;
+	len[1] = uv_len;
+	len[2] = normal_len;
 
-    vertex->pos = 0;
-    vertex->uv = 0;
-    vertex->normal = 0;
+	vertex->pos = 0;
+	vertex->uv = 0;
+	vertex->normal = 0;
 
-    for (; i < 3; ++i, j = 0, sign = 1)
-    {
-        while(*p && *p != '/')
-        {
-            if (fsl_is_digit(*p) || *p == '-')
-            {
-                if (*p == '-')
-                {
-                    sign = -1;
-                    ++p;
-                    while (*p && !fsl_is_digit(*p) && *p != '/')
-                        ++p;
-                }
+	for (; i < 3; ++i, j = 0, sign = 1) {
+		while(*p && *p != '/') {
+			if (fsl_is_digit(*p) || *p == '-') {
+				if (*p == '-') {
+					sign = -1;
+					++p;
+					while (*p && !fsl_is_digit(*p) && *p != '/')
+						++p;
+				}
 
-                while (*p && fsl_is_digit(*p))
-                    temp[j++] = *p++;
-                temp[j] = 0;
-                fsl_str_to_i64(temp, &index[i]);
-                index[i] *= sign;
-                if (len[i] && index[i] != (i64)len[i])
-                    index[i] = fsl_mod_i64(index[i], len[i]);
-                if (sign < 0)
-                    ++index[i];
-                break;
-            }
-            ++p;
-        }
+				while (*p && fsl_is_digit(*p))
+					temp[j++] = *p++;
+				temp[j] = 0;
+				fsl_str_to_i64(temp, &index[i]);
+				index[i] *= sign;
+				if (len[i] && index[i] != (i64)len[i])
+					index[i] = fsl_mod_i64(index[i], len[i]);
+				if (sign < 0)
+					++index[i];
+				break;
+			}
+			++p;
+		}
 
-        while (*p && !fsl_is_digit(*p) && *p != '/')
-            ++p;
-        if (*p == '/')
-            ++p;
-    }
+		while (*p && !fsl_is_digit(*p) && *p != '/')
+			++p;
+		if (*p == '/')
+			++p;
+	}
 
-    vertex->pos = (u32)index[0];
-    vertex->uv = (u32)index[1];
-    vertex->normal = (u32)index[2];
+	vertex->pos = (u32)index[0];
+	vertex->uv = (u32)index[1];
+	vertex->normal = (u32)index[2];
 }

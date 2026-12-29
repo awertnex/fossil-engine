@@ -26,21 +26,22 @@
 
 #include "assets.h"
 
-void fsl_model_draw(const fsl_model *model, const fsl_camera *camera,
-        GLuint texture_id)
+void fsl_model_draw(const struct fsl_model *model,
+	const struct fsl_camera *camera, GLuint texture_id)
 {
-    m4f32 transform = fsl_multiply_m4f32(model->mat_model, camera->projection.perspective);
+	m4f32 transform = fsl_multiply_m4f32(model->mat_model, camera->projection.perspective);
 
-    glBindBuffer(GL_ARRAY_BUFFER, model->mesh.transform_buf.id);
-    glBufferData(GL_ARRAY_BUFFER, sizeof(m4f32), &transform, GL_DYNAMIC_DRAW);
-    glBindBuffer(GL_ARRAY_BUFFER, 0);
+	glBindBuffer(GL_ARRAY_BUFFER, model->mesh.transform_buf.id);
+	glBufferData(GL_ARRAY_BUFFER, sizeof(m4f32), &transform, GL_DYNAMIC_DRAW);
+	glBindBuffer(GL_ARRAY_BUFFER, 0);
 
-    glUseProgram(fsl_shader_buf[FSL_SHADER_INDEX_OBJECT].asset.id);
-    glActiveTexture(GL_TEXTURE0);
-    glBindTexture(GL_TEXTURE_2D, texture_id);
-    glBindVertexArray(model->mesh.vao);
-    glDrawElementsInstanced(GL_TRIANGLES, model->mesh.index_buf.len, GL_UNSIGNED_INT, NULL, 1);
+	glUseProgram(fsl_shader_buf[FSL_SHADER_INDEX_OBJECT].head.id);
+	glActiveTexture(GL_TEXTURE0);
+	glBindTexture(GL_TEXTURE_2D, texture_id);
+	glBindVertexArray(model->mesh.vao);
+	glDrawElementsInstanced(GL_TRIANGLES, model->mesh.index_buf.len,
+		GL_UNSIGNED_INT, NULL, 1);
 
-    glBindVertexArray(0);
-    glBindTexture(GL_TEXTURE_2D, 0);
+	glBindVertexArray(0);
+	glBindTexture(GL_TEXTURE_2D, 0);
 }

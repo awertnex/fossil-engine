@@ -25,8 +25,6 @@
 #ifndef FSL_STRING_INTERNAL_H
 #define FSL_STRING_INTERNAL_H
 
-#include "../common/types.h"
-
 /**
  *  @brief write temporary formatted string.
  *
@@ -41,6 +39,6 @@
  *
  *  @return static formatted string.
  */
-str *stringf_internal(const str *format, ...);
+char *stringf_internal(const char *format, ...);
 
 #endif /* FSL_STRING_INTERNAL_H */

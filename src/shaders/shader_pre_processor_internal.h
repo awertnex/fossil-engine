@@ -40,7 +40,7 @@
  *
  *  @return `NULL` on failure and @ref fsl_err is set accordingly.
  */
-str *shader_pre_process_internal(const str *path, u64 *file_len);
+char *shader_pre_process_internal(const char *path, u64 *file_len);
 
 /**
  *  @brief get shader type based on file name conventions.
@@ -53,6 +53,6 @@ str *shader_pre_process_internal(const str *path, u64 *file_len);
  *
  *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
-u32 fsl_shader_type_get_internal(const str *file, GLenum *type);
+u32 fsl_shader_type_get_internal(const char *file, GLenum *type);
 
 #endif /* FSL_SHADER_PRE_PROCESSOR_INTERNAL_H */

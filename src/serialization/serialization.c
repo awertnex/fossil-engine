@@ -27,32 +27,32 @@
 
 #define SERIALIZE_DATA_FUNC_IMPL(src, size, len) \
 { \
-    memcpy((void*)dst, (const void *)src, size * len); \
-    return size * len; \
+	memcpy((void *)dst, (const void *)src, size * len); \
+	return size * len; \
 }
 
 #define SERIALIZE_ENDIAN_FUNC_IMPL(func, src, type, size) \
 { \
-    type tmp = 0; \
-    memcpy((void*)&tmp, (const void *)src, size); \
-    tmp = func(tmp); \
-    memcpy((void*)dst, (const void *)&tmp, size); \
-    return size; \
+	type tmp = 0; \
+	memcpy((void *)&tmp, (const void *)src, size); \
+	tmp = func(tmp); \
+	memcpy((void *)dst, (const void *)&tmp, size); \
+	return size; \
 }
 
 #define SERIALIZE_ENDIAN_BUF_FUNC_IMPL(func, src, type, size, len) \
 { \
-    type b = 0; \
-    const type *s = (const type *)src; \
-    const type *e = s + len; \
-    type *d = (type*)dst; \
-    for (; s < e; ++s, ++d) \
-    { \
-        memcpy((void*)&b, (const void *)s, size); \
-        b = func(b); \
-        memcpy((void*)d, (const void *)&b, size); \
-    } \
-    return size * len; \
+	type b = 0; \
+	const type *s = (const type *)src; \
+	const type *e = s + len; \
+	type *d = (type *)dst; \
+	for (; s < e; ++s, ++d) \
+	{ \
+		memcpy((void *)&b, (const void *)s, size); \
+		b = func(b); \
+		memcpy((void *)d, (const void *)&b, size); \
+	} \
+	return size * len; \
 }
 
 

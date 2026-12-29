@@ -35,6 +35,6 @@
  *
  *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
-u32 path_bin_root_get_internal(str *dst);
+u32 path_bin_root_get_internal(char *dst);
 
 #endif /* FSL_PROCESS_INTERNAL_H */
