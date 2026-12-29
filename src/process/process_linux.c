@@ -71,7 +71,7 @@ u32 fsl_exec(struct fsl_buf *cmd, char *cmd_name)
 			MSG_ACTION_SUBJECT_REASON_ERROR("Execute CMD", cmd_name, "`fork()` Failed"));
 		return fsl_err;
 	} else if (pid == 0) {
-		execvp((const char*)cmd->i[0], (char *const *)cmd->i);
+		execvp((const char *)cmd->i[0], (char *const *)cmd->i);
 		LOGERROR(FSL_ERR_EXEC_FAIL, 0,
 			MSG_ACTION_SUBJECT_REASON_ERROR("Execute CMD", cmd_name, "`execvp()` Failed"));
 		return fsl_err;

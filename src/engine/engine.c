@@ -277,7 +277,7 @@ static u32 engine_session_init_internal(struct fsl_session_info *session)
 	}
 
 	if (session->str_timestamp == NULL) {
-		if (fsl_mem_alloc((void*)&session->str_timestamp, FSL_TIME_STRING_MAX,
+		if (fsl_mem_alloc((void *)&session->str_timestamp, FSL_TIME_STRING_MAX,
 		    "engine_session_init_internal().session->str_timestamp") != FSL_ERR_SUCCESS)
 			return fsl_err;
 		fsl_time_str_get(session->str_timestamp, "%Y%m%d_%H%M%S");
@@ -295,7 +295,7 @@ static u32 engine_session_init_internal(struct fsl_session_info *session)
 	return fsl_err;
 
 cleanup:
-	fsl_mem_free((void*)&session->str_timestamp, FSL_TIME_STRING_MAX,
+	fsl_mem_free((void *)&session->str_timestamp, FSL_TIME_STRING_MAX,
 		"engine_session_init_internal().session->str_timestamp");
 	fsl_err = fsl_err_cache;
 	return fsl_err;
@@ -308,9 +308,9 @@ static void engine_session_close_internal(struct fsl_session_info *session)
 	if (!session)
 		return;
 
-	fsl_mem_free((void*)&session->str_timestamp, FSL_TIME_STRING_MAX,
+	fsl_mem_free((void *)&session->str_timestamp, FSL_TIME_STRING_MAX,
 		"engine_session_close_internal().session->str_timestamp");
-	fsl_mem_free((void*)&FSL_SESSION.bin_root, FSL_PATH_CAP,
+	fsl_mem_free((void *)&FSL_SESSION.bin_root, FSL_PATH_CAP,
 		"engine_session_close_internal().session->bin_root");
 	*session = nosession;
 }
@@ -375,7 +375,7 @@ u32 fsl_render_settings_update(void callback_framebuffer_size(i32 size_x, i32 si
 		render_internal.ndc_scale.y = 2.0f / size.y;
 		++render_internal.size_gen;
 
-		if (fsl_mem_realloc((void*)&render_internal.screen_buf,
+		if (fsl_mem_realloc((void *)&render_internal.screen_buf,
 		    size.x * size.y * FSL_COLOR_CHANNELS_RGB,
 		    "fsl_render_settings_update().render_internal.screen_buf") != FSL_ERR_SUCCESS)
 			return fsl_err;
@@ -431,7 +431,7 @@ void fsl_engine_close(void)
 		"fsl_engine_close().mem_arena_name_id_internal");
 	fsl_mem_arena_free(&mem_arena_name_internal,
 		"fsl_engine_close().mem_arena_name_internal");
-	fsl_mem_free((void*)&render_internal.screen_buf,
+	fsl_mem_free((void *)&render_internal.screen_buf,
 		render_internal.size.x * render_internal.size.y * FSL_COLOR_CHANNELS_RGB,
 		"fsl_engine_close().render_internal.screen_buf");
 	fsl_mem_arena_free(&mem_arena_sub_data_internal,
@@ -541,7 +541,7 @@ u32 fsl_window_init(const char *title, i32 size_x, i32 size_y)
 		render_internal.ndc_scale.y = 2.0f / render_internal.size.y;
 	}
 
-	if (fsl_mem_alloc((void*)&render_internal.screen_buf,
+	if (fsl_mem_alloc((void *)&render_internal.screen_buf,
 	    render_internal.size.x * render_internal.size.y * FSL_COLOR_CHANNELS_RGB,
 	    "fsl_window_init().render_internal.screen_buf") != FSL_ERR_SUCCESS)
 		return fsl_err;

@@ -85,7 +85,7 @@ u32 player_init(struct player *player, const char *name)
 	player->state.inventory[1].count = 3;
 	player->state.inventory[2].count = 1;
 
-	player->hotbar = &player->state.inventory[CONTAINER_INVENTORY_HOTBAR_OFFSET];
+	player->hotbar = player->state.inventory;
 
 	player->camera.fovy = settings.fov;
 	player->camera.fovy_smooth = 0.0f;
@@ -107,8 +107,7 @@ void player_world_join(struct player *player, const void *world_info_struct)
 {
 	const struct world_info *world = (const struct world_info *)world_info_struct;
 
-	if (player_state_deserialize(world) != FSL_ERR_SUCCESS)
-	{
+	if (player_state_deserialize(world) != FSL_ERR_SUCCESS) {
 		player->state.time_world_enter = fsl_time_raw_msec_get();
 		player_state_serialize(world);
 	}

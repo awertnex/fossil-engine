@@ -75,7 +75,7 @@ u32 file_copy_internal(const fsl_fs_path *src, const fsl_fs_path *dst)
 			return fsl_err;
 		}
 
-		len = fsl_file_contents_get(src, (void*)&in_file, FALSE);
+		len = fsl_file_contents_get(src, (void *)&in_file, FALSE);
 		if (fsl_err != FSL_ERR_SUCCESS || !in_file) {
 			fclose(out_file);
 			return fsl_err;
@@ -87,7 +87,7 @@ u32 file_copy_internal(const fsl_fs_path *src, const fsl_fs_path *dst)
 			MSG_FILE_COPY(src, dst));
 
 		fclose(out_file);
-		fsl_mem_free((void*)&in_file, strlen(in_file), "fsl_file_copy().in_file");
+		fsl_mem_free((void *)&in_file, strlen(in_file), "fsl_file_copy().in_file");
 		break;
 
 	case FSL_FILE_TYPE_LNK:

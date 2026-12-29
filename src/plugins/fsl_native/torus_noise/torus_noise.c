@@ -57,17 +57,17 @@ u32 fsl_torus_sampler_init(struct fsl_torus_sampler *sampler,
 
 	torus_buf = &sampler->torus_buf;
 
-	if (fsl_mem_map((void*)&torus_buf->sample_src_buf,
+	if (fsl_mem_map((void *)&torus_buf->sample_src_buf,
 	    noise_count * sample_count * sizeof(struct fsl_torus_sample),
 	    "torus_sampler_init().torus_buf->sample_src_buf") != FSL_ERR_SUCCESS)
 		goto cleanup;
 
-	if (fsl_mem_map((void*)&torus_buf->sample_dst_buf,
+	if (fsl_mem_map((void *)&torus_buf->sample_dst_buf,
 	    noise_count * sample_count * sizeof(f64),
 	    "torus_sampler_init().torus_buf->sample_dst_buf") != FSL_ERR_SUCCESS)
 		goto cleanup;
 
-	if (fsl_mem_map((void*)&torus_buf->noise_dst_buf,
+	if (fsl_mem_map((void *)&torus_buf->noise_dst_buf,
 	    noise_count * sizeof(f64),
 	    "torus_sampler_init().torus_buf->noise_dst_buf") != FSL_ERR_SUCCESS)
 		goto cleanup;
@@ -111,13 +111,13 @@ void fsl_torus_sampler_free(struct fsl_torus_sampler *sampler)
 	sampler->initialized = FALSE;
 	torus_buf = &sampler->torus_buf;
 
-	fsl_mem_unmap((void*)&torus_buf->sample_src_buf,
+	fsl_mem_unmap((void *)&torus_buf->sample_src_buf,
 		torus_buf->noise_len * torus_buf->sample_len * sizeof(struct fsl_torus_sample),
 		"torus_sampler_free().torus_buf->sample_src_buf");
-	fsl_mem_unmap((void*)&torus_buf->sample_dst_buf,
+	fsl_mem_unmap((void *)&torus_buf->sample_dst_buf,
 		torus_buf->noise_len * torus_buf->sample_len * sizeof(f64),
 		"torus_sampler_free().torus_buf->sample_dst_buf");
-	fsl_mem_unmap((void*)&torus_buf->noise_dst_buf,
+	fsl_mem_unmap((void *)&torus_buf->noise_dst_buf,
 		torus_buf->noise_len * sizeof(f64),
 		"torus_sampler_free().torus_buf->noise_dst_buf");
 

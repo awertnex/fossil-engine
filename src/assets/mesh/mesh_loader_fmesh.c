@@ -70,7 +70,7 @@ u32 mesh_load_fmesh_internal(const fsl_fs_path *path,
 	u64 cursor = 0;
 	u32 err_cache = 0;
 
-	len = fsl_file_contents_get(path, (void*)&data, FALSE);
+	len = fsl_file_contents_get(path, (void *)&data, FALSE);
 	if (fsl_err != FSL_ERR_SUCCESS || !data)
 		return fsl_err;
 
@@ -119,7 +119,7 @@ u32 mesh_load_fmesh_internal(const fsl_fs_path *path,
 	fsl_mem_array_push(index_buf, data + index_pos,
 		file_format.index_size * file_format.index_len);
 
-	fsl_mem_free((void*)&data, len, "mesh_load_fmesh_internal().data");
+	fsl_mem_free((void *)&data, len, "mesh_load_fmesh_internal().data");
 	fsl_err = FSL_ERR_SUCCESS;
 	return fsl_err;
 
@@ -127,7 +127,7 @@ cleanup:
 	err_cache = fsl_err;
 	fsl_mem_array_free(index_buf);
 	fsl_mem_array_free(vertex_buf);
-	fsl_mem_free((void*)&data, len, "mesh_load_fmesh_internal().data");
+	fsl_mem_free((void *)&data, len, "mesh_load_fmesh_internal().data");
 	fsl_err = err_cache;
 	return fsl_err;
 }
@@ -162,7 +162,7 @@ u32 mesh_export_fmesh_internal(const fsl_fs_path *path,
 	len += vertex_buf.cursor;
 	len += index_buf.cursor;
 
-	if (fsl_mem_map((void*)&data, len,
+	if (fsl_mem_map((void *)&data, len,
 	    "mesh_export_fmesh_internal().data") != FSL_ERR_SUCCESS) {
 		LOGERROR(FSL_ERR_FMESH_EXPORT_FAIL,
 			FSL_FLAG_LOG_NO_VERBOSE,
@@ -194,7 +194,7 @@ u32 mesh_export_fmesh_internal(const fsl_fs_path *path,
 	if (fsl_file_write(path_temp, cursor, data, FALSE, FALSE) != FSL_ERR_SUCCESS)
 		goto cleanup;
 
-	fsl_mem_unmap((void*)&data, cursor, "mesh_export_fmesh_internal().data");
+	fsl_mem_unmap((void *)&data, cursor, "mesh_export_fmesh_internal().data");
 	LOGSUCCESS(FSL_FLAG_LOG_NO_VERBOSE,
 		MSG_MESH_EXPORT_FMESH(path_temp, cursor));
 
@@ -203,7 +203,7 @@ u32 mesh_export_fmesh_internal(const fsl_fs_path *path,
 
 cleanup:
 	err_cache = fsl_err;
-	fsl_mem_unmap((void*)&data, cursor, "mesh_export_fmesh_internal().data");
+	fsl_mem_unmap((void *)&data, cursor, "mesh_export_fmesh_internal().data");
 	fsl_err = err_cache;
 	return fsl_err;
 }

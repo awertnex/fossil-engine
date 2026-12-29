@@ -124,19 +124,19 @@
 	fsl_ui_element_graph_reset_func((element))
 
 #define fsl_ui_element_event_callback_set(element, event_type, func, data) \
-	fsl_ui_element_event_callback_set_func((element), (event_type), func, (void*)(data))
+	fsl_ui_element_event_callback_set_func((element), (event_type), func, (void *)(data))
 
 #define fsl_ui_element_bake_notify_callback_set(element, func, data, override) \
-	fsl_ui_element_bake_notify_callback_set_func((element), func, (void*)(data), (override))
+	fsl_ui_element_bake_notify_callback_set_func((element), func, (void *)(data), (override))
 
 #define fsl_ui_element_pre_bake_callback_set(element, func, data) \
-	fsl_ui_element_bake_callback_set_func((element), func, (void*)(data), FALSE)
+	fsl_ui_element_bake_callback_set_func((element), func, (void *)(data), FALSE)
 
 #define fsl_ui_element_post_bake_callback_set(element, func, data) \
-	fsl_ui_element_bake_callback_set_func((element), func, (void*)(data), TRUE)
+	fsl_ui_element_bake_callback_set_func((element), func, (void *)(data), TRUE)
 
 #define fsl_ui_element_draw_callback_set(element, func, data) \
-	fsl_ui_element_draw_callback_set_func((element), func, (void*)(data))
+	fsl_ui_element_draw_callback_set_func((element), func, (void *)(data))
 
 #define fsl_ui_element_attach(parent, child) \
 	fsl_ui_element_attach_func((parent), (child))

@@ -77,7 +77,7 @@ u32 fsl_mem_commit_func(void **x, void *offset, u64 size,
 		return fsl_err;
 	}
 
-	if (!VirtualAlloc((*(u8*)x + (u8*)offset), size, MEM_COMMIT, PAGE_READWRITE)) {
+	if (!VirtualAlloc((*(u8 *)x + offset), size, MEM_COMMIT, PAGE_READWRITE)) {
 		LOGERROREX(FSL_ERR_MEM_COMMIT_FAIL,
 			0, file, line,
 			MSG_MEM_COMMIT_REASON_FAIL(name, *x, offset, size, "`VirtualAlloc()` Failed"));

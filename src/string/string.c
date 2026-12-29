@@ -416,7 +416,7 @@ u64 fsl_rle(void *data, fsl_size size, fsl_cap len)
 
 u64 fsl_hash_djb2_u64(const void *data, fsl_cap len)
 {
-	const u8* d = (const u8*)data;
+	const u8* d = (const u8 *)data;
 	const u8* end = d + len;
 	u64 h = 5381;
 	for (; d < end || *d; ++d)
@@ -426,7 +426,7 @@ u64 fsl_hash_djb2_u64(const void *data, fsl_cap len)
 
 u64 fsl_hash_fnv1a_u64(const void *data, fsl_cap len)
 {
-	const u8 *d = (const u8*)data;
+	const u8 *d = (const u8 *)data;
 	const u8 *end = d + len;
 	u64 h = FSL_CONCAT(14695981039346656037, FSL_SUFFIX_U64);
 	for (; d < end; ++d)

@@ -322,11 +322,11 @@ mesh_fbo_init:
 	glBindBuffer(GL_ARRAY_BUFFER, mesh_fbo->vertex_buf.id);
 
 	glEnableVertexAttribArray(0);
-	glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(GLfloat), (void*)0);
+	glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(GLfloat), (void *)0);
 
 	glEnableVertexAttribArray(1);
 	glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(GLfloat),
-		(void*)(2 * sizeof(GLfloat)));
+		(void *)(2 * sizeof(GLfloat)));
 
 	glBindVertexArray(0);
 	glBindBuffer(GL_ARRAY_BUFFER, 0);
@@ -445,7 +445,7 @@ u32 fsl_texture_init(struct fsl_texture *texture,
 	if (fsl_file_is_exists(path_temp, TRUE) != FSL_ERR_SUCCESS)
 		goto cleanup;
 
-	buf = (u8*)stbi_load(path_temp, &texture->size.x, &texture->size.y,
+	buf = (u8 *)stbi_load(path_temp, &texture->size.x, &texture->size.y,
 		&texture->channels, channels);
 	if (buf == NULL) {
 		LOGERROR(FSL_ERR_IMAGE_LOAD_FAIL,
@@ -579,7 +579,7 @@ u32 fsl_font_init(struct fsl_font *font, u32 resolution,
 	if (fsl_file_is_exists(path_temp, TRUE) != FSL_ERR_SUCCESS)
 		return fsl_err;
 
-	font->buf_len = fsl_file_contents_get(path_temp, (void*)&file_contents, TRUE);
+	font->buf_len = fsl_file_contents_get(path_temp, (void *)&file_contents, TRUE);
 	if (file_contents == NULL)
 		return fsl_err;
 
@@ -588,14 +588,14 @@ u32 fsl_font_init(struct fsl_font *font, u32 resolution,
 		goto cleanup;
 	info = fsl_mem_handle_get(font->info);
 
-	if (!stbtt_InitFont(info, (const unsigned char*)file_contents, 0)) {
+	if (!stbtt_InitFont(info, (const unsigned char *)file_contents, 0)) {
 		LOGERROR(FSL_ERR_FONT_INIT_FAIL,
 			FSL_FLAG_LOG_NO_VERBOSE,
 			MSG_ACTION_SUBJECT_REASON_ERROR("Initialize Font", metadata.name_id, "`stbtt_InitFont()` Failed"));
 		goto cleanup;
 	}
 
-	if (fsl_mem_alloc((void*)&bitmap, FSL_GLYPH_MAX * resolution * resolution,
+	if (fsl_mem_alloc((void *)&bitmap, FSL_GLYPH_MAX * resolution * resolution,
 	    "fsl_font_init().bitmap") != FSL_ERR_SUCCESS)
 		goto cleanup;
 
@@ -645,7 +645,7 @@ u32 fsl_font_init(struct fsl_font *font, u32 resolution,
 	glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
 	glBindTexture(GL_TEXTURE_2D_ARRAY, 0);
 
-	fsl_mem_free((void*)&bitmap, FSL_GLYPH_MAX * resolution * resolution,
+	fsl_mem_free((void *)&bitmap, FSL_GLYPH_MAX * resolution * resolution,
 		"fsl_font_init().bitmap");
 
 	LOGTRACE(FSL_FLAG_LOG_NO_VERBOSE,
@@ -657,9 +657,9 @@ u32 fsl_font_init(struct fsl_font *font, u32 resolution,
 	return fsl_err;
 
 cleanup:
-	fsl_mem_free((void*)&file_contents, font->buf_len,
+	fsl_mem_free((void *)&file_contents, font->buf_len,
 		"fsl_font_init().file_contents");
-	fsl_mem_free((void*)&bitmap, FSL_GLYPH_MAX * resolution * resolution,
+	fsl_mem_free((void *)&bitmap, FSL_GLYPH_MAX * resolution * resolution,
 		"fsl_font_init().bitmap");
 	fsl_mem_arena_pop(&font->info, "fsl_font_init().font->info");
 	fsl_font_free(font);
@@ -679,7 +679,7 @@ void fsl_font_free(struct fsl_font *font)
 	}
 
 	if (font->buf)
-		fsl_mem_free((void*)&font->buf, font->buf_len, "fsl_font_free().font->buf");
+		fsl_mem_free((void *)&font->buf, font->buf_len, "fsl_font_free().font->buf");
 	if (font->info.arena)
 		fsl_mem_arena_pop(&font->info, "fsl_font_free().font->info");
 

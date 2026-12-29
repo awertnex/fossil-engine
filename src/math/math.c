@@ -50,21 +50,21 @@ u32 noise_init_internal(void)
 	u64 file_len = 0;
 	u32 i = 0;
 
-	if (fsl_mem_map((void*)&fsl_rand_tab, FSL_RAND_TAB_VOLUME * sizeof(f32),
+	if (fsl_mem_map((void *)&fsl_rand_tab, FSL_RAND_TAB_VOLUME * sizeof(f32),
 	    "noise_init_internal().fsl_rand_tab") != FSL_ERR_SUCCESS)
 		goto cleanup;
 
 	snprintf(path, FSL_PATH_CAP, "%s%s", FSL_DIR_NAME_LOOKUPS, FSL_FILE_NAME_LOOKUP_RAND_TAB);
 
 	if (fsl_file_is_exists(path, FALSE) == FSL_ERR_SUCCESS) {
-		file_len = fsl_file_contents_get(path, (void*)&file_contents, FALSE);
+		file_len = fsl_file_contents_get(path, (void *)&file_contents, FALSE);
 		if (fsl_err != FSL_ERR_SUCCESS || file_contents == NULL)
 			goto cleanup;
 
 		for (i = 0; i < FSL_RAND_TAB_VOLUME; ++i)
 			fsl_rand_tab[i] = file_contents[i];
 
-		fsl_mem_free((void*)&file_contents, file_len,
+		fsl_mem_free((void *)&file_contents, file_len,
 			"noise_init_internal().file_contents");
 	} else {
 		for (i = 0; i < FSL_RAND_TAB_VOLUME; ++i)
@@ -85,7 +85,7 @@ cleanup:
 
 void noise_free_internal(void)
 {
-	fsl_mem_unmap((void*)&fsl_rand_tab, FSL_RAND_TAB_VOLUME * sizeof(f32),
+	fsl_mem_unmap((void *)&fsl_rand_tab, FSL_RAND_TAB_VOLUME * sizeof(f32),
 		"noise_free_internal().fsl_rand_tab");
 }
 

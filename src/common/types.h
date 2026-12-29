@@ -34,12 +34,8 @@
 	typedef signed long fsl_i64;
 #endif /* FSL_PLATFORM */
 
-#ifdef NULL
-#	undef NULL
-#endif /* NULL */
-
 #ifndef NULL
-#	define NULL ((void*)0)
+#	define NULL ((void *)0)
 #endif /* NULL */
 
 #ifndef TRUE

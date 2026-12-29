@@ -101,7 +101,7 @@ void fsl_shader_free(struct fsl_shader *shader)
 
 	shader->head.initialized = FALSE;
 	if (shader->source)
-		fsl_mem_free((void*)&shader->source, strlen(shader->source),
+		fsl_mem_free((void *)&shader->source, strlen(shader->source),
 			"fsl_shader_free().shader->source");
 
 	LOGTRACE(FSL_FLAG_LOG_NO_VERBOSE,
@@ -179,17 +179,17 @@ u32 fsl_shader_program_init(struct fsl_shader_program *program)
 		glDeleteShader(program->fragment.head.id);
 
 	if (program->vertex.source) /* we make this check so we don't pass `NULL` into `strlen` */
-		fsl_mem_free((void*)&program->vertex.source,
+		fsl_mem_free((void *)&program->vertex.source,
 			strlen(program->vertex.source),
 			"fsl_shader_program_init().program->vertex.source");
 
 	if (program->geometry.source) /* we make this check so we don't pass `NULL` into `strlen` */
-		fsl_mem_free((void*)&program->geometry.source,
+		fsl_mem_free((void *)&program->geometry.source,
 			strlen(program->geometry.source),
 			"fsl_shader_program_init().program->geometry.source");
 
 	if (program->fragment.source) /* we make this check so we don't pass `NULL` into `strlen` */
-		fsl_mem_free((void*)&program->fragment.source,
+		fsl_mem_free((void *)&program->fragment.source,
 			strlen(program->fragment.source),
 			"fsl_shader_program_init().program->fragment.source");
 
@@ -273,32 +273,35 @@ void fsl_shader_program_free(struct fsl_shader_program *program)
 void fsl_attrib_vec3(void)
 {
 	glEnableVertexAttribArray(0);
-	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(GLfloat), (void*)0);
+	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(GLfloat), (void *)0);
 }
 
 void fsl_attrib_vec3_vec2(void)
 {
 	glEnableVertexAttribArray(0);
-	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 5 * sizeof(GLfloat), (void*)0);
+	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 5 * sizeof(GLfloat), (void *)0);
 
 	glEnableVertexAttribArray(1);
-	glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 5 * sizeof(GLfloat), (void*)(3 * sizeof(GLfloat)));
+	glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 5 * sizeof(GLfloat),
+		(void *)(3 * sizeof(GLfloat)));
 }
 
 void fsl_attrib_vec3_vec3(void)
 {
 	glEnableVertexAttribArray(0);
-	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(GLfloat), (void*)0);
+	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(GLfloat), (void *)0);
 
 	glEnableVertexAttribArray(1);
-	glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(GLfloat), (void*)(3 * sizeof(GLfloat)));
+	glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(GLfloat),
+		(void *)(3 * sizeof(GLfloat)));
 }
 
 void fsl_attrib_vec3_vec4(void)
 {
 	glEnableVertexAttribArray(0);
-	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 7 * sizeof(GLfloat), (void*)0);
+	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 7 * sizeof(GLfloat), (void *)0);
 
 	glEnableVertexAttribArray(1);
-	glVertexAttribPointer(1, 4, GL_FLOAT, GL_FALSE, 7 * sizeof(GLfloat), (void*)(3 * sizeof(GLfloat)));
+	glVertexAttribPointer(1, 4, GL_FLOAT, GL_FALSE, 7 * sizeof(GLfloat),
+		(void *)(3 * sizeof(GLfloat)));
 }

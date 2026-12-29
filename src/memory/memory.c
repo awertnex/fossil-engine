@@ -44,7 +44,7 @@ struct fsl_mem_arena mem_arena_path_internal = {0};
 u32 fsl_mem_array_init_func(struct fsl_array *array)
 {
 	if (!array->buf) {
-		if (fsl_mem_map((void*)&array->buf, MEM_ALLOC_SIZE_MIN,
+		if (fsl_mem_map((void *)&array->buf, MEM_ALLOC_SIZE_MIN,
 		    "fsl_mem_array_init_func().array->buf") != FSL_ERR_SUCCESS)
 			return fsl_err;
 		array->cap = MEM_ALLOC_SIZE_MIN;
@@ -59,7 +59,7 @@ u32 fsl_mem_array_push_func(struct fsl_array *array, void *data, u64 size)
 	void *buf_temp = NULL;
 
 	if (!array->buf) {
-		if (fsl_mem_map((void*)&array->buf, MEM_ALLOC_SIZE_MIN,
+		if (fsl_mem_map((void *)&array->buf, MEM_ALLOC_SIZE_MIN,
 		    "fsl_mem_array_push_func().array->buf") != FSL_ERR_SUCCESS)
 			return fsl_err;
 		array->cap = MEM_ALLOC_SIZE_MIN;
@@ -67,7 +67,7 @@ u32 fsl_mem_array_push_func(struct fsl_array *array, void *data, u64 size)
 
 	if (size >= array->cap - array->cursor) {
 		buf_temp = array->buf;
-		if (fsl_mem_remap((void*)&buf_temp, array->cap, array->cap * 2 + size,
+		if (fsl_mem_remap((void *)&buf_temp, array->cap, array->cap * 2 + size,
 		    "fsl_mem_array_push_func().array->buf") != FSL_ERR_SUCCESS)
 			return fsl_err;
 		array->cap = array->cap * 2 + size;
@@ -75,7 +75,7 @@ u32 fsl_mem_array_push_func(struct fsl_array *array, void *data, u64 size)
 	}
 
 	if (data)
-		memcpy((u8*)array->buf + array->cursor, data, size);
+		memcpy((u8 *)array->buf + array->cursor, data, size);
 	array->cursor += size;
 
 	fsl_err = FSL_ERR_SUCCESS;
@@ -87,7 +87,7 @@ void fsl_mem_array_free_func(struct fsl_array *array)
 	struct fsl_array noarray = {0};
 
 	if (array->buf)
-		fsl_mem_unmap((void*)&array->buf, array->cursor,
+		fsl_mem_unmap((void *)&array->buf, array->cursor,
 			"fsl_mem_array_free_func().array->buf");
 	*array = noarray;
 }
@@ -158,18 +158,18 @@ u32 fsl_mem_alloc_buf_func(struct fsl_buf *x, u64 memb, u64 size,
 	snprintf(name_i, FSL_ID_CAP, "%s.i", name);
 	snprintf(name_buf, FSL_ID_CAP, "%s.buf", name);
 
-	if (fsl_mem_alloc_memb_func((void*)&x->i,
-	    memb, sizeof(char*), name_i, src_file, src_line) != FSL_ERR_SUCCESS)
+	if (fsl_mem_alloc_memb_func((void *)&x->i,
+	    memb, sizeof(char *), name_i, src_file, src_line) != FSL_ERR_SUCCESS)
 		return fsl_err;
 
-	if (fsl_mem_alloc_memb_func((void*)&x->buf, memb, size, name_buf,
+	if (fsl_mem_alloc_memb_func((void *)&x->buf, memb, size, name_buf,
 	    src_file, src_line) != FSL_ERR_SUCCESS) {
-		fsl_mem_free_func((void*)&x->i, memb * sizeof(char*), name_i, src_file, src_line);
+		fsl_mem_free_func((void *)&x->i, memb * sizeof(char *), name_i, src_file, src_line);
 		return fsl_err;
 	}
 
 	for (i = 0; i < memb; ++i)
-		x->i[i] = (u8*)x->buf + i * size;
+		x->i[i] = (u8 *)x->buf + i * size;
 
 	x->memb = memb;
 	x->size = size;
@@ -201,24 +201,24 @@ u32 fsl_mem_alloc_key_val_func(struct fsl_key_value *x, u64 memb,
 	snprintf(name_buf_key, FSL_ID_CAP, "%s.buf_key", name);
 	snprintf(name_buf_val, FSL_ID_CAP, "%s.buf_val", name);
 
-	if (fsl_mem_alloc_memb_func((void*)&x->key,
-	    memb, sizeof(char*), name_key, src_file, src_line) != FSL_ERR_SUCCESS ||
+	if (fsl_mem_alloc_memb_func((void *)&x->key,
+	    memb, sizeof(char *), name_key, src_file, src_line) != FSL_ERR_SUCCESS ||
 
-	    fsl_mem_alloc_memb_func((void*)&x->val,
-	    memb, sizeof(char*), name_val, src_file, src_line) != FSL_ERR_SUCCESS ||
+	    fsl_mem_alloc_memb_func((void *)&x->val,
+	    memb, sizeof(char *), name_val, src_file, src_line) != FSL_ERR_SUCCESS ||
 
-	    fsl_mem_alloc_memb_func((void*)&x->buf_key,
+	    fsl_mem_alloc_memb_func((void *)&x->buf_key,
 	    memb, size_key, name_buf_key, src_file, src_line) != FSL_ERR_SUCCESS ||
 
-	    fsl_mem_alloc_memb_func((void*)&x->buf_val,
+	    fsl_mem_alloc_memb_func((void *)&x->buf_val,
 	    memb, size_val, name_buf_val, src_file, src_line) != FSL_ERR_SUCCESS) {
 		fsl_mem_free_key_val_func(x, name, src_file, src_line);
 		return fsl_err;
 	}
 
 	for (i = 0; i < memb; ++i) {
-		x->key[i] = (u8*)x->buf_key + i * size_key;
-		x->val[i] = (u8*)x->buf_val + i * size_val;
+		x->key[i] = (u8 *)x->buf_key + i * size_key;
+		x->val[i] = (u8 *)x->buf_val + i * size_val;
 	}
 
 	x->memb = memb;
@@ -324,11 +324,11 @@ void fsl_mem_free_buf_func(struct fsl_buf *x,
 
 	if (x->i) {
 		temp = x->i;
-		fsl_mem_clear_func(x->i, x->memb * sizeof(char*), name_i, src_file, src_line);
+		fsl_mem_clear_func(x->i, x->memb * sizeof(char *), name_i, src_file, src_line);
 		free(x->i);
 		LOGTRACEEX(0,
 			src_file, src_line,
-			MSG_MEM_FREE(name_i, temp, x->memb * sizeof(char*)));
+			MSG_MEM_FREE(name_i, temp, x->memb * sizeof(char *)));
 	}
 
 	if (x->buf) {
@@ -363,22 +363,22 @@ void fsl_mem_free_key_val_func(struct fsl_key_value *x,
 
 	if (x->key) {
 		temp = x->key;
-		fsl_mem_clear_func(x->key, x->memb * sizeof(char*), name_key,
+		fsl_mem_clear_func(x->key, x->memb * sizeof(char *), name_key,
 			src_file, src_line);
 		free(x->key);
 		LOGTRACEEX(0,
 			src_file, src_line,
-			MSG_MEM_FREE(name_key, temp, x->memb * sizeof(char*)));
+			MSG_MEM_FREE(name_key, temp, x->memb * sizeof(char *)));
 	}
 
 	if (x->val) {
 		temp = x->val;
-		fsl_mem_clear_func(x->val, x->memb * sizeof(char*), name_val,
+		fsl_mem_clear_func(x->val, x->memb * sizeof(char *), name_val,
 			src_file, src_line);
 		free(x->val);
 		LOGTRACEEX(0,
 			src_file, src_line,
-			MSG_MEM_FREE(name_key, temp, x->memb * sizeof(char*)));
+			MSG_MEM_FREE(name_key, temp, x->memb * sizeof(char *)));
 	}
 
 	if (x->buf_key) {
@@ -438,11 +438,11 @@ u32 fsl_mem_arena_init_func(struct fsl_mem_arena *x,
 	if (x->buf)
 		return FSL_ERR_SUCCESS;
 
-	if (fsl_mem_map_func((void*)&x->entry, entry_cap, name,
+	if (fsl_mem_map_func((void *)&x->entry, entry_cap, name,
 	    src_file, src_line) != FSL_ERR_SUCCESS ||
-	    fsl_mem_map_func((void*)&x->freelist, freelist_cap, name,
+	    fsl_mem_map_func((void *)&x->freelist, freelist_cap, name,
 	    src_file, src_line) != FSL_ERR_SUCCESS ||
-	    fsl_mem_map_func((void*)&x->buf, buf_cap, name,
+	    fsl_mem_map_func((void *)&x->buf, buf_cap, name,
 	    src_file, src_line) != FSL_ERR_SUCCESS) {
 		LOGERROREX(FSL_ERR_MEM_ARENA_MAP_FAIL,
 			0, src_file, src_line,
@@ -553,11 +553,11 @@ u32 fsl_mem_arena_push_func(struct fsl_mem_arena *x, struct fsl_mem_handle *hand
 	buf_cap_old = x->buf_cap;
 	buf_cap_new = x->buf_cap * 2 + size;
 	if (size > buf_cap_old - x->buf_cursor) {
-		if (fsl_mem_remap_func((void*)&x->buf, buf_cap_old, buf_cap_new,
+		if (fsl_mem_remap_func((void *)&x->buf, buf_cap_old, buf_cap_new,
 		    name, src_file, src_line) != FSL_ERR_SUCCESS) {
 			LOGERROREX(fsl_err,
 				0, src_file, src_line,
-				MSG_MEM_ARENA_PUSH_REASON_FAIL(name, (u8*)x->buf + x->buf_cursor, buf_cap_new, "`fsl_mem_remap_func()` Failed"));
+				MSG_MEM_ARENA_PUSH_REASON_FAIL(name, (u8 *)x->buf + x->buf_cursor, buf_cap_new, "`fsl_mem_remap_func()` Failed"));
 			return fsl_err;
 		}
 		x->buf_cap = buf_cap_new;
@@ -572,7 +572,7 @@ u32 fsl_mem_arena_push_func(struct fsl_mem_arena *x, struct fsl_mem_handle *hand
 	/* expand members array if needed */
 
 	if (entry_pos >= entry_cap) {
-		if (fsl_mem_remap_func((void*)&x->entry, x->entry_cap, x->entry_cap * 2,
+		if (fsl_mem_remap_func((void *)&x->entry, x->entry_cap, x->entry_cap * 2,
 		    name, src_file, src_line) != FSL_ERR_SUCCESS) {
 			LOGERROREX(fsl_err,
 				0, src_file, src_line,
@@ -636,7 +636,7 @@ u32 fsl_mem_arena_pop_func(struct fsl_mem_handle *handle,
 			++freelist_pos;
 
 		if (freelist_pos >= freelist_len) {
-			if (fsl_mem_remap_func((void*)&arena->freelist,
+			if (fsl_mem_remap_func((void *)&arena->freelist,
 			    arena->freelist_cap, arena->freelist_cap * 2,
 			    name, src_file, src_line) != FSL_ERR_SUCCESS) {
 				LOGERROREX(fsl_err,
@@ -671,13 +671,13 @@ u32 fsl_mem_arena_pop_func(struct fsl_mem_handle *handle,
 
 void *fsl_mem_handle_get_func(struct fsl_mem_handle handle)
 {
-	return handle.arena ? (void*)((u8*)handle.arena->buf + handle.head.offset) : NULL;
+	return handle.arena ? (void *)((u8 *)handle.arena->buf + handle.head.offset) : NULL;
 }
 
 void fsl_mem_handle_cache_func(struct fsl_mem_handle *handle)
 {
 	if (handle && handle->arena)
-		handle->p = (void*)((u8*)handle->arena->buf + handle->head.offset);
+		handle->p = (void *)((u8 *)handle->arena->buf + handle->head.offset);
 }
 
 void fsl_bits_print(u64 x, u8 bit_count)

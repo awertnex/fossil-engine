@@ -145,7 +145,7 @@ static ui_text_align_func ui_text_align_horizontal_func;
 
 static u32 ui_text_init_internal(void)
 {
-	if (fsl_mem_map((void*)&text_core.buf,
+	if (fsl_mem_map((void *)&text_core.buf,
 	    FSL_STRING_MAX * sizeof(struct fsl_glyph_render_data),
 	    "ui_text_init_internal().text_core.buf") != FSL_ERR_SUCCESS)
 		goto cleanup;
@@ -165,18 +165,18 @@ static u32 ui_text_init_internal(void)
 
 		glEnableVertexAttribArray(0);
 		glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE,
-			sizeof(struct fsl_glyph_render_data), (void*)0);
+			sizeof(struct fsl_glyph_render_data), (void *)0);
 		glVertexAttribDivisor(0, 1);
 
 		glEnableVertexAttribArray(1);
 		glVertexAttribIPointer(1, 1, GL_UNSIGNED_INT,
-			sizeof(struct fsl_glyph_render_data), (void*)(2 * sizeof(f32)));
+			sizeof(struct fsl_glyph_render_data), (void *)(2 * sizeof(f32)));
 		glVertexAttribDivisor(1, 1);
 
 		glEnableVertexAttribArray(2);
 		glVertexAttribIPointer(2, 1, GL_UNSIGNED_INT,
 			sizeof(struct fsl_glyph_render_data),
-			(void*)(2 * sizeof(f32) + sizeof(u32)));
+			(void *)(2 * sizeof(f32) + sizeof(u32)));
 		glVertexAttribDivisor(2, 1);
 
 		glBindVertexArray(0);
@@ -216,7 +216,7 @@ void fsl_text_start(struct fsl_font *font, f32 size, u64 length, b8 clear)
 	if (!length)
 		length = FSL_STRING_MAX;
 	else if (length > text_core.buf_len) {
-		if (fsl_mem_remap((void*)&text_core.buf,
+		if (fsl_mem_remap((void *)&text_core.buf,
 		    text_core.buf_len * sizeof(struct fsl_glyph_render_data),
 		    length * sizeof(struct fsl_glyph_render_data),
 		    "fsl_text_start().text_core.buf") != FSL_ERR_SUCCESS)
@@ -299,7 +299,7 @@ void fsl_text_push(const char *text, f32 pos_x, f32 pos_y, f32 align_x, f32 alig
 	}
 
 	if (text_core.cursor + len >= text_core.buf_len) {
-		if (fsl_mem_remap((void*)&text_core.buf,
+		if (fsl_mem_remap((void *)&text_core.buf,
 		    text_core.buf_len * sizeof(struct fsl_glyph_render_data),
 		    (text_core.buf_len + FSL_STRING_MAX) * sizeof(struct fsl_glyph_render_data),
 		    "fsl_text_push().text_core.buf") != FSL_ERR_SUCCESS) {
@@ -485,22 +485,22 @@ u32 fsl_ui_init(void)
 
 		glEnableVertexAttribArray(0);
 		glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE,
-			8 * sizeof(GLfloat), (void*)0);
+			8 * sizeof(GLfloat), (void *)0);
 		glVertexAttribDivisor(0, 1);
 
 		glEnableVertexAttribArray(1);
 		glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE,
-			8 * sizeof(GLfloat), (void*)(2 * sizeof(GLfloat)));
+			8 * sizeof(GLfloat), (void *)(2 * sizeof(GLfloat)));
 		glVertexAttribDivisor(1, 1);
 
 		glEnableVertexAttribArray(2);
 		glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE,
-			8 * sizeof(GLfloat), (void*)(4 * sizeof(GLfloat)));
+			8 * sizeof(GLfloat), (void *)(4 * sizeof(GLfloat)));
 		glVertexAttribDivisor(2, 1);
 
 		glEnableVertexAttribArray(3);
 		glVertexAttribPointer(3, 2, GL_FLOAT, GL_FALSE,
-			8 * sizeof(GLfloat), (void*)(6 * sizeof(GLfloat)));
+			8 * sizeof(GLfloat), (void *)(6 * sizeof(GLfloat)));
 		glVertexAttribDivisor(3, 1);
 
 		glBindVertexArray(0);
@@ -579,7 +579,7 @@ void fsl_ui_free(void)
 
 	fsl_texture_free(&ui_texture_blank_internal);
 
-	fsl_mem_unmap((void*)&text_core.buf,
+	fsl_mem_unmap((void *)&text_core.buf,
 		text_core.buf_len * sizeof(struct fsl_glyph_render_data),
 		"fsl_ui_free().text_core.buf");
 
@@ -666,7 +666,7 @@ u32 ui_element_push_graph_internal(struct fsl_ui_element *element, struct fsl_me
 		goto cleanup;
 	}
 
-	((struct fsl_ui_element_graph*)element->body.p)->buf.len = len;
+	((struct fsl_ui_element_graph *)element->body.p)->buf.len = len;
 
 	fsl_err = FSL_ERR_SUCCESS;
 	return fsl_err;
@@ -830,7 +830,7 @@ void ui_element_none_bake_func(struct fsl_ui_element *element)
 void ui_element_container_bake_func(struct fsl_ui_element *element)
 {
 	struct fsl_ui_element_container *container =
-		(struct fsl_ui_element_container*)element->body.p;
+		(struct fsl_ui_element_container *)element->body.p;
 	v2i32 texture_size = {0};
 	ui_element_transform_apply_internal(element);
 	ui_element_quad_1_slice_make_internal(element, &container->quad, texture_size);
@@ -839,7 +839,7 @@ void ui_element_container_bake_func(struct fsl_ui_element *element)
 void ui_element_rectangle_bake_func(struct fsl_ui_element *element)
 {
 	struct fsl_ui_element_rectangle *rectangle =
-		(struct fsl_ui_element_rectangle*)element->body.p;
+		(struct fsl_ui_element_rectangle *)element->body.p;
 	ui_element_transform_apply_internal(element);
 	ui_element_quad_1_slice_make_internal(element, &rectangle->quad,
 			ui_texture_blank_internal.size);
@@ -847,28 +847,28 @@ void ui_element_rectangle_bake_func(struct fsl_ui_element *element)
 
 void ui_element_sprite_bake_func(struct fsl_ui_element *element)
 {
-	struct fsl_ui_element_sprite *sprite = (struct fsl_ui_element_sprite*)element->body.p;
+	struct fsl_ui_element_sprite *sprite = (struct fsl_ui_element_sprite *)element->body.p;
 	ui_element_transform_apply_internal(element);
 	ui_element_quad_1_slice_make_internal(element, &sprite->quad, sprite->texture->size);
 }
 
 void ui_element_panel_bake_func(struct fsl_ui_element *element)
 {
-	struct fsl_ui_element_panel *panel = (struct fsl_ui_element_panel*)element->body.p;
+	struct fsl_ui_element_panel *panel = (struct fsl_ui_element_panel *)element->body.p;
 	ui_element_transform_apply_internal(element);
 	ui_element_quad_9_slice_make_internal(element, &panel->quad, panel->texture->size);
 }
 
 void ui_element_button_bake_func(struct fsl_ui_element *element)
 {
-	struct fsl_ui_element_button *button = (struct fsl_ui_element_button*)element->body.p;
+	struct fsl_ui_element_button *button = (struct fsl_ui_element_button *)element->body.p;
 	ui_element_transform_apply_internal(element);
 	ui_element_quad_9_slice_make_internal(element, &button->quad, button->texture->size);
 }
 
 void ui_element_label_bake_func(struct fsl_ui_element *element)
 {
-	struct fsl_ui_element_label *label = (struct fsl_ui_element_label*)element->body.p;
+	struct fsl_ui_element_label *label = (struct fsl_ui_element_label *)element->body.p;
 	struct fsl_font *font = label->font;
 	char *text = label->text;
 	u32 len = 0;
@@ -982,7 +982,7 @@ void ui_element_label_bake_func(struct fsl_ui_element *element)
 
 void ui_element_graph_bake_func(struct fsl_ui_element *element)
 {
-	struct fsl_ui_element_graph *graph = (struct fsl_ui_element_graph*)element->body.p;
+	struct fsl_ui_element_graph *graph = (struct fsl_ui_element_graph *)element->body.p;
 	struct fsl_graph_baked_context ctx = {0};
 	v2i32 texture_size = {0};
 	u32 i = 0;
@@ -1097,7 +1097,7 @@ finish_bake:
 
 void ui_element_custom_bake_func(struct fsl_ui_element *element)
 {
-	struct fsl_ui_element_custom *custom = (struct fsl_ui_element_custom*)element->body.p;
+	struct fsl_ui_element_custom *custom = (struct fsl_ui_element_custom *)element->body.p;
 	v2i32 texture_size = {0};
 	ui_element_transform_apply_internal(element);
 	ui_element_quad_1_slice_make_internal(element, &custom->quad, texture_size);
@@ -1283,7 +1283,7 @@ void ui_element_container_draw_func(struct fsl_ui_element *element)
 void ui_element_rectangle_draw_func(struct fsl_ui_element *element)
 {
 	struct fsl_ui_element_rectangle *rectangle =
-		(struct fsl_ui_element_rectangle*)element->body.p;
+		(struct fsl_ui_element_rectangle *)element->body.p;
 	u32 buf_size = sizeof(struct fsl_ui_quad);
 
 	glUniform4f(ui_core.uniform.ui.tint,
@@ -1303,7 +1303,7 @@ void ui_element_rectangle_draw_func(struct fsl_ui_element *element)
 
 void ui_element_sprite_draw_func(struct fsl_ui_element *element)
 {
-	struct fsl_ui_element_sprite *sprite = (struct fsl_ui_element_sprite*)element->body.p;
+	struct fsl_ui_element_sprite *sprite = (struct fsl_ui_element_sprite *)element->body.p;
 	u32 buf_size = sizeof(struct fsl_ui_quad);
 
 	if (sprite->texture) {
@@ -1325,7 +1325,7 @@ void ui_element_sprite_draw_func(struct fsl_ui_element *element)
 
 void ui_element_panel_draw_func(struct fsl_ui_element *element)
 {
-	struct fsl_ui_element_panel *panel = (struct fsl_ui_element_panel*)element->body.p;
+	struct fsl_ui_element_panel *panel = (struct fsl_ui_element_panel *)element->body.p;
 	u32 instance_count = 9;
 	u32 buf_size = sizeof(struct fsl_ui_quad) * instance_count;
 
@@ -1345,7 +1345,7 @@ void ui_element_panel_draw_func(struct fsl_ui_element *element)
 
 void ui_element_button_draw_func(struct fsl_ui_element *element)
 {
-	struct fsl_ui_element_button *button = (struct fsl_ui_element_button*)element->body.p;
+	struct fsl_ui_element_button *button = (struct fsl_ui_element_button *)element->body.p;
 	u32 instance_count = 9;
 	u32 buf_size = sizeof(struct fsl_ui_quad) * instance_count;
 
@@ -1368,7 +1368,7 @@ void ui_element_button_draw_func(struct fsl_ui_element *element)
 
 void ui_element_label_draw_func(struct fsl_ui_element *element)
 {
-	struct fsl_ui_element_label *label = (struct fsl_ui_element_label*)element->body.p;
+	struct fsl_ui_element_label *label = (struct fsl_ui_element_label *)element->body.p;
 	u32 len = 0;
 
 	if (!label->text[0]) {
@@ -1391,9 +1391,9 @@ void ui_element_label_draw_func(struct fsl_ui_element *element)
 	if (label->shadow.use) {
 		glUniform1i(ui_core.uniform.text.draw_shadow, TRUE);
 		glUniform4fv(ui_core.uniform.text.shadow_color, 1,
-			(GLfloat*)&label->shadow.tint);
+			(GLfloat *)&label->shadow.tint);
 		glUniform2fv(ui_core.uniform.text.shadow_offset, 1,
-			(GLfloat*)&label->shadow.distance_baked);
+			(GLfloat *)&label->shadow.distance_baked);
 		glDrawArraysInstanced(GL_TRIANGLE_FAN, 0, 4, len);
 		glUniform1i(ui_core.uniform.text.draw_shadow, FALSE);
 	}
@@ -1405,12 +1405,12 @@ void ui_element_label_draw_func(struct fsl_ui_element *element)
 
 void ui_element_graph_draw_func(struct fsl_ui_element *element)
 {
-	struct fsl_ui_element_graph *graph = (struct fsl_ui_element_graph*)element->body.p;
+	struct fsl_ui_element_graph *graph = (struct fsl_ui_element_graph *)element->body.p;
 	f32 line_width_cache = 0.0f;
 	glGetFloatv(GL_LINE_WIDTH, &line_width_cache);
 	glLineWidth(graph->thickness);
 	glUseProgram(fsl_shader_buf[FSL_SHADER_INDEX_GRAPH].head.id);
-	glUniform4fv(ui_core.uniform.graph.tint, 1, (GLfloat*)&graph->tint);
+	glUniform4fv(ui_core.uniform.graph.tint, 1, (GLfloat *)&graph->tint);
 	glBindVertexArray(graph->vao);
 	glDrawArrays(GL_LINE_STRIP, 0, graph->buf.window);
 	glLineWidth(line_width_cache);
@@ -1418,7 +1418,7 @@ void ui_element_graph_draw_func(struct fsl_ui_element *element)
 
 void ui_element_custom_draw_func(struct fsl_ui_element *element)
 {
-	struct fsl_ui_element_custom *custom = (struct fsl_ui_element_custom*)element->body.p;
+	struct fsl_ui_element_custom *custom = (struct fsl_ui_element_custom *)element->body.p;
 	glUniform4f(ui_core.uniform.ui.tint, 1.0f, 1.0f, 1.0f, 1.0f);
 	if (custom->draw_func.func)
 		custom->draw_func.func(element, custom->draw_func.data);

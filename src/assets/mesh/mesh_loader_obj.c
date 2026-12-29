@@ -109,7 +109,7 @@ u32 mesh_load_obj_internal(const fsl_fs_path *path,
 	u64 bucket_index = 0;
 	b8 hash_found = FALSE;
 
-	if (fsl_mem_map((void*)&hash_table, HASH_TABLE_MAX * sizeof(struct hash_node),
+	if (fsl_mem_map((void *)&hash_table, HASH_TABLE_MAX * sizeof(struct hash_node),
 	    "mesh_load_obj_internal().hash_table") != FSL_ERR_SUCCESS ||
 	    fsl_mem_array_init(&vertex_buf) != FSL_ERR_SUCCESS ||
 	    fsl_mem_array_init(&uv_buf) != FSL_ERR_SUCCESS ||
@@ -213,13 +213,13 @@ u32 mesh_load_obj_internal(const fsl_fs_path *path,
 					vertex_hash_index = node_new->index;
 					vertex = novertex;
 					if (vertex_indices.pos)
-						vertex.pos = *((v3f32*)vertex_buf.buf +
+						vertex.pos = *((v3f32 *)vertex_buf.buf +
 							vertex_indices.pos - 1);
 					if (vertex_indices.uv)
-						vertex.uv = *((v2f32*)uv_buf.buf +
+						vertex.uv = *((v2f32 *)uv_buf.buf +
 							vertex_indices.uv - 1);
 					if (vertex_indices.normal)
-						vertex.normal = *((v3f32*)normal_buf.buf +
+						vertex.normal = *((v3f32 *)normal_buf.buf +
 							vertex_indices.normal - 1);
 					fsl_mem_array_push(vertex_dst, &vertex,
 						sizeof(struct fsl_mesh_vertex));
@@ -237,7 +237,7 @@ u32 mesh_load_obj_internal(const fsl_fs_path *path,
 	}
 
 	fclose(file);
-	fsl_mem_unmap((void*)&hash_table, HASH_TABLE_MAX * sizeof(struct hash_node *),
+	fsl_mem_unmap((void *)&hash_table, HASH_TABLE_MAX * sizeof(struct hash_node *),
 		"mesh_load_obj_internal().hash_table");
 	fsl_mem_array_free(&vertex_buf);
 	fsl_mem_array_free(&uv_buf);
@@ -250,7 +250,7 @@ cleanup:
 	if (file)
 		fclose(file);
 	err_cache = fsl_err;
-	fsl_mem_unmap((void*)&hash_table, HASH_TABLE_MAX * sizeof(struct hash_node *),
+	fsl_mem_unmap((void *)&hash_table, HASH_TABLE_MAX * sizeof(struct hash_node *),
 		"mesh_load_obj_internal().hash_table");
 	fsl_mem_array_free(vertex_dst);
 	fsl_mem_array_free(index_dst);

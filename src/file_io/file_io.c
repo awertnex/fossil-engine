@@ -217,7 +217,7 @@ u64 fsl_file_contents_get(const fsl_fs_path *path, void **dst, b8 terminate)
 	fclose(file);
 
 	if (terminate)
-		((u8*)(*dst))[len] = 0;
+		((u8 *)(*dst))[len] = 0;
 
 	fsl_err = FSL_ERR_SUCCESS;
 	return cursor;
@@ -269,7 +269,7 @@ struct fsl_buf fsl_dir_contents_get(const fsl_fs_path *path)
 	if (!contents.memb) {
 		closedir(dir);
 		if (dir_name_absolute)
-			fsl_mem_free((void*)&dir_name_absolute, strlen(dir_name_absolute),
+			fsl_mem_free((void *)&dir_name_absolute, strlen(dir_name_absolute),
 				"fsl_dir_contents_get().dir_name_absolute");
 		fsl_mem_free_buf(&contents, "fsl_dir_contents_get().contents");
 
@@ -288,7 +288,7 @@ struct fsl_buf fsl_dir_contents_get(const fsl_fs_path *path)
 		    !strncmp(entry->d_name, "..\0", 3))
 			continue;
 
-		contents.i[i] = (u8*)contents.buf + i * FSL_ID_CAP;
+		contents.i[i] = (u8 *)contents.buf + i * FSL_ID_CAP;
 		memcpy(contents.i[i], entry->d_name, FSL_ID_CAP - 1);
 		snprintf(entry_name_full, FSL_PATH_CAP, "%s%s",
 			dir_name_absolute_usable, entry->d_name);
@@ -299,7 +299,7 @@ struct fsl_buf fsl_dir_contents_get(const fsl_fs_path *path)
 	}
 
 	closedir(dir);
-	fsl_mem_free((void*)&dir_name_absolute, strlen(dir_name_absolute),
+	fsl_mem_free((void *)&dir_name_absolute, strlen(dir_name_absolute),
 		"fsl_dir_contents_get().dir_name_absolute");
 
 	fsl_err = FSL_ERR_SUCCESS;
@@ -310,7 +310,7 @@ cleanup:
 		closedir(dir);
 
 	if (dir_name_absolute)
-		fsl_mem_free((void*)&dir_name_absolute, strlen(dir_name_absolute),
+		fsl_mem_free((void *)&dir_name_absolute, strlen(dir_name_absolute),
 			"fsl_dir_contents_get().dir_name_absolute");
 	fsl_mem_free_buf(&contents, "fsl_dir_contents_get().contents");
 	return nobuf;
@@ -406,8 +406,8 @@ u32 fsl_dir_copy(const fsl_fs_path *src, const fsl_fs_path *dst, b8 contents_onl
 		return fsl_err;
 
 	for (i = 0; i < dir_contents.memb; ++i) {
-		snprintf(in_dir, FSL_PATH_CAP, "%s%s", str_src, (char*)dir_contents.i[i]);
-		snprintf(out_dir, FSL_PATH_CAP, "%s%s", str_dst, (char*)dir_contents.i[i]);
+		snprintf(in_dir, FSL_PATH_CAP, "%s%s", str_src, (char *)dir_contents.i[i]);
+		snprintf(out_dir, FSL_PATH_CAP, "%s%s", str_dst, (char *)dir_contents.i[i]);
 
 		if (fsl_is_dir(in_dir) == FSL_ERR_SUCCESS) {
 			fsl_dir_copy(in_dir, out_dir, FALSE);
@@ -489,7 +489,7 @@ u32 fsl_path_absolute_get(const fsl_fs_path *path, char **dst)
 
 	len = strlen(path_absolute);
 
-	if (!*dst && fsl_mem_alloc((void*)dst, len + 1,
+	if (!*dst && fsl_mem_alloc((void *)dst, len + 1,
 	    "fsl_path_absolute_get().dst") != FSL_ERR_SUCCESS)
 		return fsl_err;
 
@@ -517,7 +517,7 @@ u32 fsl_path_bin_root_get(char **dst)
 	}
 
 	path_bin_root[len] = 0;
-	if (!*dst && fsl_mem_alloc((void*)dst, FSL_PATH_CAP,
+	if (!*dst && fsl_mem_alloc((void *)dst, FSL_PATH_CAP,
 	    "fsl_path_bin_root_get().dst") != FSL_ERR_SUCCESS)
 		return fsl_err;
 

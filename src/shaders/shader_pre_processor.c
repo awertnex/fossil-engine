@@ -86,11 +86,11 @@ static char *shader_pre_process_includes_internal(const char *path, u64 *file_le
 		return NULL;
 	}
 
-	buf_len = fsl_file_contents_get(path, (void*)&buf, TRUE);
+	buf_len = fsl_file_contents_get(path, (void *)&buf, TRUE);
 	if (fsl_err != FSL_ERR_SUCCESS)
 		return NULL;
 
-	if (fsl_mem_alloc((void*)&buf_resolved, buf_len + 1,
+	if (fsl_mem_alloc((void *)&buf_resolved, buf_len + 1,
 	    "shader_pre_process_includes_internal().buf_resolved") != FSL_ERR_SUCCESS)
 		goto cleanup;
 
@@ -122,7 +122,7 @@ static char *shader_pre_process_includes_internal(const char *path, u64 *file_le
 			buf_include = shader_pre_process_includes_internal(temp, &buf_include_len,
 					recursion_limit - 1);
 			if (fsl_err != FSL_ERR_SUCCESS ||
-			    fsl_mem_realloc((void*)&buf_resolved,
+			    fsl_mem_realloc((void *)&buf_resolved,
 			    buf_resolved_len + buf_include_len + 1,
 			    "shader_pre_process_includes_internal().buf_resolved") != FSL_ERR_SUCCESS)
 				goto cleanup;
@@ -145,18 +145,18 @@ static char *shader_pre_process_includes_internal(const char *path, u64 *file_le
 		snprintf(buf_resolved + cursor,
 			buf_resolved_len - cursor, "%s", buf + k);
 
-	fsl_mem_free((void*)&buf, buf_len, "shader_pre_process_includes_internal().buf");
+	fsl_mem_free((void *)&buf, buf_len, "shader_pre_process_includes_internal().buf");
 	if (file_len) *file_len = buf_resolved_len;
 
 	fsl_err = FSL_ERR_SUCCESS;
 	return buf_resolved;
 
 cleanup:
-	fsl_mem_free((void*)&buf_include, buf_include_len,
+	fsl_mem_free((void *)&buf_include, buf_include_len,
 			"shader_pre_process_includes_internal().buf_include");
-	fsl_mem_free((void*)&buf_resolved, buf_resolved_len,
+	fsl_mem_free((void *)&buf_resolved, buf_resolved_len,
 			"shader_pre_process_includes_internal().buf_resolved");
-	fsl_mem_free((void*)&buf, buf_len,
+	fsl_mem_free((void *)&buf, buf_len,
 			"shader_pre_process_includes_internal().buf");
 	return NULL;
 }

@@ -122,13 +122,13 @@ u32 engine_assets_init_internal(void)
 
 	ui_panel_default_active_make_internal(buf, 16, 16);
 	if (texture_init_internal(&fsl_texture_buf[FSL_TEXTURE_INDEX_PANEL_ACTIVE],
-	    (u8*)buf, 16, 16, "Panel Active", "panel_active", NULL, NULL,
+	    (u8 *)buf, 16, 16, "Panel Active", "panel_active", NULL, NULL,
 	    GL_RGBA, GL_NEAREST, FALSE, FALSE) != FSL_ERR_SUCCESS)
 		goto cleanup;
 
 	ui_panel_default_inactive_make_internal(buf, 16, 16);
 	if (texture_init_internal(&fsl_texture_buf[FSL_TEXTURE_INDEX_PANEL_INACTIVE],
-	    (u8*)buf, 16, 16, "Panel Inactive", "panel_inactive", NULL, NULL,
+	    (u8 *)buf, 16, 16, "Panel Inactive", "panel_inactive", NULL, NULL,
 	    GL_RGBA, GL_NEAREST, FALSE, FALSE) != FSL_ERR_SUCCESS)
 		goto cleanup;
 
@@ -140,25 +140,25 @@ u32 engine_assets_init_internal(void)
 
 	ui_button_default_active_make_internal(buf, 16, 16);
 	if (texture_init_internal(&fsl_texture_buf[FSL_TEXTURE_INDEX_BUTTON_ACTIVE],
-	    (u8*)buf, 16, 16, "Button Active", "button_active", NULL, NULL,
+	    (u8 *)buf, 16, 16, "Button Active", "button_active", NULL, NULL,
 	    GL_RGBA, GL_NEAREST, FALSE, FALSE) != FSL_ERR_SUCCESS)
 		goto cleanup;
 
 	ui_button_default_inactive_make_internal(buf, 16, 16);
 	if (texture_init_internal(&fsl_texture_buf[FSL_TEXTURE_INDEX_BUTTON_INACTIVE],
-	    (u8*)buf, 16, 16, "Button Inactive", "button_inactive", NULL, NULL,
+	    (u8 *)buf, 16, 16, "Button Inactive", "button_inactive", NULL, NULL,
 	    GL_RGBA, GL_NEAREST, FALSE, FALSE) != FSL_ERR_SUCCESS)
 		goto cleanup;
 
 	ui_button_default_selected_make_internal(buf, 16, 16);
 	if (texture_init_internal(&fsl_texture_buf[FSL_TEXTURE_INDEX_BUTTON_SELECTED],
-	    (u8*)buf, 16, 16, "Button Selected", "button_selected", NULL, NULL,
+	    (u8 *)buf, 16, 16, "Button Selected", "button_selected", NULL, NULL,
 	    GL_RGBA, GL_NEAREST, FALSE, FALSE) != FSL_ERR_SUCCESS)
 		goto cleanup;
 
 	ui_button_default_pressed_make_internal(buf, 16, 16);
 	if (texture_init_internal(&fsl_texture_buf[FSL_TEXTURE_INDEX_BUTTON_PRESSED],
-	    (u8*)buf, 16, 16, "Button Pressed", "button_pressed", NULL, NULL,
+	    (u8 *)buf, 16, 16, "Button Pressed", "button_pressed", NULL, NULL,
 	    GL_RGBA, GL_NEAREST, FALSE, FALSE) != FSL_ERR_SUCCESS)
 		goto cleanup;
 

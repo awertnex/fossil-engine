@@ -453,17 +453,17 @@ static u32 mesh_arrays_generate_internal(struct fsl_mesh *mesh,
 
 	/* position */
 	glEnableVertexAttribArray(0);
-	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, stride_vertex, (void*)0);
+	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, stride_vertex, (void *)0);
 
 	/* normal */
 	glEnableVertexAttribArray(1);
 	glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, stride_vertex,
-		(void*)(3 * sizeof(GLfloat)));
+		(void *)(3 * sizeof(GLfloat)));
 
 	/* uv */
 	glEnableVertexAttribArray(2);
 	glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, stride_vertex,
-		(void*)(6 * sizeof(GLfloat)));
+		(void *)(6 * sizeof(GLfloat)));
 
 	fsl_vbo_init(&mesh->transform_buf, sizeof(GLfloat), 16, NULL,
 		GL_ARRAY_BUFFER, FSL_DRAW_TYPE_DYNAMIC);
@@ -472,7 +472,7 @@ static u32 mesh_arrays_generate_internal(struct fsl_mesh *mesh,
 	for (i = 0; i < 4; ++i) {
 		glEnableVertexAttribArray(3 + i);
 		glVertexAttribPointer(3 + i, 4, GL_FLOAT, GL_FALSE, stride_instance,
-			(void*)(i * 4 * sizeof(GLfloat)));
+			(void *)(i * 4 * sizeof(GLfloat)));
 		glVertexAttribDivisor(3 + i, 1);
 	}
 

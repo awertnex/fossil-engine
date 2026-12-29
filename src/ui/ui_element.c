@@ -278,18 +278,18 @@ static void ui_element_label_init_internal(struct fsl_ui_element *element)
 
 		glEnableVertexAttribArray(0);
 		glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE,
-			sizeof(struct fsl_glyph_render_data), (void*)0);
+			sizeof(struct fsl_glyph_render_data), (void *)0);
 		glVertexAttribDivisor(0, 1);
 
 		glEnableVertexAttribArray(1);
 		glVertexAttribIPointer(1, 1, GL_UNSIGNED_INT,
-			sizeof(struct fsl_glyph_render_data), (void*)(2 * sizeof(f32)));
+			sizeof(struct fsl_glyph_render_data), (void *)(2 * sizeof(f32)));
 		glVertexAttribDivisor(1, 1);
 
 		glEnableVertexAttribArray(2);
 		glVertexAttribIPointer(2, 1, GL_UNSIGNED_INT,
 			sizeof(struct fsl_glyph_render_data),
-			(void*)(2 * sizeof(f32) + sizeof(u32)));
+			(void *)(2 * sizeof(f32) + sizeof(u32)));
 		glVertexAttribDivisor(2, 1);
 
 		glBindVertexArray(0);
@@ -305,7 +305,7 @@ static void ui_element_label_init_internal(struct fsl_ui_element *element)
 
 static void ui_element_graph_init_internal(struct fsl_ui_element *element)
 {
-	struct fsl_ui_element_graph *graph = (struct fsl_ui_element_graph*)element->body.p;
+	struct fsl_ui_element_graph *graph = (struct fsl_ui_element_graph *)element->body.p;
 
 	if (!graph->vao_initialized) {
 		graph->vao_initialized = TRUE;
@@ -317,7 +317,7 @@ static void ui_element_graph_init_internal(struct fsl_ui_element *element)
 		glBindBuffer(GL_ARRAY_BUFFER, graph->vbo);
 
 		glEnableVertexAttribArray(0);
-		glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, sizeof(v2f32), (void*)0);
+		glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, sizeof(v2f32), (void *)0);
 
 		glBindVertexArray(0);
 		glBindBuffer(GL_ARRAY_BUFFER, 0);
@@ -476,15 +476,15 @@ u32 fsl_ui_element_texture_set_func(struct fsl_ui_element *element,
 
 	switch (element->head.type) {
 	case FSL_UI_ELEMENT_TYPE_SPRITE:
-		((struct fsl_ui_element_sprite*)element->body.p)->texture = texture;
+		((struct fsl_ui_element_sprite *)element->body.p)->texture = texture;
 		break;
 
 	case FSL_UI_ELEMENT_TYPE_PANEL:
-		((struct fsl_ui_element_panel*)element->body.p)->texture = texture;
+		((struct fsl_ui_element_panel *)element->body.p)->texture = texture;
 		break;
 
 	case FSL_UI_ELEMENT_TYPE_BUTTON:
-		((struct fsl_ui_element_button*)element->body.p)->texture = texture;
+		((struct fsl_ui_element_button *)element->body.p)->texture = texture;
 		break;
 
 	default:
@@ -675,11 +675,11 @@ u32 fsl_ui_element_corner_size_set_func(struct fsl_ui_element *element, i32 slic
 
 	switch (element->head.type) {
 	case FSL_UI_ELEMENT_TYPE_PANEL:
-		((struct fsl_ui_element_panel*)element->body.p)->quad.slice_size = slice_size;
+		((struct fsl_ui_element_panel *)element->body.p)->quad.slice_size = slice_size;
 		break;
 
 	case FSL_UI_ELEMENT_TYPE_BUTTON:
-		((struct fsl_ui_element_button*)element->body.p)->quad.slice_size = slice_size;
+		((struct fsl_ui_element_button *)element->body.p)->quad.slice_size = slice_size;
 		break;
 
 	default:
@@ -774,7 +774,7 @@ u32 fsl_ui_element_text_font_set_func(struct fsl_ui_element *element,
 
 	switch (element->head.type) {
 	case FSL_UI_ELEMENT_TYPE_LABEL:
-		((struct fsl_ui_element_label*)element->body.p)->font = font;
+		((struct fsl_ui_element_label *)element->body.p)->font = font;
 		break;
 
 	default:
@@ -894,7 +894,7 @@ u32 fsl_ui_element_text_shadow_tint_set_func(struct fsl_ui_element *element,
 
 	switch (element->head.type) {
 	case FSL_UI_ELEMENT_TYPE_LABEL:
-		((struct fsl_ui_element_label*)element->body.p)->shadow.tint = tint;
+		((struct fsl_ui_element_label *)element->body.p)->shadow.tint = tint;
 		break;
 
 	default:
@@ -1179,7 +1179,7 @@ u32 fsl_ui_element_graph_reset_func(struct fsl_ui_element *element)
 
 	switch (element->head.type) {
 	case FSL_UI_ELEMENT_TYPE_GRAPH:
-		graph = (struct fsl_ui_element_graph*)element->body.p;
+		graph = (struct fsl_ui_element_graph *)element->body.p;
 		fsl_mem_handle_cache(&graph->buf.data);
 
 		graph->buf.window = 0;
