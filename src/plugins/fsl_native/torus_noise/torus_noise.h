@@ -40,8 +40,8 @@ typedef struct fsl_torus_buffer
      *
      *  @remark entry count = `noise_len` * `sample_len`.
      */
-
     fsl_torus_sample *sample_src_buf;
+
     /**
      *  @brief final sample values per noise type, after gradient interpolation,
      *  before sample interpolation.
@@ -155,9 +155,9 @@ FSLAPI void fsl_torus_sampler_free(fsl_torus_sampler *sampler);
 /**
  *  @brief initialize torus sampler context for a given sampler.
  *
- *  1. initializes basic sampler parameters (sign, radius, diameter).
- *  2. initializes axis-dependent parameters based on provided position
- *     (blend_type, axis, pos).
+ *  1. initializes basic sampler parameters. (sign, radius, diameter)
+ *  2. initializes axis-dependent parameters based on provided position.
+ *     (blend_type, axis, pos)
  *  3. initializes scalar translator from map-size to normalized coordinates,
  *     used in blending before/after map-edge.
  *

@@ -73,12 +73,8 @@ static void chunking_memory_arena_callback_remap_func(fsl_mem_arena *x, void *da
  *  @brief initialize @ref chunk_order.len.
  *
  *  @internal
- *
- *  write lookup to disk, and load if exists.
- *
- *  @return non-zero on failure and @ref *GAME_ERR is set accordingly.
  */
-static u32 chunks_max_init_internal(void);
+static void chunks_max_init_internal(void);
 
 /**
  *  @brief initialize @ref chunk_order.
@@ -291,10 +287,7 @@ u32 chunking_init(v3i32 *player_chunk_delta)
     if (core.flag.chunks_initialized)
         return FSL_ERR_SUCCESS;
 
-    if (chunks_max_init_internal() != FSL_ERR_SUCCESS)
-        return *GAME_ERR;
-
-    chunk_order.chunks_max = chunk_order.len[settings.render_distance];
+    chunks_max_init_internal();
     chunk_sched.buckets_max = chunk_sphere_radius_get_internal(SET_RENDER_DISTANCE_MAX);
 
     if (
@@ -369,10 +362,8 @@ static void chunking_memory_arena_callback_remap_func(fsl_mem_arena *x, void *da
     chunk_buf.p = fsl_mem_handle_get(chunk_buf.handle);
 }
 
-static u32 chunks_max_init_internal(void)
+static void chunks_max_init_internal(void)
 {
-    str path[FSL_PATH_CAP] = {0};
-    u32 *file_contents = NULL;
     u64 file_len = 0;
     v3u32 center = {0};
     v3u32 pos = {0};
@@ -381,11 +372,7 @@ static u32 chunks_max_init_internal(void)
     u32 chunk_count = 0;
     u32 i = 0;
 
-    snprintf(path, FSL_PATH_CAP, "%s%s", GAME_DIR_NAME_LOOKUPS, GAME_FILE_NAME_LOOKUP_CHUNKS_MAX);
-    if (fsl_file_is_exists(path, FALSE) == FSL_ERR_SUCCESS)
-        goto load_from_disk;
-
-    LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
+    LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE,
             "Building `chunks_max` Look-up..");
 
     for (i = 0; i < SET_RENDER_DISTANCE_MAX + 1; ++i)
@@ -398,46 +385,14 @@ static u32 chunks_max_init_internal(void)
         center.z = i;
 
         for (pos.z = 0; pos.z < diameter; ++pos.z)
-        {
             for (pos.y = 0; pos.y < diameter; ++pos.y)
-            {
                 for (pos.x = 0; pos.x < diameter; ++pos.x)
-                {
                     if (fsl_distance_squared_v3u32(pos, center) < radius)
                         ++chunk_count;
-                }
-            }
-        }
         chunk_order.len[i] = chunk_count;
     }
 
-    if (fsl_file_write(path, (SET_RENDER_DISTANCE_MAX + 1) * sizeof(u32),
-                chunk_order.len, TRUE, FALSE) != FSL_ERR_SUCCESS)
-        return *GAME_ERR;
-
-    LOGSUCCESS(FSL_FLAG_LOG_NO_VERBOSE,
-            fsl_logger_stringf("`chunks_max` Look-up '%s' Exported", path));
-
-    *GAME_ERR = FSL_ERR_SUCCESS;
-    return *GAME_ERR;
-
-load_from_disk:
-
-    file_len = fsl_file_contents_get(path, (void*)&file_contents, FALSE);
-    if (*GAME_ERR != FSL_ERR_SUCCESS)
-        goto cleanup;
-
-    for (i = 0; i < SET_RENDER_DISTANCE_MAX + 1; ++i)
-        chunk_order.len[i] = file_contents[i];
-    fsl_mem_free((void*)&file_contents, file_len, "chunks_max_init_internal().file_contents");
-
-    *GAME_ERR = FSL_ERR_SUCCESS;
-    return *GAME_ERR;
-
-cleanup:
-
-    fsl_mem_free((void*)&file_contents, file_len, "chunks_max_init_internal().file_contents");
-    return *GAME_ERR;
+    chunk_order.chunks_max = chunk_order.len[settings.render_distance];
 }
 
 static u32 chunk_order_init_internal(void)
@@ -446,7 +401,7 @@ static u32 chunk_order_init_internal(void)
 
     snprintf(path, FSL_PATH_CAP, "%s%s", GAME_DIR_NAME_LOOKUPS, GAME_FILE_NAME_LOOKUP_CHUNK_ORDER);
 
-    if (!chunk_tab.p || !chunk_sched.p || !chunk_sched.bucket)
+    if (!chunk_tab.p || !chunk_order.p || !chunk_order.inv || !chunk_sched.p || !chunk_sched.bucket)
     {
         LOGERROR(FSL_ERR_POINTER_NULL,
                 FSL_FLAG_LOG_NO_VERBOSE,
@@ -454,11 +409,8 @@ static u32 chunk_order_init_internal(void)
         return *GAME_ERR;
     }
 
-    if (fsl_file_is_exists(path, FALSE) != FSL_ERR_SUCCESS)
-    {
-        if (chunk_order_build_internal() != FSL_ERR_SUCCESS)
-            return *GAME_ERR;
-    }
+    if (chunk_order_build_internal() != FSL_ERR_SUCCESS)
+        return *GAME_ERR;
 
     if (chunk_order_load_internal(settings.render_distance) != FSL_ERR_SUCCESS)
         return *GAME_ERR;

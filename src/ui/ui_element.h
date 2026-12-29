@@ -165,18 +165,18 @@ enum fsl_ui_element_flag
 {
     /**
      *  @brief disable UI element drawing, its event listening and its
-     *  conditional baking, you can still change parameters and bake explicitly.
+     *  conditional baking, you can still set parameters and bake explicitly.
      */
     FSL_FLAG_UI_INACTIVE =          1 << 0,
 
     /**
-     *  @brief expands UI element to fill its parent's area and ignores X
+     *  @brief expand UI element to fill its parent's area and ignore X
      *  alignment and justification.
      */
     FSL_FLAG_UI_EXPAND_X =          1 << 1,
 
     /**
-     *  @brief expands UI element to fill its parent's area and ignores Y
+     *  @brief expand UI element to fill its parent's area and ignore Y
      *  alignment and justification.
      */
     FSL_FLAG_UI_EXPAND_Y =          1 << 2,

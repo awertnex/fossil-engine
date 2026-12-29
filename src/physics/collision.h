@@ -41,7 +41,8 @@ struct fsl_bounding_box
 
 struct fsl_collision_info
 {
-    v3f64 normal;           /* collision surface normal */
+    v3f64 normal; /* collision surface normal */
+    v3f64 diff; /* collision diff to add to position */
     f64 entry_time;
     f64 exit_time;
     f64 dot;
