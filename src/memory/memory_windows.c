@@ -138,10 +138,10 @@ void fsl_mem_unmap_func(void **x, u64 size,
 	*x = NULL;
 }
 
-void fsl_mem_arena_free_func(fsl_mem_arena *x,
+void fsl_mem_arena_free_func(struct fsl_mem_arena *x,
 	const char *name, const char *file, u64 line)
 {
-	fsl_mem_arena nomem_arena = {0};
+	struct fsl_mem_arena nomem_arena = {0};
 
 	if (!x || !x->buf) return;
 

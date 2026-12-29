@@ -27,11 +27,7 @@
 #include "../common/common_macros.h"
 
 #if FSL_PLATFORM_WIN
-#	if defined(_M_IX86) || defined(_M_X64) || defined(_M_ARM) || defined(_M_ARM64)
-#		define FSL_LITTLE_ENDIAN 1
-#	else
-#		error "Unknown CPU Endianness"
-#	endif
+#	define FSL_LITTLE_ENDIAN 1
 #elif FSL_PLATFORM_LINUX
 #	if defined(__BYTE_ORDER__) && __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__
 #		define FSL_LITTLE_ENDIAN 1

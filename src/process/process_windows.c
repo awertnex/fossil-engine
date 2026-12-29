@@ -57,7 +57,7 @@ u32 path_bin_root_get_internal(char *dst)
 	return fsl_err;
 }
 
-u32 fsl_exec(fsl_buf *cmd, char *cmd_name)
+u32 fsl_exec(struct fsl_buf *cmd, char *cmd_name)
 {
 	int exit_code = _spawnvp(_P_WAIT, (const char *)cmd->i[0], (const char *const *)cmd->i);
 

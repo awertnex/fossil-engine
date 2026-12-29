@@ -52,8 +52,6 @@
  *            the identifiers inside the brackets.
  */
 
-#include <inttypes.h>
-
 /* ---- section: base ------------------------------------------------------- */
 
 #define MSG_ACTION_FATAL(action)			fsl_logger_stringf("Failed to %s, Process Aborted", action)
@@ -134,7 +132,7 @@
 #define MSG_INCLUDE_RECURSION_LIMIT_EXCEED_ACTION_SUBJECT(action, subject) MSG_ACTION_SUBJECT_REASON_ERROR(action, subject, "Include Recursion Limit Exceeded")
 #define MSG_SELF_INCLUDE_DETECT_ACTION_SUBJECT(action, subject) MSG_ACTION_SUBJECT_REASON_ERROR(action, subject, "Self-Include Detected")
 #define MSG_WINDOW_NOT_FOUND_WARNING			"no Window Found for the Currently Bound Render"
-#define MSG_GL_VERSION_NOT_SUPPORT(major, minor)	fsl_logger_stringf("Failed to Initialize OpenGL Context, OpenGL 4.3+ Required, Current Version '%"PRId32".%"PRId32"', Process Aborted", major, minor)
+#define MSG_GL_VERSION_NOT_SUPPORT(major, minor)	fsl_logger_stringf("Failed to Initialize OpenGL Context, OpenGL 4.3+ Required, Current Version '%d.%d', Process Aborted", major, minor)
 
 /* ---- section: data_and_assets -------------------------------------------- */
 
