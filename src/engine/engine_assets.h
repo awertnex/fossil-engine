@@ -38,11 +38,33 @@ enum fsl_shader_index {
 	FSL_SHADER_INDEX_COUNT
 }; /* fsl_shader_index */
 
+/**
+ *  @remark these fonts aren't initialized by default, to initialize and aquire,
+ *  a font must be requested via function @ref fsl_engine_font_get(), that's to
+ *  ensure initialization before use and to keep load times quick.
+ */
 enum fsl_font_index {
 	FSL_FONT_INDEX_DEJAVU_SANS,
 	FSL_FONT_INDEX_DEJAVU_SANS_BOLD,
+	FSL_FONT_INDEX_DEJAVU_SANS_OBLIQUE,
+	FSL_FONT_INDEX_DEJAVU_SANS_BOLD_OBLIQUE,
 	FSL_FONT_INDEX_DEJAVU_SANS_MONO,
+	FSL_FONT_INDEX_DEJAVU_SANS_MONO_OBLIQUE,
 	FSL_FONT_INDEX_DEJAVU_SANS_MONO_BOLD,
+	FSL_FONT_INDEX_DEJAVU_SANS_MONO_BOLD_OBLIQUE,
+	FSL_FONT_INDEX_DEJAVU_SANS_CONDENSED,
+	FSL_FONT_INDEX_DEJAVU_SANS_CONDENSED_OBLIQUE,
+	FSL_FONT_INDEX_DEJAVU_SANS_CONDENSED_BOLD,
+	FSL_FONT_INDEX_DEJAVU_SANS_CONDENSED_BOLD_OBLIQUE,
+	FSL_FONT_INDEX_DEJAVU_SANS_EXTRA_LIGHT,
+	FSL_FONT_INDEX_DEJAVU_SERIF,
+	FSL_FONT_INDEX_DEJAVU_SERIF_BOLD,
+	FSL_FONT_INDEX_DEJAVU_SERIF_ITALIC,
+	FSL_FONT_INDEX_DEJAVU_SERIF_BOLD_ITALIC,
+	FSL_FONT_INDEX_DEJAVU_SERIF_CONDENSED,
+	FSL_FONT_INDEX_DEJAVU_SERIF_CONDENSED_ITALIC,
+	FSL_FONT_INDEX_DEJAVU_SERIF_CONDENSED_BOLD,
+	FSL_FONT_INDEX_DEJAVU_SERIF_CONDENSED_BOLD_ITALIC,
 	FSL_FONT_INDEX_COUNT
 }; /* fsl_font_index */
 
@@ -119,5 +141,15 @@ u32 engine_assets_init_internal(void);
  *  @brief free all engine's internal assets.
  */
 void engine_assets_free_internal(void);
+
+/**
+ *  @brief lazy-load an engine's default font at `index`.
+ *
+ *  @remark check @ref fsl_err for any errors, additionally check if return
+ *  value is `NULL`.
+ *
+ *  @return pointer to initialized and loaded font, if success.
+ */
+FSLAPI struct fsl_font *fsl_engine_font_get(enum fsl_font_index index);
 
 #endif /* FSL_ENGINE_ASSETS_H */

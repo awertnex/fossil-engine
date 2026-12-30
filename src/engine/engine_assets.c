@@ -26,6 +26,8 @@
 
 #include "../assets/assets.h"
 #include "../assets/assets_internal.h"
+#include "../logger/logger.h"
+#include "../logger/logger_messages_internal.h"
 #include "../memory/memory.h"
 #include "../shaders/shader_types.h"
 #include "../shaders/shaders.h"
@@ -75,6 +77,87 @@ struct fsl_shader_program *fsl_shader_buf = NULL;
 struct fsl_font *fsl_font_buf = NULL;
 struct fsl_mesh *fsl_mesh_buf = NULL;
 struct fsl_mesh fsl_mesh_unit_quad = {0};
+
+/**
+ *  @internal
+ */
+static char str_font_name[FSL_FONT_INDEX_COUNT][FSL_ID_CAP] = {
+	"DejaVu Sans (Latin-1)",
+	"DejaVu Sans Bold (Latin-1)",
+	"DejaVu Sans Oblique (Latin-1)",
+	"DejaVu Sans Bold Oblique (Latin-1)",
+	"DejaVu Sans Mono (Latin-1)",
+	"DejaVu Sans Mono Oblique (Latin-1)",
+	"DejaVu Sans Mono Bold (Latin-1)",
+	"DejaVu Sans Mono Bold Oblique (Latin-1)",
+	"DejaVu Sans Condensed (Latin-1)",
+	"DejaVu Sans Condensed Oblique (Latin-1)",
+	"DejaVu Sans Condensed Bold (Latin-1)",
+	"DejaVu Sans Condensed Bold Oblique (Latin-1)",
+	"DejaVu Sans Extra Light (Latin-1)",
+	"DejaVu Serif (Latin-1)",
+	"DejaVu Serif Bold (Latin-1)",
+	"DejaVu Serif Italic (Latin-1)",
+	"DejaVu Serif Bold Italic (Latin-1)",
+	"DejaVu Serif Condensed (Latin-1)",
+	"DejaVu Serif Condensed Italic (Latin-1)",
+	"DejaVu Serif Condensed Bold (Latin-1)",
+	"DejaVu Serif Condensed Bold Italic (Latin-1)"
+};
+
+/**
+ *  @internal
+ */
+static char str_font_name_id[FSL_FONT_INDEX_COUNT][FSL_ID_CAP] = {
+	"dejavu_sans_latin_1",
+	"dejavu_sans_bold_latin_1",
+	"dejavu_sans_oblique_latin_1",
+	"dejavu_sans_bold_oblique_latin_1",
+	"dejavu_sans_mono_latin_1",
+	"dejavu_sans_mono_oblique_latin_1",
+	"dejavu_sans_mono_bold_latin_1",
+	"dejavu_sans_mono_bold_oblique_latin_1",
+	"dejavu_sans_condensed_latin_1",
+	"dejavu_sans_condensed_oblique_latin_1",
+	"dejavu_sans_condensed_bold_latin_1",
+	"dejavu_sans_condensed_bold_oblique_latin_1",
+	"dejavu_sans_extra_light_latin_1",
+	"dejavu_serif_latin_1",
+	"dejavu_serif_bold_latin_1",
+	"dejavu_serif_italic_latin_1",
+	"dejavu_serif_bold_italic_latin_1",
+	"dejavu_serif_condensed_latin_1",
+	"dejavu_serif_condensed_italic_latin_1",
+	"dejavu_serif_condensed_bold_latin_1",
+	"dejavu_serif_condensed_bold_italic_latin_1"
+};
+
+/**
+ *  @internal
+ */
+static char str_font_file[FSL_FONT_INDEX_COUNT][FSL_ID_CAP] = {
+	"dejavu-fonts-ttf/dejavu_sans_latin_1.ttf",
+	"dejavu-fonts-ttf/dejavu_sans_bold_latin_1.ttf",
+	"dejavu-fonts-ttf/dejavu_sans_oblique_latin_1.ttf",
+	"dejavu-fonts-ttf/dejavu_sans_bold_oblique_latin_1.ttf",
+	"dejavu-fonts-ttf/dejavu_sans_mono_latin_1.ttf",
+	"dejavu-fonts-ttf/dejavu_sans_mono_oblique_latin_1.ttf",
+	"dejavu-fonts-ttf/dejavu_sans_mono_bold_latin_1.ttf",
+	"dejavu-fonts-ttf/dejavu_sans_mono_bold_oblique_latin_1.ttf",
+	"dejavu-fonts-ttf/dejavu_sans_condensed_latin_1.ttf",
+	"dejavu-fonts-ttf/dejavu_sans_condensed_oblique_latin_1.ttf",
+	"dejavu-fonts-ttf/dejavu_sans_condensed_bold_latin_1.ttf",
+	"dejavu-fonts-ttf/dejavu_sans_condensed_bold_oblique_latin_1.ttf",
+	"dejavu-fonts-ttf/dejavu_sans_extra_light_latin_1.ttf",
+	"dejavu-fonts-ttf/dejavu_serif_latin_1.ttf",
+	"dejavu-fonts-ttf/dejavu_serif_bold_latin_1.ttf",
+	"dejavu-fonts-ttf/dejavu_serif_italic_latin_1.ttf",
+	"dejavu-fonts-ttf/dejavu_serif_bold_italic_latin_1.ttf",
+	"dejavu-fonts-ttf/dejavu_serif_condensed_latin_1.ttf",
+	"dejavu-fonts-ttf/dejavu_serif_condensed_italic_latin_1.ttf",
+	"dejavu-fonts-ttf/dejavu_serif_condensed_bold_latin_1.ttf",
+	"dejavu-fonts-ttf/dejavu_serif_condensed_bold_italic_latin_1.ttf"
+};
 
 /* ---- section: signatures ------------------------------------------------- */
 
@@ -201,40 +284,6 @@ u32 engine_assets_init_internal(void)
 	    FSL_DIR_NAME_SHADERS) != FSL_ERR_SUCCESS)
 		goto cleanup;
 
-	/* ---- engine fonts ---------------------------------------------------- */
-
-	if (fsl_font_init(&fsl_font_buf[FSL_FONT_INDEX_DEJAVU_SANS],
-	    FSL_FONT_RESOLUTION_DEFAULT,
-	    "DejaVu Sans (Latin-1)",
-	    "dejavu_sans_latin_1",
-	    "dejavu-fonts-ttf/dejavu_sans_latin_1.ttf",
-	    FSL_DIR_NAME_FONTS) != FSL_ERR_SUCCESS)
-		goto cleanup;
-
-	if (fsl_font_init(&fsl_font_buf[FSL_FONT_INDEX_DEJAVU_SANS_BOLD],
-	    FSL_FONT_RESOLUTION_DEFAULT,
-	    "DejaVu Sans Bold (Latin-1)",
-	    "dejavu_sans_bold_latin_1",
-	    "dejavu-fonts-ttf/dejavu_sans_bold_latin_1.ttf",
-	    FSL_DIR_NAME_FONTS) != FSL_ERR_SUCCESS)
-		goto cleanup;
-
-	if (fsl_font_init(&fsl_font_buf[FSL_FONT_INDEX_DEJAVU_SANS_MONO],
-	    FSL_FONT_RESOLUTION_DEFAULT,
-	    "DejaVu Sans Mono (Latin-1)",
-	    "dejavu_sans_mono_latin_1",
-	    "dejavu-fonts-ttf/dejavu_sans_mono_latin_1.ttf",
-	    FSL_DIR_NAME_FONTS) != FSL_ERR_SUCCESS)
-		goto cleanup;
-
-	if (fsl_font_init(&fsl_font_buf[FSL_FONT_INDEX_DEJAVU_SANS_MONO_BOLD],
-	    FSL_FONT_RESOLUTION_DEFAULT,
-	    "DejaVu Sans Mono Bold (Latin-1)",
-	    "dejavu_sans_mono_bold_latin_1",
-	    "dejavu-fonts-ttf/dejavu_sans_mono_bold_latin_1.ttf",
-	    FSL_DIR_NAME_FONTS) != FSL_ERR_SUCCESS)
-		goto cleanup;
-
 	fsl_err = FSL_ERR_SUCCESS;
 	return fsl_err;
 
@@ -265,6 +314,36 @@ void engine_assets_free_internal(void)
 
 	fsl_mem_arena_free(&mem_arena_engine_assets_internal,
 		"fsl_engine_close().mem_arena_engine_assets_internal");
+}
+
+FSLAPI struct fsl_font *fsl_engine_font_get(enum fsl_font_index index)
+{
+	struct fsl_font *font = NULL;
+
+	if (index < 0 || index >= FSL_FONT_INDEX_COUNT) {
+		LOGERROR(FSL_ERR_OUT_OF_BOUNDS,
+			FSL_FLAG_LOG_NO_VERBOSE,
+			fsl_logger_stringf("Failed to Get Engine Font at '%u', Index Out of Bounds", index));
+		return NULL;
+	}
+
+	font = &fsl_font_buf[index];
+
+	if (!font) {
+		LOGERROR(FSL_ERR_POINTER_NULL,
+			FSL_FLAG_LOG_NO_VERBOSE,
+			fsl_logger_stringf("Failed to Get Engine Font at '%u', Pointer `NULL`", index));
+		return NULL;
+	}
+
+	if (!font->head.initialized) {
+		if (fsl_font_init(font, FSL_FONT_RESOLUTION_DEFAULT,
+		    str_font_name[index], str_font_name_id[index], str_font_file[index],
+		    FSL_DIR_NAME_FONTS) != FSL_ERR_SUCCESS)
+			return NULL;
+	}
+
+	return font;
 }
 
 static void engine_assets_mem_arena_callback_remap_func(struct fsl_mem_arena *x, void *data)

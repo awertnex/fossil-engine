@@ -73,10 +73,11 @@ u32 assets_init(void)
 		0, 1, 3, 3, 2, 0
 	};
 
-	hhc_font_buf[FONT_REG] =	&fsl_font_buf[FSL_FONT_INDEX_DEJAVU_SANS];
-	hhc_font_buf[FONT_REG_BOLD] =	&fsl_font_buf[FSL_FONT_INDEX_DEJAVU_SANS_BOLD];
-	hhc_font_buf[FONT_MONO] =	&fsl_font_buf[FSL_FONT_INDEX_DEJAVU_SANS_MONO];
-	hhc_font_buf[FONT_MONO_BOLD] =	&fsl_font_buf[FSL_FONT_INDEX_DEJAVU_SANS_MONO_BOLD];
+	hhc_font_buf[FONT_MONO] =	fsl_engine_font_get(FSL_FONT_INDEX_DEJAVU_SANS_MONO);
+	hhc_font_buf[FONT_MONO_BOLD] =	fsl_engine_font_get(FSL_FONT_INDEX_DEJAVU_SANS_MONO_BOLD);
+
+	if (!hhc_font_buf[FONT_MONO] || !hhc_font_buf[FONT_MONO_BOLD])
+		goto cleanup;
 
 	if (fsl_mem_arena_init(&memory_arena_assets_internal,
 	    "assets_init().memory_arena_assets_internal") != FSL_ERR_SUCCESS)

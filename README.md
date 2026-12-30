@@ -1,4 +1,4 @@
-# Fossil Engine - v0.31.0-dev
+# Fossil Engine - v0.32.0-beta
 
 **a headless game engine written in C89, with minimal dependencies.**
 
@@ -200,12 +200,9 @@ cleanup:
     - modifications: change all // comments to /* */ block comments to support
       C89 standard
 - [dejavu-fonts](https://github.com/dejavu-fonts/dejavu-fonts) (v2.37): fonts of
-  choice (modified)
+  choice, except for 'Math Tex Gyre' (modified)
     - modifications:
-        - (subset: U+0000-U+00ff): dejavu_sans_bold_latin_1.ttf
-        - (subset: U+0000-U+00ff): dejavu_sans_latin_1.ttf
-        - (subset: U+0000-U+00ff): dejavu_sans_mono_bold_latin_1.ttf
-        - (subset: U+0000-U+00ff): dejavu_sans_mono_latin_1.ttf
+        - subset: U+0000-U+00ff (or Latin-1), for all fonts
 
 ## Build From Source
 
