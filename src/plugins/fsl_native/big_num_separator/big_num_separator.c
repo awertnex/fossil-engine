@@ -37,38 +37,35 @@
 #include <stdio.h>
 #include <string.h>
 
-str *fsl_big_num_separator_i64(i64 n)
+char *fsl_big_num_separator_i64(i64 n)
 {
-    str src[FSL_ID_CAP] = {0};
-    static char dst[FSL_ID_CAP] = {0};
-    str *result = dst;
-    i64 i = 0;
-    i64 j = 0;
-    i64 len = 0;
-    i64 commas = 0;
+	char src[FSL_ID_CAP] = {0};
+	static char dst[FSL_ID_CAP] = {0};
+	char *result = dst;
+	i64 i = 0;
+	i64 j = 0;
+	i64 len = 0;
+	i64 commas = 0;
 
-    memset(dst, 0, 256);
-    len = snprintf(src, 256, "%"FSL_PRIU64, n);
+	memset(dst, 0, 256);
+	len = snprintf(src, 256, "%"FSL_PRIU64, n);
 
-    while (n)
-    {
-        n /= 10;
-        ++commas;
-    }
-    commas /= 3;
+	while (n) {
+		n /= 10;
+		++commas;
+	}
+	commas /= 3;
 
-    for (i = 1, j = 1; i <= len && j <= len + commas; ++i, ++j)
-    {
-        dst[(len + commas) - j] = src[len - i];
-        if (i % 3 == 0)
-        {
-            ++j;
-            if (i < len)
-                dst[(len + commas) - j] = ',';
-            else
-                ++result;
-        }
-    }
+	for (i = 1, j = 1; i <= len && j <= len + commas; ++i, ++j) {
+		dst[(len + commas) - j] = src[len - i];
+		if (i % 3 == 0) {
+			++j;
+			if (i < len)
+				dst[(len + commas) - j] = ',';
+			else
+				++result;
+		}
+	}
 
-    return result;
+	return result;
 }

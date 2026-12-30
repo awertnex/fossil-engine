@@ -38,7 +38,7 @@
  *
  *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
-u32 path_absolute_get_internal(const fsl_fs_path *path, str *dst);
+u32 path_absolute_get_internal(const fsl_fs_path *path, char *dst);
 
 /**
  *  @brief copy `src` into `dst`, preserve permissions and modification time.
@@ -58,6 +58,6 @@ u32 file_copy_internal(const fsl_fs_path *src, const fsl_fs_path *dst);
  *
  *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
-u32 file_stat_copy_internal(const str *src, const str *dst);
+u32 file_stat_copy_internal(const char *src, const char *dst);
 
 #endif /* FSL_FILE_IO_INTERNAL_H */

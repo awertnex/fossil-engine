@@ -37,46 +37,45 @@
 #include <string.h>
 #include <process.h>
 
-u32 path_bin_root_get_internal(str *dst)
+u32 path_bin_root_get_internal(char *dst)
 {
-    /* here, "FSL_PATH_CAP - 2" to leave space for a slash (`/`) and a null (`\0`) terminator */
-    if (strlen(_pgmptr) > FSL_PATH_CAP - 2)
-    {
-        LOGFATAL(FSL_ERR_GET_PATH_BIN_ROOT_FAIL,
-                FSL_FLAG_LOG_NO_VERBOSE,
-                MSG_ACTION_REASON_FATAL("Get Binary Root", "`path_bin_root_get_internal()` Failed"));
-        return fsl_err;
-    }
-    memcpy(dst, _pgmptr, FSL_PATH_CAP - 2);
-    fsl_path_retract(dst);
-    fsl_slash_posix(dst);
+	/*
+	 * here, "FSL_PATH_CAP - 2" to leave space for a slash (`/`) and a
+	 * null (`\0`) terminator.
+	 */
+	if (strlen(_pgmptr) > FSL_PATH_CAP - 2) {
+		LOGFATAL(FSL_ERR_GET_PATH_BIN_ROOT_FAIL,
+			FSL_FLAG_LOG_NO_VERBOSE,
+			MSG_ACTION_REASON_FATAL("Get Binary Root", "`path_bin_root_get_internal()` Failed"));
+		return fsl_err;
+	}
+	memcpy(dst, _pgmptr, FSL_PATH_CAP - 2);
+	fsl_path_retract(dst);
+	fsl_slash_posix(dst);
 
-    fsl_err = FSL_ERR_SUCCESS;
-    return fsl_err;
+	fsl_err = FSL_ERR_SUCCESS;
+	return fsl_err;
 }
 
-u32 fsl_exec(fsl_buf *cmd, str *cmd_name)
+u32 fsl_exec(struct fsl_buf *cmd, char *cmd_name)
 {
-    int exit_code = _spawnvp(_P_WAIT, (const str *)cmd->i[0], (const str *const *)cmd->i);
+	int exit_code = _spawnvp(_P_WAIT, (const char *)cmd->i[0], (const char *const *)cmd->i);
 
-    if (exit_code == -1)
-    {
-        LOGFATAL(FSL_ERR_PROCESS_FORK_FAIL,
-                0,
-                MSG_ACTION_SUBJECT_REASON_ERROR("Execute CMD", cmd_name, "`_spawnvp()` Failed"));
-        return fsl_err;
-    }
-    else if (exit_code == 0)
-        LOGSUCCESS(FSL_FLAG_LOG_NO_VERBOSE,
-                MSG_EXEC(cmd_name, exit_code));
-    else
-    {
-        LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE,
-                MSG_EXEC(cmd_name, exit_code));
-        fsl_err = FSL_ERR_EXEC_PROCESS_NON_ZERO;
-        return fsl_err;
-    }
+	if (exit_code == -1) {
+		LOGFATAL(FSL_ERR_PROCESS_FORK_FAIL,
+			0,
+			MSG_ACTION_SUBJECT_REASON_ERROR("Execute CMD", cmd_name, "`_spawnvp()` Failed"));
+		return fsl_err;
+	} else if (exit_code == 0) {
+		LOGSUCCESS(FSL_FLAG_LOG_NO_VERBOSE,
+			MSG_EXEC(cmd_name, exit_code));
+	} else {
+		LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE,
+			MSG_EXEC(cmd_name, exit_code));
+		fsl_err = FSL_ERR_EXEC_PROCESS_NON_ZERO;
+		return fsl_err;
+	}
 
-    fsl_err = FSL_ERR_SUCCESS;
-    return fsl_err;
+	fsl_err = FSL_ERR_SUCCESS;
+	return fsl_err;
 }

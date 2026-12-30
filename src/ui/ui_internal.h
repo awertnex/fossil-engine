@@ -43,22 +43,24 @@
  *
  *  @internal
  */
-typedef void (*ui_text_align_func)(const str *text, fsl_glyph_render_data *buf,
-        i64 i, i64 cursor, f32 size_x, f32 size_y);
+typedef void ui_text_align_func(const char *text, struct fsl_glyph_render_data *buf,
+	i64 i, i64 cursor, f32 size_x, f32 size_y);
+
+typedef void ui_event_respond_func(struct fsl_ui_element *element,
+	struct fsl_ui_event_callback *callback);
 
 /**
  *  @internal
  */
-enum ui_element_capability_internal
-{
-    FSL_FLAG_UI_CAN_TEXTURE =       (1 << 0),
-    FSL_FLAG_UI_CAN_9_SLICE =       (1 << 1),
-    FSL_FLAG_UI_CAN_EXPAND_X =      (1 << 2),
-    FSL_FLAG_UI_CAN_EXPAND_Y =      (1 << 3),
-    FSL_FLAG_UI_CAN_TINT =          (1 << 4),
-    FSL_FLAG_UI_CAN_TEXT =          (1 << 5),
-    FSL_FLAG_UI_CAN_GRAPH =         (1 << 6),
-    FSL_FLAG_UI_CAN_CUSTOM_DRAW =   (1 << 7)
+enum ui_element_capability_internal {
+	FSL_FLAG_UI_CAN_TEXTURE =       1 << 0,
+	FSL_FLAG_UI_CAN_9_SLICE =       1 << 1,
+	FSL_FLAG_UI_CAN_EXPAND_X =      1 << 2,
+	FSL_FLAG_UI_CAN_EXPAND_Y =      1 << 3,
+	FSL_FLAG_UI_CAN_TINT =          1 << 4,
+	FSL_FLAG_UI_CAN_TEXT =          1 << 5,
+	FSL_FLAG_UI_CAN_GRAPH =         1 << 6,
+	FSL_FLAG_UI_CAN_CUSTOM_DRAW =   1 << 7
 }; /* ui_element_capability_internal */
 
 /**
@@ -67,14 +69,14 @@ enum ui_element_capability_internal
  *
  *  @internal
  */
-extern fsl_texture ui_texture_blank_internal;
+extern struct fsl_texture ui_texture_blank_internal;
 
 /**
  *  @brief string representation of element types.
  *
  *  @internal
  */
-extern str *ui_element_type_name_internal[FSL_UI_ELEMENT_TYPE_COUNT];
+extern char *ui_element_type_name_internal[FSL_UI_ELEMENT_TYPE_COUNT];
 
 /**
  *  @internal
@@ -91,15 +93,6 @@ extern u64 ui_element_capability_def_internal[FSL_UI_ELEMENT_TYPE_COUNT];
 /* ---- section: signatures: ui element ------------------------------------- */
 
 /**
- *  @brief get UI element struct size.
- *
- *  @internal
- *
- *  @return struct size, in bytes.
- */
-u64 ui_element_memory_size_get_internal(fsl_ui_element_type type);
-
-/**
  *  @brief general error-checking for element validity.
  *
  *  @internal
@@ -107,7 +100,7 @@ u64 ui_element_memory_size_get_internal(fsl_ui_element_type type);
  *  checks for out-of-range values and logs accordingly, and possibly checks
  *  other stuff.
  */
-b8 ui_element_is_valid_internal(fsl_ui_element *element);
+b8 ui_element_is_valid_internal(struct fsl_ui_element *element);
 
 /**
  *  @brief like @ref ui_element_is_valid_internal(), but only for the UI element
@@ -115,7 +108,8 @@ b8 ui_element_is_valid_internal(fsl_ui_element *element);
  *
  *  @internal
  */
-b8 ui_element_init_is_valid_internal(fsl_ui_element *element, fsl_ui_element_type type);
+b8 ui_element_init_is_valid_internal(struct fsl_ui_element *element,
+	enum fsl_ui_element_type type);
 
 /**
  *  @brief push a UI element's body onto an internal memory arena.
@@ -126,7 +120,7 @@ b8 ui_element_init_is_valid_internal(fsl_ui_element *element, fsl_ui_element_typ
  *
  *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
-u32 ui_element_push_internal(fsl_ui_element *element, fsl_ui_element_type type);
+u32 ui_element_push_internal(struct fsl_ui_element *element, enum fsl_ui_element_type type);
 
 /**
  *  @brief push a graph UI element's buffers onto an internal memory arena.
@@ -140,8 +134,8 @@ u32 ui_element_push_internal(fsl_ui_element *element, fsl_ui_element_type type);
  *
  *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
-u32 ui_element_push_graph_internal(fsl_ui_element *element, fsl_mem_handle *buf,
-        fsl_mem_handle *buf_baked, fsl_len len);
+u32 ui_element_push_graph_internal(struct fsl_ui_element *element, struct fsl_mem_handle *buf,
+	struct fsl_mem_handle *buf_baked, fsl_len len);
 
 /**
  *  @brief check whether an element needs baking, can affect attached children.
@@ -153,7 +147,7 @@ u32 ui_element_push_graph_internal(fsl_ui_element *element, fsl_mem_handle *buf,
  *
  *  @return TRUE if element should bake, FALSE otherwise.
  */
-b8 ui_element_bake_notify_func_internal(fsl_ui_element *element, void *data);
+b8 ui_element_bake_notify_func_internal(struct fsl_ui_element *element, void *data);
 
 /**
  *  @brief default bake-notify function for an initialized UI element.
@@ -162,7 +156,7 @@ b8 ui_element_bake_notify_func_internal(fsl_ui_element *element, void *data);
  *
  *  @return TRUE if element should bake, FALSE otherwise.
  */
-b8 ui_element_bake_notify_default_func_internal(fsl_ui_element *element, void *data);
+b8 ui_element_bake_notify_default_func_internal(struct fsl_ui_element *element, void *data);
 
 /**
  *  @brief check whether a graph element needs baking and notify its children if
@@ -172,7 +166,7 @@ b8 ui_element_bake_notify_default_func_internal(fsl_ui_element *element, void *d
  *
  *  @return FALSE on failure.
  */
-b8 ui_element_should_bake_graph_internal(fsl_ui_element *element);
+b8 ui_element_should_bake_graph_internal(struct fsl_ui_element *element);
 
 /**
  *  @brief poll event data and parse element's callbacks (e.g., button pressed).
@@ -181,8 +175,8 @@ b8 ui_element_should_bake_graph_internal(fsl_ui_element *element);
  *
  *  @remark called automatically from @ref fsl_ui_element_draw().
  */
-void ui_element_listen_internal(fsl_ui_element *element, v2f64 mouse_pos,
-        v2f64 mouse_delta);
+void ui_element_listen_internal(struct fsl_ui_element *element, v2f64 mouse_pos,
+	v2f64 mouse_delta);
 
 /**
  *  @brief apply element transforms to `element->transform.baked`.
@@ -191,7 +185,7 @@ void ui_element_listen_internal(fsl_ui_element *element, v2f64 mouse_pos,
  *
  *  @remark called automatically from @ref fsl_ui_element_bake().
  */
-void ui_element_transform_apply_internal(fsl_ui_element *element);
+void ui_element_transform_apply_internal(struct fsl_ui_element *element);
 
 /**
  *  @brief apply element transforms to `element->transform.baked`, but for
@@ -203,8 +197,8 @@ void ui_element_transform_apply_internal(fsl_ui_element *element);
  *
  *  @remark called automatically from @ref fsl_ui_element_bake().
  */
-void ui_element_transform_apply_text_internal(fsl_ui_element *element,
-        v2i32 text_dimensions);
+void ui_element_transform_apply_text_internal(struct fsl_ui_element *element,
+	v2i32 text_dimensions);
 
 /**
  *  @brief convert glyph metrics from 'em' to normalized coordinates based on
@@ -212,8 +206,8 @@ void ui_element_transform_apply_text_internal(fsl_ui_element *element,
  *
  *  @internal
  */
-void ui_glyph_metrics_bake_internal(const fsl_glyph *src, fsl_glyph_baked *dst,
-        u64 count, f32 scale_x, f32 scale_y);
+void ui_glyph_metrics_bake_internal(const struct fsl_glyph *src, struct fsl_glyph_baked *dst,
+	u64 count, f32 scale_x, f32 scale_y);
 
 /**
  *  @brief bake nothing, placeholder for non-bake-able element types.
@@ -222,7 +216,7 @@ void ui_glyph_metrics_bake_internal(const fsl_glyph *src, fsl_glyph_baked *dst,
  *
  *  @note called indirectly via a function pointer array.
  */
-void ui_element_none_bake_func(fsl_ui_element *element);
+void ui_element_none_bake_func(struct fsl_ui_element *element);
 
 /**
  *  @brief bake a container.
@@ -231,7 +225,7 @@ void ui_element_none_bake_func(fsl_ui_element *element);
  *
  *  @note called indirectly via a function pointer array.
  */
-void ui_element_container_bake_func(fsl_ui_element *element);
+void ui_element_container_bake_func(struct fsl_ui_element *element);
 
 /**
  *  @brief bake a rectangle.
@@ -240,7 +234,7 @@ void ui_element_container_bake_func(fsl_ui_element *element);
  *
  *  @note called indirectly via a function pointer array.
  */
-void ui_element_rectangle_bake_func(fsl_ui_element *element);
+void ui_element_rectangle_bake_func(struct fsl_ui_element *element);
 
 /**
  *  @brief bake a sprite.
@@ -249,42 +243,42 @@ void ui_element_rectangle_bake_func(fsl_ui_element *element);
  *
  *  @note called indirectly via a function pointer array.
  */
-void ui_element_sprite_bake_func(fsl_ui_element *element);
+void ui_element_sprite_bake_func(struct fsl_ui_element *element);
 
 /**
  *  @brief bake a 9-slice panel.
  *
  *  @internal
  */
-void ui_element_panel_bake_func(fsl_ui_element *element);
+void ui_element_panel_bake_func(struct fsl_ui_element *element);
 
 /**
  *  @brief bake a button.
  *
  *  @internal
  */
-void ui_element_button_bake_func(fsl_ui_element *element);
+void ui_element_button_bake_func(struct fsl_ui_element *element);
 
 /**
  *  @brief bake a label.
  *
  *  @internal
  */
-void ui_element_label_bake_func(fsl_ui_element *element);
+void ui_element_label_bake_func(struct fsl_ui_element *element);
 
 /**
  *  @brief bake a graph.
  *
  *  @internal
  */
-void ui_element_graph_bake_func(fsl_ui_element *element);
+void ui_element_graph_bake_func(struct fsl_ui_element *element);
 
 /**
  *  @brief bake a custom drawable.
  *
  *  @internal
  */
-void ui_element_custom_bake_func(fsl_ui_element *element);
+void ui_element_custom_bake_func(struct fsl_ui_element *element);
 
 /**
  *  @brief make a 1-slice quad.
@@ -293,8 +287,8 @@ void ui_element_custom_bake_func(fsl_ui_element *element);
  *
  *  makes a render-ready quad from an element's baked transform.
  */
-void ui_element_quad_1_slice_make_internal(fsl_ui_element *element,
-        fsl_ui_quad_1_slice *quad, v2i32 texture_size);
+void ui_element_quad_1_slice_make_internal(struct fsl_ui_element *element,
+	struct fsl_ui_quad_1_slice *quad, v2i32 texture_size);
 
 /**
  *  @brief make a 9-slice quad.
@@ -304,8 +298,8 @@ void ui_element_quad_1_slice_make_internal(fsl_ui_element *element,
  *  makes 9 render-ready quads from an element's baked transform for 9-slice
  *  rendering.
  */
-void ui_element_quad_9_slice_make_internal(fsl_ui_element *element,
-        fsl_ui_quad_9_slice *quad, v2i32 texture_size);
+void ui_element_quad_9_slice_make_internal(struct fsl_ui_element *element,
+	struct fsl_ui_quad_9_slice *quad, v2i32 texture_size);
 
 /**
  *  @brief draw nothing, placeholder for non-drawable element types.
@@ -314,7 +308,7 @@ void ui_element_quad_9_slice_make_internal(fsl_ui_element *element,
  *
  *  @note called indirectly via a function pointer array.
  */
-void ui_element_none_draw_func(fsl_ui_element *element);
+void ui_element_none_draw_func(struct fsl_ui_element *element);
 
 /**
  *  @brief draw a container.
@@ -325,7 +319,7 @@ void ui_element_none_draw_func(fsl_ui_element *element);
  *
  *  @note called indirectly via a function pointer array.
  */
-void ui_element_container_draw_func(fsl_ui_element *element);
+void ui_element_container_draw_func(struct fsl_ui_element *element);
 
 /**
  *  @brief draw a rectangle.
@@ -334,7 +328,7 @@ void ui_element_container_draw_func(fsl_ui_element *element);
  *
  *  @note called indirectly via a function pointer array.
  */
-void ui_element_rectangle_draw_func(fsl_ui_element *element);
+void ui_element_rectangle_draw_func(struct fsl_ui_element *element);
 
 /**
  *  @brief draw a sprite.
@@ -343,7 +337,7 @@ void ui_element_rectangle_draw_func(fsl_ui_element *element);
  *
  *  @note called indirectly via a function pointer array.
  */
-void ui_element_sprite_draw_func(fsl_ui_element *element);
+void ui_element_sprite_draw_func(struct fsl_ui_element *element);
 
 /**
  *  @brief draw a 9-slice panel.
@@ -352,7 +346,7 @@ void ui_element_sprite_draw_func(fsl_ui_element *element);
  *
  *  @note called indirectly via a function pointer array.
  */
-void ui_element_panel_draw_func(fsl_ui_element *element);
+void ui_element_panel_draw_func(struct fsl_ui_element *element);
 
 /**
  *  @brief draw a button.
@@ -361,7 +355,7 @@ void ui_element_panel_draw_func(fsl_ui_element *element);
  *
  *  @note called indirectly via a function pointer array.
  */
-void ui_element_button_draw_func(fsl_ui_element *element);
+void ui_element_button_draw_func(struct fsl_ui_element *element);
 
 /**
  *  @brief draw a label.
@@ -370,7 +364,7 @@ void ui_element_button_draw_func(fsl_ui_element *element);
  *
  *  @note called indirectly via a function pointer array.
  */
-void ui_element_label_draw_func(fsl_ui_element *element);
+void ui_element_label_draw_func(struct fsl_ui_element *element);
 
 /**
  *  @brief draw a graph.
@@ -379,7 +373,7 @@ void ui_element_label_draw_func(fsl_ui_element *element);
  *
  *  @note called indirectly via a function pointer array.
  */
-void ui_element_graph_draw_func(fsl_ui_element *element);
+void ui_element_graph_draw_func(struct fsl_ui_element *element);
 
 /**
  *  @brief draw a custom UI element.
@@ -388,7 +382,7 @@ void ui_element_graph_draw_func(fsl_ui_element *element);
  *
  *  @note called indirectly via a function pointer array.
  */
-void ui_element_custom_draw_func(fsl_ui_element *element);
+void ui_element_custom_draw_func(struct fsl_ui_element *element);
 
 /* ---- section: signatures: ui event --------------------------------------- */
 
@@ -409,14 +403,15 @@ void ui_button_default_selected_make_internal(v4u8 *buf, i32 size_x, i32 size_y)
 /* ---- section: assertions ------------------------------------------------- */
 
 #ifdef FSL_DEBUG_DISABLE_ASSERTIONS
-#   define ui_dispatch_assert_internal()
+#	define ui_dispatch_assert_internal()
 #else
-#   define ui_dispatch_assert_internal() ui_dispatch_assert_func()
+#	define ui_dispatch_assert_internal() ui_dispatch_assert_func()
 
-/**
- *  @internal
- */
-void ui_dispatch_assert_func(void);
+	/**
+	 *  @internal
+	 */
+	void ui_dispatch_assert_func(void);
+
 #endif /* FSL_DEBUG_DISABLE_ASSERTIONS */
 
 #endif /* FSL_UI_INTERNAL_H */

@@ -45,52 +45,48 @@ f32 *fsl_rand_tab = NULL;
 
 u32 noise_init_internal(void)
 {
-    str path[FSL_PATH_CAP] = {0};
-    f32 *file_contents = NULL;
-    u64 file_len = 0;
-    u32 i = 0;
+	char path[FSL_PATH_CAP] = {0};
+	f32 *file_contents = NULL;
+	u64 file_len = 0;
+	u32 i = 0;
 
-    if (fsl_mem_map((void*)&fsl_rand_tab, FSL_RAND_TAB_VOLUME * sizeof(f32),
-                "noise_init_internal().fsl_rand_tab") != FSL_ERR_SUCCESS)
-        goto cleanup;
+	if (fsl_mem_map((void *)&fsl_rand_tab, FSL_RAND_TAB_VOLUME * sizeof(f32),
+	    "noise_init_internal().fsl_rand_tab") != FSL_ERR_SUCCESS)
+		goto cleanup;
 
-    snprintf(path, FSL_PATH_CAP, "%s%s", FSL_DIR_NAME_LOOKUPS, FSL_FILE_NAME_LOOKUP_RAND_TAB);
+	snprintf(path, FSL_PATH_CAP, "%s%s", FSL_DIR_NAME_LOOKUPS, FSL_FILE_NAME_LOOKUP_RAND_TAB);
 
-    if (fsl_file_is_exists(path, FALSE) == FSL_ERR_SUCCESS)
-    {
-        file_len = fsl_file_contents_get(path, (void*)&file_contents, FALSE);
-        if (fsl_err != FSL_ERR_SUCCESS || file_contents == NULL)
-            goto cleanup;
+	if (fsl_file_is_exists(path, FALSE) == FSL_ERR_SUCCESS) {
+		file_len = fsl_file_contents_get(path, (void *)&file_contents, FALSE);
+		if (fsl_err != FSL_ERR_SUCCESS || file_contents == NULL)
+			goto cleanup;
 
-        for (i = 0; i < FSL_RAND_TAB_VOLUME; ++i)
-            fsl_rand_tab[i] = file_contents[i];
+		for (i = 0; i < FSL_RAND_TAB_VOLUME; ++i)
+			fsl_rand_tab[i] = file_contents[i];
 
-        fsl_mem_free((void*)&file_contents, file_len,
-                "noise_init_internal().file_contents");
-    }
-    else
-    {
-        for (i = 0; i < FSL_RAND_TAB_VOLUME; ++i)
-            fsl_rand_tab[i] = sin((f64)(fsl_rand_u64(i) % 360));
+		fsl_mem_free((void *)&file_contents, file_len,
+			"noise_init_internal().file_contents");
+	} else {
+		for (i = 0; i < FSL_RAND_TAB_VOLUME; ++i)
+			fsl_rand_tab[i] = sin((f64)(fsl_rand_u64(i) % 360));
 
-        if (fsl_file_write(path, FSL_RAND_TAB_VOLUME * sizeof(f32),
-                    fsl_rand_tab, TRUE, FALSE) != FSL_ERR_SUCCESS)
-            goto cleanup;
-    }
+		if (fsl_file_write(path, FSL_RAND_TAB_VOLUME * sizeof(f32),
+		    fsl_rand_tab, TRUE, FALSE) != FSL_ERR_SUCCESS)
+			goto cleanup;
+	}
 
-    fsl_err = FSL_ERR_SUCCESS;
-    return fsl_err;
+	fsl_err = FSL_ERR_SUCCESS;
+	return fsl_err;
 
 cleanup:
-
-    noise_free_internal();
-    return fsl_err;
+	noise_free_internal();
+	return fsl_err;
 }
 
 void noise_free_internal(void)
 {
-    fsl_mem_unmap((void*)&fsl_rand_tab, FSL_RAND_TAB_VOLUME * sizeof(f32),
-            "noise_free_internal().fsl_rand_tab");
+	fsl_mem_unmap((void *)&fsl_rand_tab, FSL_RAND_TAB_VOLUME * sizeof(f32),
+		"noise_free_internal().fsl_rand_tab");
 }
 
 /* ---- section: scalar ----------------------------------------------------- */
@@ -571,24 +567,24 @@ m4f64 fsl_outer_m4f64(v4f64 a, v4f64 b) OUTER_PRODUCT_M4_FUNC_IMPL(m4f64)
 
 /* ---- section: trigonometry ----------------------------------------------- */
 
-angle_f32 fsl_angle_f32(f32 n)
+struct angle_f32 fsl_angle_f32(f32 n)
 {
-    angle_f32 angle = {0};
-    angle.angle = n;
-    angle.sin = fsl_sin_f32(n);
-    angle.cos = fsl_sin_f32(n + FSL_HALF_PI);
-    angle.tan = fsl_tan_f32(n);
-    return angle;
+	struct angle_f32 angle = {0};
+	angle.angle = n;
+	angle.sin = fsl_sin_f32(n);
+	angle.cos = fsl_sin_f32(n + FSL_HALF_PI);
+	angle.tan = fsl_tan_f32(n);
+	return angle;
 }
 
-angle_f64 fsl_angle_f64(f64 n)
+struct angle_f64 fsl_angle_f64(f64 n)
 {
-    angle_f64 angle = {0};
-    angle.angle = n;
-    angle.sin = sin(n);
-    angle.cos = sin(n + FSL_HALF_PI);
-    angle.tan = tan(n);
-    return angle;
+	struct angle_f64 angle = {0};
+	angle.angle = n;
+	angle.sin = sin(n);
+	angle.cos = sin(n + FSL_HALF_PI);
+	angle.tan = tan(n);
+	return angle;
 }
 
 /* ---- section: random ----------------------------------------------------- */
@@ -597,25 +593,25 @@ angle_f64 fsl_angle_f64(f64 n)
 #pragma GCC diagnostic ignored "-Wshift-count-overflow"
 u32 fsl_rand_u32(u32 n)
 {
-    const u32 S = 32;
-    u32 a = n + FSL_SUFFIX_CONCAT(234678493574, FSL_PLATFORM_SUFFIX_U64);
-    u32 b = n - FSL_SUFFIX_CONCAT(879763936541, FSL_PLATFORM_SUFFIX_U64);
-    a *= FSL_SUFFIX_CONCAT(3284157443, FSL_PLATFORM_SUFFIX_U64);
-    b ^= a << S | a >> S;
-    b *= FSL_SUFFIX_CONCAT(1911520717, FSL_PLATFORM_SUFFIX_U64);
-    a ^= b << S | b >> S;
-    return a * FSL_SUFFIX_CONCAT(2048419325, FSL_PLATFORM_SUFFIX_U64);
+	const u32 S = 32;
+	u32 a = n + FSL_CONCAT(234678493574, FSL_SUFFIX_U64);
+	u32 b = n - FSL_CONCAT(879763936541, FSL_SUFFIX_U64);
+	a *= FSL_CONCAT(3284157443, FSL_SUFFIX_U64);
+	b ^= a << S | a >> S;
+	b *= FSL_CONCAT(1911520717, FSL_SUFFIX_U64);
+	a ^= b << S | b >> S;
+	return a * FSL_CONCAT(2048419325, FSL_SUFFIX_U64);
 }
 
 u64 fsl_rand_u64(u64 n)
 {
-    const u64 S = 64;
-    u64 a = n + FSL_SUFFIX_CONCAT(234678493574, FSL_PLATFORM_SUFFIX_U64);
-    u64 b = n - FSL_SUFFIX_CONCAT(879763936541, FSL_PLATFORM_SUFFIX_U64);
-    a *= FSL_SUFFIX_CONCAT(3284157443, FSL_PLATFORM_SUFFIX_U64);
-    b ^= a << S | a >> S;
-    b *= FSL_SUFFIX_CONCAT(1911520717, FSL_PLATFORM_SUFFIX_U64);
-    a ^= b << S | b >> S;
-    return a * FSL_SUFFIX_CONCAT(2048419325, FSL_PLATFORM_SUFFIX_U64);
+	const u64 S = 64;
+	u64 a = n + FSL_CONCAT(234678493574, FSL_SUFFIX_U64);
+	u64 b = n - FSL_CONCAT(879763936541, FSL_SUFFIX_U64);
+	a *= FSL_CONCAT(3284157443, FSL_SUFFIX_U64);
+	b ^= a << S | a >> S;
+	b *= FSL_CONCAT(1911520717, FSL_SUFFIX_U64);
+	a ^= b << S | b >> S;
+	return a * FSL_CONCAT(2048419325, FSL_SUFFIX_U64);
 }
 #pragma GCC diagnostic pop /* ignored "-Wshift-count-overflow" */

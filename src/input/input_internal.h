@@ -29,40 +29,35 @@
 
 #include "input.h"
 
-typedef struct input_state input_state;
+enum input_state_index {
+	STATE_INPUT_IDLE,
+	STATE_INPUT_PRESS,
+	STATE_INPUT_HOLD,
+	STATE_INPUT_RELEASE,
+	STATE_INPUT_IDLE_DOUBLE,
+	STATE_INPUT_PRESS_DOUBLE,
+	STATE_INPUT_HOLD_DOUBLE,
+	STATE_INPUT_RELEASE_DOUBLE
+}; /* input_state_index */
 
-typedef enum input_state_index
-{
-    STATE_INPUT_IDLE,
-    STATE_INPUT_PRESS,
-    STATE_INPUT_HOLD,
-    STATE_INPUT_RELEASE,
-    STATE_INPUT_IDLE_DOUBLE,
-    STATE_INPUT_PRESS_DOUBLE,
-    STATE_INPUT_HOLD_DOUBLE,
-    STATE_INPUT_RELEASE_DOUBLE
-} input_state_index;
-
-enum mod_key_flag
-{
-    FLAG_MOD_KEY_LEFT_SHIFT = 0x01,
-    FLAG_MOD_KEY_LEFT_CONTROL = 0x02,
-    FLAG_MOD_KEY_LEFT_ALT = 0x04,
-    FLAG_MOD_KEY_LEFT_SUPER = 0x08,
-    FLAG_MOD_KEY_RIGHT_SHIFT = 0x10,
-    FLAG_MOD_KEY_RIGHT_CONTROL = 0x20,
-    FLAG_MOD_KEY_RIGHT_ALT = 0x40,
-    FLAG_MOD_KEY_RIGHT_SUPER = 0x80
+enum mod_key_flag {
+	FLAG_MOD_KEY_LEFT_SHIFT = 0x01,
+	FLAG_MOD_KEY_LEFT_CONTROL = 0x02,
+	FLAG_MOD_KEY_LEFT_ALT = 0x04,
+	FLAG_MOD_KEY_LEFT_SUPER = 0x08,
+	FLAG_MOD_KEY_RIGHT_SHIFT = 0x10,
+	FLAG_MOD_KEY_RIGHT_CONTROL = 0x20,
+	FLAG_MOD_KEY_RIGHT_ALT = 0x40,
+	FLAG_MOD_KEY_RIGHT_SUPER = 0x80
 }; /* mod_key_flag */
 
-struct input_state
-{
-    input_state_index state;
-    u64 press_time_start;
+struct input_state {
+	enum input_state_index state;
+	u64 press_time_start;
 }; /* input_state */
 
 extern u32 key_code_tab_internal[FSL_KEY_CODES_MAX];
-extern str *key_code_name_internal[FSL_KEY_CODES_MAX];
+extern char *key_code_name_internal[FSL_KEY_CODES_MAX];
 
 /**
  *  @brief like @ref fsl_key_bind_init(), but quiet.
@@ -75,8 +70,9 @@ extern str *key_code_name_internal[FSL_KEY_CODES_MAX];
  *  @param alt left or right alt.
  *  @param super left or right super.
  */
-fsl_key_bind key_bind_init_internal(fsl_key_code code,
-        fsl_mod_key shift, fsl_mod_key ctrl, fsl_mod_key alt, fsl_mod_key super);
+struct fsl_key_bind key_bind_init_internal(enum fsl_key_code code,
+	enum fsl_mod_key shift, enum fsl_mod_key ctrl,
+	enum fsl_mod_key alt, enum fsl_mod_key super);
 
 /**
  *  @brief update mouse movement.
@@ -103,9 +99,9 @@ void input_events_update_internal(void);
 /* ---- section: assertions ------------------------------------------------- */
 
 #ifdef FSL_DEBUG_DISABLE_ASSERTIONS
-#   define input_key_code_assert_internal()
+#	define input_key_code_assert_internal()
 #else
-#   define input_key_code_assert_internal() input_key_code_assert_func()
+#	define input_key_code_assert_internal() input_key_code_assert_func()
 
 /**
  *  @internal

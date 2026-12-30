@@ -14,6 +14,51 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
    here at engine version `v0.3.3-beta` (2026-01-24), which makes `v0.3.4-beta`
    the first version of the engine as standalone in this repo.
 
+## [0.32.0-beta] - 2026-12-30
+
+#### added
+- add Swept AABB collision resolution via function `fsl_swept_aabb_resolve()`.
+- add parameter `diff` to struct `fsl_collision_info`.
+- add parameter `displacement` to struct `fsl_collision_info`.
+- add the rest of the DejaVu font family.
+- add function `fsl_engine_font_get()`: initialize an engine's default font if
+  not initialized and aquire.
+
+#### changed
+- change loading of engine's default fonts to lazy loading, now fonts are
+  aquired via function `fsl_engine_font_get()`, only for engine's fonts.
+- make graph normalization respect min and max range preferences.
+- change types from function pointer typedefs to function typedefs:
+    - `fsl_mem_arena_remap_func()`.
+    - `fsl_ui_element_event_func()`.
+    - `fsl_ui_element_bake_notify_func()`.
+    - `fsl_ui_element_bake_func()`.
+    - `fsl_ui_element_draw_func()`.
+- change macro name `FSL_SUFFIX_CONCAT` -> `FSL_SUFFIX`.
+- change macro name `FSL_PLATFORM_SUFFIX_*` -> `FSL_SUFFIX_*`.
+- change contributing rules:
+    - tabs instead of spaces.
+    - indent width is 8.
+    - opening braces are on the same line as its relevant code.
+
+#### removed
+- remove most typedeffed structs, use keyword `struct` along with the type.
+- remove most typedeffed enums, use keyword `enum` along with the type.
+- remove type `str`, use `char` instead.
+- remove the default of initializing engine fonts on engine-init.
+
+#### security
+- the function `fsl_projection_perspective_update()` has gimbal lock.
+- UI elements bake every time you call a modification function on them. (e.g.,
+  calling `fsl_ui_element_position_set()`)
+- 'obj' mesh loader:
+    - there's possibly a bug due to hash-table collisions, sometimes faces
+      disappear when ordered in specific ways in the obj file.
+    - concave faces are loaded as they are, no smart subdivision.
+- function `fsl_mem_arena_pop()` does not use arena's freelist properly yet.
+  (adds handles to freelist linearly, but no free-region merging or sorting)
+- label UI elements have a fixed size buffer of characters.
+
 ## [0.31.0-beta] - 2026-12-26
 
 #### added

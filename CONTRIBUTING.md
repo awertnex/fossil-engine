@@ -25,13 +25,15 @@ shaders.
 ### 2.1 general
 - maximum line width is 80 characters as a soft-limit and 120 characters as a
   hard-limit, with some exceptions that can extend 120+ characters:
-    - `TODO` comments, it's preferred they stay on one line.
-    - log messages and the message parameter of log function calls.
-    - a symbol name that is for some reason 120+ characters long.
+    - `TODO` comments, it's preferred they stay on one line so you can grep for
+      them.
+    - log messages and the message parameter of log function calls, for the same
+      reason.
+    - symbol names that extend 120+ characters long.
 - in markdown files (`.md`), 80 characters is a hard-limit (except for text that
   can not be broken into multiple lines, like URLs or examples of long text).
-- indent size is 4.
-- tabs are forbidden, all whitespace must use spaces.
+- indent size is 8.
+- all whitespace must use tabs and not spaces.
 - any new headers created that should belong to the engine's API should be
   included in `src/fossil_engine.h`, which is the engine's API main header.
 
@@ -79,7 +81,8 @@ but system includes must always come last.
 within each category, includes are ordered alphabetically.
 
 ### 2.3 code syntax
-all symbol names must be lower-case, words are separated by underscores:
+all symbol names must follow the snake_case naming convention, that is,
+lower-case, separated by underscores:
 ```c
 i32 good_variable_name;
 i32 badVariableName;
@@ -107,8 +110,8 @@ const i32 bad_const_name = 0;
 
 enum fsl_constants
 {
-    GOOD_CONSTANT_NAME,
-    bad_constant_name
+        GOOD_CONSTANT_NAME,
+        bad_constant_name
 }; /* fsl_constants */
 ```
 
@@ -156,6 +159,12 @@ i32 *good_pointer;
 i32* bad_pointer;
 ```
 
+casting must always have a space between the type and the pointer symbol:
+```c
+(void *)good_cast;
+(void*)bad_cast;
+```
+
 symbols that must have `internal` at the end:
 ```c
 /* ---- header.h: ----------------------------------------------------------- */
@@ -177,11 +186,11 @@ static i32 variable_3 = 0;
 
 i32 function(void)
 {
-    /* local scope shouldn't say `internal`: */
-    i32 good_local_variable_name = 0;
-    i32 bad_local_variable_name_internal = 0;
+        /* local scope shouldn't say `internal`: */
+        i32 good_local_variable_name = 0;
+        i32 bad_local_variable_name_internal = 0;
 
-    return 0;
+        return 0;
 }
 ```
 
@@ -212,17 +221,16 @@ static i32 fsl_global_variable_internal;    /* bad */
 C89 does not allow compound literals, to go around this, declare an empty symbol
 at the top of the function and use it to zero-out the target symbol:
 ```c
-void func(fsl_projection *projection)
+void func(struct fsl_projection *projection)
 {
-    fsl_projection noprojection = {0};
+        struct fsl_projection noprojection = {0};
 
-    if (fail)
-    {
-        *projection = noprojection; /* clear the target this way */
-        return;
-    }
+        if (fail) {
+            *projection = noprojection; /* clear the target */
+            return;
+        }
 
-    /* more stuff ... */
+        /* more stuff ... */
 }
 ```
 
@@ -232,31 +240,29 @@ beginning and no underscore.
 function parameters that take `fsl_` typed pointers preferably should have the
 same name as the type without `fsl_`:
 ```c
-void func(fsl_projection *projection, fsl_camera *camera, fsl_texture *texture);
+void func(struct fsl_projection *projection, struct fsl_camera *camera);
 ```
 
-declarations must not mix with code, they must be at the top of the function:
+declarations must not mix with code, and be at the top of the function:
 ```c
 i32 function(void)
 {
-    i32 good_declaration_order = 1;
+        i32 good_declaration_order = 1;
 
-    if (good_declaration_order)
-    {
-    }
+        if (good_declaration_order) {
+        }
 
-    i32 bad_declaration_order = 0;
+        i32 bad_declaration_order = 0;
 
-    if (bad_declaration_order)
-    {
-    }
+        if (bad_declaration_order) {
+        }
 }
 ```
 
 all declarations must be initialized:
 ```c
-    i32 good_init_value = 0;
-    i32 bad_init_value;
+i32 good_init_value = 0;
+i32 bad_init_value;
 ```
 
 ### 2.4 function signatures
@@ -267,10 +273,10 @@ arguments can be put into new lines:
 i32 function_name(i32 parameter, i32 other_parameter);
 
 i32 function_name_that_is_very_very_long(i32 very_very_long_parameter,
-    i32 other_very_very_long_parameter);
+        i32 other_very_very_long_parameter);
 
 i32 function_name_for_a_function_that_does_absolutely_nothing_that_is_very_very_long(
-    i32 very_very_long_parameter, i32 other_very_very_long_parameter);
+        i32 very_very_long_parameter, i32 other_very_very_long_parameter);
 ```
 
 arguments that take pointers as read-only should be declared `const`:
@@ -283,59 +289,57 @@ i32 function_name(i32 *pointer, const i32 *other_pointer);
 ```
 
 ### 2.5 code formatting
-angle brackets should be on a new line so the opening and closing brackets
-align vertically, which makes blocks easier to read:
+opening braces should be at the end of the line as its relevant code:
 ```c
 i32 function(void)
 {
-    if (0)      /* good block */
-    {
-    }
+        if (0) {    /* good block */
+        }
 
-    if (0) {    /* bad block */
-    }
+        if (0)      /* bad block */
+        {
+        }
 }
 ```
 
-trailing `else` should be on a new line:
+trailing `else` should follow the closing brace of its `if`:
 ```c
-    if (0)
-    {
-    }
-    else        /* good `else` */
-    {
-    }
+        if (0) {
+        } else {    /* good `else` */
+        }
 
-    if (0) {
-    } else {    /* bad `else` */
-    }
+        if (0)
+        {
+        }
+        else        /* bad `else` */
+        {
+        }
 ```
 
 there shouldn't be padding around enclosing symbols' contents:
 ```c
-    if (condition)              /* good */
-    if ( condition )            /* bad */
+        if (condition)                  /* good */
+        if ( condition )                /* bad */
 
-    i32 array[] = {1, 2, 3};    /* good */
-    i32 array[] = { 1, 2, 3 };  /* bad */
+        i32 array[] = {1, 2, 3};        /* good */
+        i32 array[] = { 1, 2, 3 };      /* bad */
 ```
 
 pre-increment is preferred over post-increment when it doesn't make functional
 difference:
 ```c
-    for (; i < 10; ++i)         /* yes */
-    for (; i < 10; i++)         /* no */
+        for (; i < 10; ++i)         /* yes */
+        for (; i < 10; i++)         /* no */
 ```
 
 trailing commas are forbidden (because C89):
 ```c
-typedef enum enumerator
-{
-    ENUMERATION_0,
-    ENUMERATION_1,
-    ENUMERATION_2,
-    ENUMERATION_3   /* no comma at the final element */
-} enumerator;
+enum enumerator {
+        ENUMERATION_0,
+        ENUMERATION_1,
+        ENUMERATION_2,
+        ENUMERATION_3   /* no comma at the final element */
+}; /* enumerator */
 ```
 
 ### 2.6 symbol naming
@@ -372,10 +376,10 @@ the end:
 ```c
 void ui_event_enter_func_internal(); /* called via a function pointer array */
 
-typedef void (*fsl_ui_callback_func)(fsl_ui_event event, void *data);
+typedef void fsl_ui_callback_func(fsl_ui_event event, void *data);
 
 #define fsl_mem_handle_get() \
-    fsl_mem_handle_get_func()
+        fsl_mem_handle_get_func()
 ```
 
 #### 2.6.2 order of keywords based on type of operation
@@ -463,7 +467,7 @@ and functions that are called only via function-like macro wrappers:
 ```c
 /* same as the function name, but without `func` */
 #define fsl_mem_handle_get() \
-    fsl_mem_handle_get_func()
+        fsl_mem_handle_get_func()
 
 FSLAPI void fsl_mem_handle_get_func();
 ```
@@ -481,15 +485,20 @@ i32 fsl_font_init();
 i32 fsl_font_free();
 
 i32 fsl_engine_init();
-i32 fsl_engine_close(); /* special case for the engine, because I thought it was
-                         * cool */
+
+/*
+ * special case for the engine, because I thought it was
+ * cool.
+ */
+i32 fsl_engine_close();
 ```
 
 `start`/`stop` for repeatable operations, after initialization:
 ```c
 i32 fsl_text_start(); /* sets up text rendering batch */
 
-/* closes text rendering batch to prepare for drawing, without freeing
+/*
+ * closes text rendering batch to prepare for drawing, without freeing
  * resources.
  */
 i32 fsl_text_stop();
@@ -501,7 +510,7 @@ i32 fsl_texture_handle_create();
 i32 fsl_texture_handle_destroy();
 ```
 
-`push`/`pop` for inserting and removing data to/from memory:
+`push`/`pop` for inserting and removing data to/from a buffer:
 ```c
 i32 fsl_mem_arena_push();
 i32 fsl_mem_arena_pop();
@@ -534,22 +543,20 @@ all text must be lower-case except for abbreviations and names that need it:
 ### 3.1 regular comments
 all comments must be written as block comments (`/* comment */`):
 ```c
-    if (good) /* good comment */
-    if (bad) // bad comment
+        if (good) /* good comment */
+        if (bad) // bad comment
 ```
 
 a `TODO` must be written on the same line as a significant (or the relevant)
 piece of code, it shows clearer context when using search tools, unless the
 comment itself gives good enough context:
 ```c
-    if (good) /* TODO: please fix this code */
-    {
-    }
+        if (good) { /* TODO: please fix this code */
+        }
 
-    /* TODO: please fix this code */
-    if (bad)
-    {
-    }
+        /* TODO: please fix this code */
+        if (bad) {
+        }
 ```
 
 ### 3.2 symbols
@@ -606,18 +613,17 @@ and put on top of the subject instead of next to it and should employ full sized
 block formatting, with padding around the description and the subject
 (whitespace at the top and bottom):
 ```c
-typedef struct fsl_foo
-{
-    i32 var_1; /* var_1 description */
-    i32 var_2; /* var_2 description */
+struct fsl_foo {
+        i32 var_1; /* var_1 description */
+        i32 var_2; /* var_2 description */
 
-    /**
-     *  var_3 description extends too far to contain on one line, and it's been
-     *  put on multiple lines.
-     */
-    i32 var_3;
+        /*
+         * var_3 description extends too far to contain on one line, and it's been
+         * put on multiple lines.
+         */
+        i32 var_3;
 
-} fsl_foo;
+}; /* fsl_foo */
 ```
 
 this block comes at the top of every file, after the short license placed at the
@@ -638,38 +644,44 @@ typedeffed structs, unions and enums should be documented like this:
  *  some text.
  *  ...
  */
-typedef struct fsl_foo
-{
-    i32 var_1; /* var_1 description */
-    i32 var_2;
+typedef struct fsl_foo {
+        i32 var_1; /* var_1 description */
+        i32 var_2;
 
-    /*
-     *  var_3 description.
-     */
-    i32 var_3;
+        /*
+         *  var_3 description.
+         */
+        i32 var_3;
 
-    struct /* fsl_bar */
-    {
-        i32 var_4;
-    } fsl_bar;
+        struct /* fsl_bar */ {
+                i32 var_4;
+        } fsl_bar;
 
 } fsl_foo;
+```
+
+although typedeffed structs, unions and enums should be avoided, unless they're
+meant to be opaque types:
+```c
+/*
+ * opaque type, defined internally in source files, accessed via special
+ * accessor functions that are exposed to the user.
+ */
+struct fsl_foo;
 ```
 
 structs/unions/enums within other structs/unions should have padding around
 them:
 ```c
-struct fsl_foo
-{
-    i32 var_1;
-    i32 var_2;
+struct fsl_foo {
+        i32 var_1;
+        i32 var_2;
 
-    struct fsl_bar
-    {
-    }; /* fsl_bar */
+        struct fsl_bar {
+        }; /* fsl_bar */
 
-    i32 var_3;
-    i32 var_4;
+        i32 var_3;
+        i32 var_4;
 }; /* fsl_foo */
 ```
 
@@ -684,15 +696,15 @@ than one line:
  *
  *  - some note.
  *  - some note.
-
+ *
  *  - some very long note
-      that requires two lines.
-
+ *    that requires two lines.
+ *
  *  - some note.
  *
  *  @param first_parameter description of first_parameter.
  *  @param second_parameter description of second_parameter.
-
+ *
  *  @param third_parameter description of third_parameter, this one is long,
  *  which requires two lines.
  *
@@ -712,8 +724,8 @@ if the symbol name says it:
 extern fsl_mem_arena mem_arena_internal;
 ```
 
-functions meant to be called via function-like macro wrappers should be
-documented like so:
+functions meant to be called via function-like macro wrappers should have a note
+that says so:
 ```c
 /**
  *  @brief ...
@@ -753,7 +765,7 @@ after the file's identifier:
 every `endif` should mention its pair's text:
 ```c
 #if DEBUG_BUILD
-do_the_thing
+        do_the_thing
 #endif /* DEBUG_BUILD */
 ```
 

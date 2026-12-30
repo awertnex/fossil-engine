@@ -32,117 +32,115 @@
 
 u64 fsl_time_raw_nsec_get(void)
 {
-    struct timespec ts;
-    clock_gettime(CLOCK_REALTIME, &ts);
-    return (u64)ts.tv_sec * FSL_SEC2NSEC + (u64)ts.tv_nsec;
+	struct timespec ts;
+	clock_gettime(CLOCK_REALTIME, &ts);
+	return (u64)ts.tv_sec * FSL_SEC2NSEC + (u64)ts.tv_nsec;
 }
 
 u64 fsl_time_raw_usec_get(void)
 {
-    struct timespec ts;
-    clock_gettime(CLOCK_REALTIME, &ts);
-    return (u64)ts.tv_sec * FSL_SEC2USEC + (u64)ts.tv_nsec * FSL_MSEC2SEC;
+	struct timespec ts;
+	clock_gettime(CLOCK_REALTIME, &ts);
+	return (u64)ts.tv_sec * FSL_SEC2USEC + (u64)ts.tv_nsec * FSL_MSEC2SEC;
 }
 
 u64 fsl_time_raw_msec_get(void)
 {
-    struct timespec ts;
-    clock_gettime(CLOCK_REALTIME, &ts);
-    return (u64)ts.tv_sec * FSL_SEC2MSEC + (u64)ts.tv_nsec * FSL_USEC2SEC;
+	struct timespec ts;
+	clock_gettime(CLOCK_REALTIME, &ts);
+	return (u64)ts.tv_sec * FSL_SEC2MSEC + (u64)ts.tv_nsec * FSL_USEC2SEC;
 }
 
 u64 fsl_time_nsec_get(void)
 {
-    static u64 t = 0;
-    struct timespec ts;
-    clock_gettime(CLOCK_MONOTONIC, &ts);
-    if (!t) t = (u64)ts.tv_sec * FSL_SEC2NSEC + (u64)ts.tv_nsec;
-    return ((u64)ts.tv_sec * FSL_SEC2NSEC + (u64)ts.tv_nsec) - t;
+	static u64 t = 0;
+	struct timespec ts;
+	clock_gettime(CLOCK_MONOTONIC, &ts);
+	if (!t) t = (u64)ts.tv_sec * FSL_SEC2NSEC + (u64)ts.tv_nsec;
+	return ((u64)ts.tv_sec * FSL_SEC2NSEC + (u64)ts.tv_nsec) - t;
 }
 
 f64 fsl_time_nsecf_get(void)
 {
-    static u64 t = 0;
-    struct timespec ts;
-    clock_gettime(CLOCK_MONOTONIC, &ts);
-    if (!t) t = (u64)ts.tv_sec;
-    return (f64)((u64)ts.tv_sec - t) + (f64)ts.tv_nsec * FSL_NSEC2SEC;
+	static u64 t = 0;
+	struct timespec ts;
+	clock_gettime(CLOCK_MONOTONIC, &ts);
+	if (!t) t = (u64)ts.tv_sec;
+	return (f64)((u64)ts.tv_sec - t) + (f64)ts.tv_nsec * FSL_NSEC2SEC;
 }
 
 u64 fsl_time_delta_nsec_get(void)
 {
-    static u64 curr = 0;
-    static u64 last = 0;
-    static u64 delta = 0;
-    struct timespec ts;
-    clock_gettime(CLOCK_MONOTONIC, &ts);
-    curr = (u64)ts.tv_sec * FSL_SEC2NSEC + (u64)ts.tv_nsec;
-    if (!last) last = curr;
-    delta = curr - last;
-    last = curr;
-    return delta;
+	static u64 curr = 0;
+	static u64 last = 0;
+	static u64 delta = 0;
+	struct timespec ts;
+	clock_gettime(CLOCK_MONOTONIC, &ts);
+	curr = (u64)ts.tv_sec * FSL_SEC2NSEC + (u64)ts.tv_nsec;
+	if (!last) last = curr;
+	delta = curr - last;
+	last = curr;
+	return delta;
 }
 
-void fsl_time_str_get(str *dst, const str *format)
+void fsl_time_str_get(char *dst, const char *format)
 {
-    struct timespec ts;
-    struct tm *time_metadata = {0};
-    clock_gettime(CLOCK_REALTIME, &ts);
-    time_metadata = localtime(&ts.tv_sec);
-    strftime(dst, FSL_TIME_STRING_MAX, format, time_metadata);
+	struct timespec ts;
+	struct tm *time_metadata = {0};
+	clock_gettime(CLOCK_REALTIME, &ts);
+	time_metadata = localtime(&ts.tv_sec);
+	strftime(dst, FSL_TIME_STRING_MAX, format, time_metadata);
 }
 
 void fsl_sleep_nsec(u64 nsec)
 {
-    u64 sec = nsec * FSL_NSEC2SEC;
-    struct timespec ts = {0};
-    ts.tv_sec = sec;
-    ts.tv_nsec = nsec - sec * FSL_SEC2NSEC;
-    clock_nanosleep(CLOCK_MONOTONIC, 0, &ts, NULL);
+	u64 sec = nsec * FSL_NSEC2SEC;
+	struct timespec ts = {0};
+	ts.tv_sec = sec;
+	ts.tv_nsec = nsec - sec * FSL_SEC2NSEC;
+	clock_nanosleep(CLOCK_MONOTONIC, 0, &ts, NULL);
 }
 
 b8 fsl_is_in_time_window(u64 *t, u64 interval, u64 curr)
 {
-    if (!*t || curr - *t >= interval)
-    {
-        *t = curr;
-        return FALSE;
-    }
-    return TRUE;
+	if (!*t || curr - *t >= interval) {
+		*t = curr;
+		return FALSE;
+	}
+	return TRUE;
 }
 
 b8 fsl_on_time_interval(u64 *t, u64 interval, u64 curr)
 {
-    i64 diff = 0;
+	i64 diff = 0;
 
-    if (!interval)
-        return TRUE;
+	if (!interval)
+		return TRUE;
 
-    diff = (i64)(curr - *t);
-    if (diff < (i64)interval)
-        return FALSE;
+	diff = (i64)(curr - *t);
+	if (diff < (i64)interval)
+		return FALSE;
 
-    if (diff > (i64)(interval * 2))
-        *t = curr;
-    else
-        *t += interval;
+	if (diff > (i64)(interval * 2))
+		*t = curr;
+	else
+		*t += interval;
 
-    return TRUE;
+	return TRUE;
 }
 
 void fsl_framerate_limit(u64 target_fps, u64 curr)
 {
-    static u64 t = 0;
+	static u64 t = 0;
 
-    if (!target_fps)
-    {
-        t = curr;
-        return;
-    }
+	if (!target_fps) {
+		t = curr;
+		return;
+	}
 
-    t += FSL_SEC2NSEC / fsl_clamp_u64(target_fps, FSL_TARGET_FPS_MIN, FSL_TARGET_FPS_MAX);
+	t += FSL_SEC2NSEC / fsl_clamp_u64(target_fps, FSL_TARGET_FPS_MIN, FSL_TARGET_FPS_MAX);
 
-    if (curr < t)
-        fsl_sleep_nsec(t - curr);
-    else t = curr;
+	if (curr < t)
+		fsl_sleep_nsec(t - curr);
+	else t = curr;
 }

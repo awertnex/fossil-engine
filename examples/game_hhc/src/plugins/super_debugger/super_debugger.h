@@ -6,33 +6,33 @@
 
 #define SDB_BUTTON_SPACING 3
 
-#define super_debugger_button_init(button, parent, click_func) \
-    super_debugger_button_init_func((fsl_ui_element*)(button), (fsl_ui_element*)(parent), (click_func))
+#define super_debugger_button_init(button, parent, click_func, gen) \
+	super_debugger_button_init_func((button), (parent), (click_func), (gen))
+
 #define super_debugger_button_update(button, row) \
-    super_debugger_button_update_func((fsl_ui_element*)(button), (row))
+	super_debugger_button_update_func((button), (row))
 
-enum ui_element_panel_sdb_index
-{
-    UI_ELEMENT_SDB_PANEL_CONFIG,
-    UI_ELEMENT_SDB_PANEL_LOGGER,
-    UI_ELEMENT_SDB_PANEL_COUNT
-}; /* ui_element_panel_sdb_index */
+enum ui_element_panel_sdb {
+	UI_ELEMENT_SDB_PANEL_CONFIG,
+	UI_ELEMENT_SDB_PANEL_LOGGER,
+	UI_ELEMENT_SDB_PANEL_COUNT
+}; /* ui_element_panel_sdb */
 
-enum ui_element_button_sdb_index
-{
-    UI_ELEMENT_SDB_TOGGLE_LOGGER,
-    UI_ELEMENT_SDB_TOGGLE_TRANS_BLOCKS,
-    UI_ELEMENT_SDB_TOGGLE_BOUNDING_BOXES,
-    UI_ELEMENT_SDB_TOGGLE_CHUNK_BOUNDS,
-    UI_ELEMENT_SDB_TOGGLE_CHUNK_GIZMO,
-    UI_ELEMENT_SDB_TOGGLE_CHUNK_SCHEDULER_VISUALIZER,
-    UI_ELEMENT_SDB_RELOAD_SHADERS,
-    UI_ELEMENT_SDB_CYCLE_CHUNK_RENDERER,
-    UI_ELEMENT_SDB_BUTTON_COUNT
-}; /* ui_element_button_sdb_index */
+enum ui_element_button_sdb {
+	UI_ELEMENT_SDB_TOGGLE_LOGGER,
+	UI_ELEMENT_SDB_TOGGLE_TRANS_BLOCKS,
+	UI_ELEMENT_SDB_TOGGLE_BOUNDING_BOXES,
+	UI_ELEMENT_SDB_TOGGLE_CHUNK_BOUNDS,
+	UI_ELEMENT_SDB_TOGGLE_CHUNK_GIZMO,
+	UI_ELEMENT_SDB_TOGGLE_CHUNK_SCHEDULER_VISUALIZER,
+	UI_ELEMENT_SDB_TOGGLE_CHUNK_RECEIPT,
+	UI_ELEMENT_SDB_RELOAD_SHADERS,
+	UI_ELEMENT_SDB_CYCLE_CHUNK_RENDERER,
+	UI_ELEMENT_SDB_BUTTON_COUNT
+}; /* ui_element_button_sdb */
 
-extern fsl_ui_element ui_element_sdb_panel[UI_ELEMENT_SDB_PANEL_COUNT];
-extern fsl_ui_element ui_element_sdb_button[UI_ELEMENT_SDB_BUTTON_COUNT];
+extern struct fsl_ui_element ui_element_sdb_panel[UI_ELEMENT_SDB_PANEL_COUNT];
+extern struct fsl_ui_element ui_element_sdb_button[UI_ELEMENT_SDB_BUTTON_COUNT];
 
 void super_debugger_init(v2i32 render_size);
 
@@ -41,8 +41,8 @@ void super_debugger_init(v2i32 render_size);
  *
  *  @note called indirectly via a macro-wrapper.
  */
-void super_debugger_button_init_func(fsl_ui_element *button, fsl_ui_element *parent,
-        fsl_ui_event_func click_func);
+void super_debugger_button_init_func(struct fsl_ui_element *button, struct fsl_ui_element *parent,
+	fsl_ui_event_func click_func, u64 *gen);
 
 /**
  *  @brief update a button for the main super-debugger panel.
@@ -52,10 +52,9 @@ void super_debugger_button_init_func(fsl_ui_element *button, fsl_ui_element *par
  *  @param row button's vertical positioning relative to its parent, based on an
  *  internal alignment size.
  */
-void super_debugger_button_update_func(fsl_ui_element *button, i32 row);
+void super_debugger_button_update_func(struct fsl_ui_element *button, i32 row);
 
 void super_debugger_update(v2i32 render_size);
-void super_debugger_bake(void);
 
 /**
  *  @brief draw super-debugger.
